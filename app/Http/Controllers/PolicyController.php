@@ -19,6 +19,7 @@ use App\Models\FamilyGroupMember;
 use App\Models\Customer;
 use App\Models\CommissionEntry;
 use App\Models\CommissionRule;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
