@@ -3199,98 +3199,81 @@ $(document).ready(function () {
     });
 
     // ════════════════════════════════════════════════════════════════════════
-    // 9. MANAGE PROFILE AGENTS MODAL
+    // 9. MANAGE PROFILE AGENTS MODAL (DYNAMIC ROWS)
     // ════════════════════════════════════════════════════════════════════════
-    var modalAgentsList = [];
-
-    function renderModalAgentBadges() {
-        var $list = $('#agentModalBadgesList');
-        $list.empty();
-        $.each(modalAgentsList, function(idx, name) {
-            var $badge = $('<span class="badge bg-dark-blue text-white d-inline-flex align-items-center gap-1 py-1 px-2" style="font-size:13px;"></span>');
-            $badge.text(name + ' ');
-            var $close = $('<i class="fa-solid fa-xmark cursor-pointer" style="cursor:pointer;"></i>');
-            $close.on('click', function() {
-                modalAgentsList.splice(idx, 1);
-                renderModalAgentBadges();
-            });
-            $badge.append($close);
-            $list.append($badge);
-        });
-    }
-
-    function addModalAgent(name) {
-        name = (name || '').trim();
-        if (!name) return;
-        var exists = modalAgentsList.some(function(item) {
-            return item.toLowerCase() === name.toLowerCase();
-        });
-        if (!exists) {
-            modalAgentsList.push(name);
-            renderModalAgentBadges();
+    function renderModalAgentRows(list) {
+        var $container = $('#modalAgentRowsContainer');
+        $container.empty();
+        if (!list || list.length === 0) {
+            list = [''];
         }
+        $.each(list, function(idx, name) {
+            var $row = $('<div class="input-group modal-agent-row mb-2"></div>');
+            var $input = $('<input type="text" class="form-control modal-agent-input" placeholder="Enter Agent Name">').val(name);
+            var $btnRemove = $('<button type="button" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i></button>');
+            $btnRemove.on('click', function() {
+                if ($('#modalAgentRowsContainer .modal-agent-row').length > 1) {
+                    $row.remove();
+                } else {
+                    $input.val('');
+                }
+            });
+            $row.append($input).append($btnRemove);
+            $container.append($row);
+        });
     }
+
+    function addModalAgentRow(value) {
+        var $container = $('#modalAgentRowsContainer');
+        var $row = $('<div class="input-group modal-agent-row mb-2"></div>');
+        var $input = $('<input type="text" class="form-control modal-agent-input" placeholder="Enter Agent Name">').val(value || '');
+        var $btnRemove = $('<button type="button" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i></button>');
+        $btnRemove.on('click', function() {
+            if ($('#modalAgentRowsContainer .modal-agent-row').length > 1) {
+                $row.remove();
+            } else {
+                $input.val('');
+            }
+        });
+        $row.append($input).append($btnRemove);
+        $container.append($row);
+        $input.focus();
+    }
+
+    $('#btnAddModalAgentRow').on('click', function() {
+        addModalAgentRow('');
+    });
 
     $('#modalManageAgents').on('show.bs.modal', function() {
-        modalAgentsList = [];
+        var initialList = [];
         $('#agent_name option').each(function() {
             var v = $(this).val();
             if (v && v.trim()) {
-                modalAgentsList.push(v.trim());
+                initialList.push(v.trim());
             }
         });
-        modalAgentsList = Array.from(new Set(modalAgentsList));
-        renderModalAgentBadges();
-        $('#agentModalTagInput').val('');
+        initialList = Array.from(new Set(initialList));
+        renderModalAgentRows(initialList);
 
-        // Also fetch latest agents from server
+        // Fetch latest saved agents from server
         $.ajax({
             url: baseUrl + 'get-profile-agents-json',
             type: 'GET',
             dataType: 'json',
             success: function(agents) {
-                if (Array.isArray(agents)) {
+                if (Array.isArray(agents) && agents.length > 0) {
                     agents.forEach(function(ag) {
                         if (ag && ag.trim()) {
                             var trimmed = ag.trim();
-                            if (!modalAgentsList.some(function(x) { return x.toLowerCase() === trimmed.toLowerCase(); })) {
-                                modalAgentsList.push(trimmed);
+                            if (!initialList.some(function(x) { return x.toLowerCase() === trimmed.toLowerCase(); })) {
+                                initialList.push(trimmed);
                             }
                         }
                     });
-                    renderModalAgentBadges();
+                    renderModalAgentRows(initialList);
                 }
             }
         });
-    });
-
-    $('#agentModalTagsContainer').on('click', function(e) {
-        if ($(e.target).hasClass('fa-xmark')) return;
-        $('#agentModalTagInput').focus();
-    });
-
-    $('#agentModalTagInput').on('keydown', function(e) {
-        if (e.key === 'Enter' || e.key === ',') {
-            e.preventDefault();
-            var val = $(this).val().trim().replace(/^,+|,+$/g, '');
-            if (val) {
-                addModalAgent(val);
-                $(this).val('');
-            }
-        } else if (e.key === 'Backspace' && !$(this).val()) {
-            if (modalAgentsList.length) {
-                modalAgentsList.pop();
-                renderModalAgentBadges();
-            }
-        }
-    });
-
-    $('#agentModalTagInput').on('blur', function() {
-        var val = $(this).val().trim().replace(/^,+|,+$/g, '');
-        if (val) {
-            addModalAgent(val);
-            $(this).val('');
-        }
     });
 
     $('#btnSaveModalAgents').on('click', function() {
@@ -3299,12 +3282,21 @@ $(document).ready(function () {
         $btn.prop('disabled', true);
         $spinner.removeClass('d-none');
 
+        var agentsList = [];
+        $('#modalAgentRowsContainer .modal-agent-input').each(function() {
+            var val = $(this).val();
+            if (val && val.trim()) {
+                agentsList.push(val.trim());
+            }
+        });
+        agentsList = Array.from(new Set(agentsList));
+
         $.ajax({
             url: baseUrl + 'update-profile-agents',
             type: 'POST',
             data: {
                 _token: '{{ csrf_token() }}',
-                agents: modalAgentsList
+                agents: agentsList
             },
             dataType: 'json',
             success: function(res) {
@@ -3312,7 +3304,8 @@ $(document).ready(function () {
                     var selectedVal = $('#agent_name').val();
                     var $sel = $('#agent_name');
                     $sel.empty().append('<option value="">-- Select Agent --</option>');
-                    $.each(res.agents || modalAgentsList, function(i, a) {
+                    var listToRender = res.agents || agentsList;
+                    $.each(listToRender, function(i, a) {
                         var isSel = (a === selectedVal) ? 'selected' : '';
                         $sel.append('<option value="' + a + '" ' + isSel + '>' + a + '</option>');
                     });
@@ -3346,14 +3339,20 @@ $(document).ready(function () {
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p class="text-muted small mb-3">Add or remove agent names stored in your profile. These will appear in the Agent dropdown.</p>
+                <p class="text-muted small mb-3">Add or remove agent names. These will appear in the Agent dropdown.</p>
                 <div class="mb-3">
                     <label class="form-label fw-bold">Agent Names</label>
-                    <div class="agent-modal-tags-container border rounded p-2 bg-white d-flex flex-wrap gap-2 align-items-center" id="agentModalTagsContainer" style="min-height: 44px; cursor: text;">
-                        <div id="agentModalBadgesList" class="d-flex flex-wrap gap-1 align-items-center"></div>
-                        <input type="text" id="agentModalTagInput" class="border-0 shadow-none p-1 flex-grow-1" placeholder="Type agent name & press Enter..." style="outline: none; min-width: 160px;">
+                    <div id="modalAgentRowsContainer" class="d-flex flex-column gap-2 mb-2">
+                        <div class="input-group modal-agent-row">
+                            <input type="text" class="form-control modal-agent-input" placeholder="Enter Agent Name">
+                            <button type="button" class="btn btn-outline-danger">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
                     </div>
-                    <small class="text-muted">Type an agent name and press <kbd>Enter</kbd> or <kbd>,</kbd> to add. Click &times; to remove.</small>
+                    <button type="button" class="btn btn-sm btn-outline-dark-blue" id="btnAddModalAgentRow">
+                        <i class="fa-solid fa-plus me-1"></i> Add More Agent
+                    </button>
                 </div>
             </div>
             <div class="modal-footer">
