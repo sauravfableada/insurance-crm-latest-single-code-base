@@ -42,7 +42,7 @@ class PolicyController extends Controller
         // Base query with relations
         $policiesQuery = Policy::with([
             'holder', 'user', 'policyType', 'policySubType', 
-            'segment', 'company', 'branch', 'pdfHistories'
+            'segment', 'company', 'branch', 'pdfHistories', 'creator'
         ]);
 
         // Role-based filtering: Admin sees all policies; Staff and Sub-Agents see only their own policies
@@ -94,6 +94,8 @@ class PolicyController extends Controller
                 'staff_name' => $policy->user ? $policy->user->name : ($policy->staff_name ?: '--'),
                 'created_by_name' => $policy->creator ? $policy->creator->name : '--',
                 'role' => $this->legacyRoleFor($policy->user),
+                'assigned_user_id' => $policy->user_id,
+                'is_staff_or_subagent_policy' => ($policy->user && in_array($policy->user->type, ['staff', 'sub_agents'], true)),
                 'policy_type_name' => $policy->policyType ? $policy->policyType->name : '--',
                 'segment_name' => $policy->segment ? $policy->segment->name : '--',
                 'company_name' => $policy->company ? $policy->company->name : '--',
@@ -131,18 +133,21 @@ class PolicyController extends Controller
             $staffPolicies = $policies;
             $myPolicies = $policies;
         } else {
-            // Separate admin's personal policies vs staff policies
-            // If created by the current admin user, or assigned to admin (role != 1 or created_by == currentUserId), it shows in "Created by Me"
-            $myPolicies = $policies->filter(function ($policy) use ($currentUserId) {
-                return (int) ($policy['created_by'] ?? 0) === (int) $currentUserId
-                    || (int) ($policy['user_id'] ?? 0) === (int) $currentUserId
-                    || $policy['role'] != 1;
+            // Admin view:
+            // "Created by Me" -> Only policies assigned to admin / created solely for admin (no staff/sub-agent selected).
+            // "Created by Staff" -> Any policy where a staff or sub-agent is selected/assigned, or created by staff/sub-agent.
+            $staffPolicies = $policies->filter(function ($policy) use ($currentUserId) {
+                // If assigned to a staff or sub-agent, it belongs under "Created by Staff"
+                if (!empty($policy['is_staff_or_subagent_policy']) || (int) ($policy['role'] ?? 0) === 1) {
+                    return true;
+                }
+                // If created by someone other than the current admin and not assigned to current admin
+                return (int) ($policy['created_by'] ?? 0) !== (int) $currentUserId
+                    && (int) ($policy['user_id'] ?? 0) !== (int) $currentUserId;
             });
 
-            $staffPolicies = $policies->filter(function ($policy) use ($currentUserId) {
-                return (int) ($policy['created_by'] ?? 0) !== (int) $currentUserId
-                    && (int) ($policy['user_id'] ?? 0) !== (int) $currentUserId
-                    && $policy['role'] == 1;
+            $myPolicies = $policies->filter(function ($policy) use ($staffPolicies) {
+                return ! $staffPolicies->has($policy['id']);
             });
         }
 
