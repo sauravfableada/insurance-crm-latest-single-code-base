@@ -132,12 +132,17 @@ class PolicyController extends Controller
             $myPolicies = $policies;
         } else {
             // Separate admin's personal policies vs staff policies
-            $myPolicies = $policies->filter(function ($policy) {
-                return $policy['role'] != 1;
+            // If created by the current admin user, or assigned to admin (role != 1 or created_by == currentUserId), it shows in "Created by Me"
+            $myPolicies = $policies->filter(function ($policy) use ($currentUserId) {
+                return (int) ($policy['created_by'] ?? 0) === (int) $currentUserId
+                    || (int) ($policy['user_id'] ?? 0) === (int) $currentUserId
+                    || $policy['role'] != 1;
             });
 
-            $staffPolicies = $policies->filter(function ($policy) {
-                return $policy['role'] == 1;
+            $staffPolicies = $policies->filter(function ($policy) use ($currentUserId) {
+                return (int) ($policy['created_by'] ?? 0) !== (int) $currentUserId
+                    && (int) ($policy['user_id'] ?? 0) !== (int) $currentUserId
+                    && $policy['role'] == 1;
             });
         }
 
@@ -3872,8 +3877,11 @@ class PolicyController extends Controller
     private function policyOwnerUsersQuery()
     {
         return User::query()->where(function ($query) {
-            $query->whereIn('type', ['staff', 'sub_agents'])
-                ->orWhereNull('type');
+            $query->whereIn('type', ['staff', 'sub_agents', 'admin'])
+                ->orWhereNull('type')
+                ->orWhereHas('roles', function ($roleQuery) {
+                    $roleQuery->whereIn('name', ['admin', 'super_admin', 'staff', 'sub_agent']);
+                });
         });
     }
 
