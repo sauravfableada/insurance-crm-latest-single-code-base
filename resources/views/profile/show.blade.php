@@ -130,21 +130,26 @@
                                                 <button type="button" class="btn btn-outline-danger btn-remove-profile-agent" onclick="removeProfileAgentRow(this)">
                                                     <i class="fa-solid fa-trash"></i>
                                                 </button>
+                                                <button type="button" class="btn btn-outline-dark-blue btn-add-profile-agent ms-1" onclick="addProfileAgentRow()">
+                                                    <i class="fa-solid fa-plus"></i> Add
+                                                </button>
                                             </div>
                                         @else
-                                            @foreach($savedAgents as $ag)
+                                            @foreach($savedAgents as $agIndex => $ag)
                                                 <div class="input-group profile-agent-row">
                                                     <input type="text" name="profile_agents[]" value="{{ $ag }}" class="form-control profile-agent-input" placeholder="Enter Agent Name">
                                                     <button type="button" class="btn btn-outline-danger btn-remove-profile-agent" onclick="removeProfileAgentRow(this)">
                                                         <i class="fa-solid fa-trash"></i>
                                                     </button>
+                                                    @if($loop->last)
+                                                        <button type="button" class="btn btn-outline-dark-blue btn-add-profile-agent ms-1" onclick="addProfileAgentRow()">
+                                                            <i class="fa-solid fa-plus"></i> Add
+                                                        </button>
+                                                    @endif
                                                 </div>
                                             @endforeach
                                         @endif
                                     </div>
-                                    <button type="button" class="btn btn-sm btn-outline-dark-blue" id="btnAddProfileAgentRow" onclick="addProfileAgentRow()">
-                                        <i class="fa-solid fa-plus me-1"></i> Add More Agent
-                                    </button>
                                 </div>
                                 <div class="col-md-12">
                                     <label class="form-label fw-semibold">Profile Image (Upload)</label>
@@ -416,11 +421,20 @@ window.profilePageConfig = {
 function addProfileAgentRow(value = '') {
     var container = document.getElementById('profileAgentRowsContainer');
     if (!container) return;
+
+    // Remove existing Add buttons from previous rows so only the last row has the Add button
+    container.querySelectorAll('.btn-add-profile-agent').forEach(function(b) {
+        b.remove();
+    });
+
     var row = document.createElement('div');
     row.className = 'input-group profile-agent-row';
     row.innerHTML = '<input type="text" name="profile_agents[]" class="form-control profile-agent-input" placeholder="Enter Agent Name" value="' + escapeHtmlAgent(value) + '">' +
                     '<button type="button" class="btn btn-outline-danger btn-remove-profile-agent" onclick="removeProfileAgentRow(this)">' +
                         '<i class="fa-solid fa-trash"></i>' +
+                    '</button>' +
+                    '<button type="button" class="btn btn-outline-dark-blue btn-add-profile-agent ms-1" onclick="addProfileAgentRow()">' +
+                        '<i class="fa-solid fa-plus"></i> Add' +
                     '</button>';
     container.appendChild(row);
     row.querySelector('input').focus();
@@ -433,6 +447,17 @@ function removeProfileAgentRow(btn) {
     var rows = container.querySelectorAll('.profile-agent-row');
     if (rows.length > 1) {
         row.remove();
+        // Ensure the last row has the Add button
+        var remainingRows = container.querySelectorAll('.profile-agent-row');
+        if (remainingRows.length > 0 && !container.querySelector('.btn-add-profile-agent')) {
+            var lastRow = remainingRows[remainingRows.length - 1];
+            var addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'btn btn-outline-dark-blue btn-add-profile-agent ms-1';
+            addBtn.onclick = function() { addProfileAgentRow(); };
+            addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Add';
+            lastRow.appendChild(addBtn);
+        }
     } else {
         row.querySelector('input').value = '';
     }

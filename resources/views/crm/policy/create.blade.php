@@ -189,8 +189,11 @@
                                         <div style="flex: 1;">
                                             <select class="form-control" name="agent_name" id="agent_name">
                                                 <option value="">-- Select Agent --</option>
+                                                @php
+                                                    $defaultSelectedAgent = old('agent_name', $profileAgents[0] ?? '');
+                                                @endphp
                                                 @foreach(($profileAgents ?? []) as $ag)
-                                                    <option value="{{ $ag }}">{{ $ag }}</option>
+                                                    <option value="{{ $ag }}" {{ $defaultSelectedAgent === $ag ? 'selected' : '' }}>{{ $ag }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -341,11 +344,14 @@
                                             <select class="form-control" name="company_id" id="company_id">
                                                 <option value="">-- {{ $fieldLabel('company_id', 'Select Company') }} --</option>
                                                 <?php foreach ($companies as $c): ?>
-                                                    <option value="<?= $c['id'] ?>" data-commission="<?= esc($c['commission'] ?? ''); ?>"><?= $c['name'] ?></option>
+                                                    <option value="<?= $c['id'] ?>" data-commission="<?= esc($c['commission'] ?? ''); ?>"><?= $c['name'] ?><?= !empty($c['commission']) ? ' (' . $c['commission'] . '%)' : '' ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
                                         <button type="button" class="btn btn-dark-blue px-3" data-bs-toggle="modal" data-bs-target="#modalInsuranceCompany"><i class="bi bi-plus-lg me-1"></i> Add</button>
+                                    </div>
+                                    <div id="company_comm_badge_wrap" class="mt-1 small fw-semibold text-primary" style="display: none;">
+                                        <i class="fa-solid fa-percent me-1"></i>Company Commission: <span id="company_comm_badge_val" class="badge bg-primary text-white">0%</span>
                                     </div>
                                     <div class="invalid-feedback d-block text-danger small mt-1" id="company_err"></div>
                                 </div>
@@ -951,17 +957,20 @@
                 $branchSelect.trigger('change.select2');
             }
 
-            // Auto-fill Company Commission % if present on company (especially when method is company_wise)
+            // Auto-fill Company Commission % if present on company and update display badge
             var commMethod = '{{ $commissionCalculationMethod ?? "company_wise" }}';
             var selectedCompanyOpt = $(this).find('option:selected');
             var companyComm = selectedCompanyOpt.data('commission');
-            if (companyComm !== undefined && companyComm !== '' && companyComm !== null) {
+            if (companyComm !== undefined && companyComm !== '' && companyComm !== null && companyComm !== 0 && companyComm !== '0') {
                 $('#company_commission_percentage').val(companyComm);
+                $('#company_comm_badge_val').text(companyComm + '%');
+                $('#company_comm_badge_wrap').show();
                 calculateCommissionDistribution();
-            } else if (commMethod === 'company_wise' && companyId) {
-                // If company has no commission set in data-commission, check if we need to reset or keep
-                // $('#company_commission_percentage').val('');
-                calculateCommissionDistribution();
+            } else {
+                $('#company_comm_badge_wrap').hide();
+                if (commMethod === 'company_wise' && companyId) {
+                    calculateCommissionDistribution();
+                }
             }
         });
 
@@ -996,7 +1005,11 @@
         });
 
         // Run once on load to initialize values if present
-        calculateCommissionDistribution();
+        if ($('#company_id').val()) {
+            $('#company_id').trigger('change');
+        } else {
+            calculateCommissionDistribution();
+        }
 
         // Track to prevent duplicate AJAX calls for family group
         var currentFamilyGroupId = null;
@@ -3219,6 +3232,8 @@ $(document).ready(function () {
         if (comm !== undefined && comm !== '' && comm !== null) {
             $('#company_id option:selected').attr('data-commission', comm);
             $('#company_commission_percentage').val(comm);
+            $('#company_comm_badge_val').text(comm + '%');
+            $('#company_comm_badge_wrap').show();
             calculateCommissionDistribution();
         }
         // Refresh company list in Branch modal

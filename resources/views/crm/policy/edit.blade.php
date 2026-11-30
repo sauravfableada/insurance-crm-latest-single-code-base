@@ -153,11 +153,14 @@
                                         <div style="flex: 1;">
                                             <select class="form-control" name="agent_name" id="agent_name">
                                                 <option value="">-- Select Agent --</option>
+                                                @php
+                                                    $currentAgentVal = old('agent_name', $policy['agent_name'] ?? ($profileAgents[0] ?? ''));
+                                                @endphp
                                                 @foreach(($profileAgents ?? []) as $ag)
-                                                    <option value="{{ $ag }}" {{ (($policy['agent_name'] ?? '') === $ag) ? 'selected' : '' }}>{{ $ag }}</option>
+                                                    <option value="{{ $ag }}" {{ ($currentAgentVal === $ag) ? 'selected' : '' }}>{{ $ag }}</option>
                                                 @endforeach
                                                 @if(!empty($policy['agent_name']) && !in_array($policy['agent_name'], ($profileAgents ?? [])))
-                                                    <option value="{{ $policy['agent_name'] }}" selected>{{ $policy['agent_name'] }}</option>
+                                                    <option value="{{ $policy['agent_name'] }}" {{ ($currentAgentVal === $policy['agent_name']) ? 'selected' : '' }}>{{ $policy['agent_name'] }}</option>
                                                 @endif
                                             </select>
                                         </div>
@@ -317,12 +320,24 @@
                                                 <option value="">-- {{ $fieldLabel('company_id', 'Select Company') }} --</option>
                                                 <?php foreach ($companies as $c): ?>
                                                     <option value="<?= $c['id'] ?>" data-commission="<?= esc($c['commission'] ?? ''); ?>" <?= ($policy['company_id'] == $c['id']) ? 'selected' : ''; ?>>
-                                                        <?= $c['name'] ?>
+                                                        <?= $c['name'] ?><?= !empty($c['commission']) ? ' (' . $c['commission'] . '%)' : '' ?>
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
                                         <button type="button" class="btn btn-dark-blue px-3" data-bs-toggle="modal" data-bs-target="#modalInsuranceCompany"><i class="bi bi-plus-lg me-1"></i> Add</button>
+                                    </div>
+                                    @php
+                                        $selectedCompanyComm = '';
+                                        foreach ($companies as $c) {
+                                            if ($c['id'] == ($policy['company_id'] ?? null) && !empty($c['commission'])) {
+                                                $selectedCompanyComm = $c['commission'];
+                                                break;
+                                            }
+                                        }
+                                    @endphp
+                                    <div id="company_comm_badge_wrap" class="mt-1 small fw-semibold text-primary" style="{{ !empty($selectedCompanyComm) ? '' : 'display: none;' }}">
+                                        <i class="fa-solid fa-percent me-1"></i>Company Commission: <span id="company_comm_badge_val" class="badge bg-primary text-white">{{ $selectedCompanyComm }}%</span>
                                     </div>
                                     <div class="invalid-feedback d-block text-danger small mt-1" id="company_err"></div>
                                 </div>
@@ -883,15 +898,20 @@ $(document).ready(function() {
             $branch.html('<option value="">-- Select Branch --</option>');
         }
 
-        // Auto-fill Company Commission % if present on company (especially when method is company_wise)
+        // Auto-fill Company Commission % if present on company and update display badge
         var commMethod = '{{ $commissionCalculationMethod ?? "company_wise" }}';
         var selectedCompanyOpt = $(this).find('option:selected');
         var companyComm = selectedCompanyOpt.data('commission');
-        if (companyComm !== undefined && companyComm !== '' && companyComm !== null) {
+        if (companyComm !== undefined && companyComm !== '' && companyComm !== null && companyComm !== 0 && companyComm !== '0') {
             $('#company_commission_percentage').val(companyComm);
+            $('#company_comm_badge_val').text(companyComm + '%');
+            $('#company_comm_badge_wrap').show();
             calculateCommissionDistribution();
-        } else if (commMethod === 'company_wise' && companyId) {
-            calculateCommissionDistribution();
+        } else {
+            $('#company_comm_badge_wrap').hide();
+            if (commMethod === 'company_wise' && companyId) {
+                calculateCommissionDistribution();
+            }
         }
     });
 
@@ -926,7 +946,11 @@ $(document).ready(function() {
     });
 
     // Run once on load to initialize values if present
-    calculateCommissionDistribution();
+    if ($('#company_id').val()) {
+        $('#company_id').trigger('change');
+    } else {
+        calculateCommissionDistribution();
+    }
 
     // ── Validation ───────────────────────────────────────────────────────────
     function validateSelect(id, errId, msg) {
@@ -1531,6 +1555,8 @@ $(document).ready(function () {
         if (comm !== undefined && comm !== '' && comm !== null) {
             $('#company_id option:selected').attr('data-commission', comm);
             $('#company_commission_percentage').val(comm);
+            $('#company_comm_badge_val').text(comm + '%');
+            $('#company_comm_badge_wrap').show();
             calculateCommissionDistribution();
         }
         // Refresh company list in Branch modal
