@@ -115,6 +115,29 @@
                                     @error('phone')<div class="profile-field-error">{{ $message }}</div>@enderror
                                 </div>
                                 <div class="col-md-12">
+                                    <label class="form-label fw-semibold">Agent (Multiple)</label>
+                                    @php
+                                        $savedAgents = [];
+                                        if (!empty($settings['profile_agents'])) {
+                                            $decoded = json_decode($settings['profile_agents'], true);
+                                            $savedAgents = is_array($decoded) ? $decoded : array_filter(array_map('trim', explode(',', $settings['profile_agents'])));
+                                        }
+                                    @endphp
+                                    <div class="agent-tags-input-container border rounded p-2 bg-white d-flex flex-wrap gap-2 align-items-center" id="agentTagsContainer" style="min-height: 44px; cursor: text;">
+                                        <div id="agentBadgesList" class="d-flex flex-wrap gap-1 align-items-center">
+                                            @foreach($savedAgents as $ag)
+                                                <span class="badge bg-dark-blue text-white d-inline-flex align-items-center gap-1 py-1 px-2" data-agent="{{ $ag }}" style="font-size: 13px;">
+                                                    <span>{{ $ag }}</span>
+                                                    <i class="fa-solid fa-xmark cursor-pointer remove-agent-badge" style="cursor: pointer;" onclick="removeAgentTag(this)"></i>
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                        <input type="text" id="agentTagInput" class="border-0 shadow-none p-1 flex-grow-1" placeholder="Type agent name &amp; press Enter or comma..." style="outline: none; min-width: 180px;">
+                                    </div>
+                                    <input type="hidden" name="profile_agents" id="profileAgentsHidden" value="{{ json_encode(array_values($savedAgents)) }}">
+                                    <small class="text-muted">Type an agent name and press <kbd>Enter</kbd> or <kbd>,</kbd> to add. Click &times; to remove.</small>
+                                </div>
+                                <div class="col-md-12">
                                     <label class="form-label fw-semibold">Profile Image (Upload)</label>
                                     <input type="file" name="avatar" id="avatar-input" accept="image/*" class="form-control @error('avatar') is-invalid @enderror">
                                     @error('avatar')<div class="profile-field-error">{{ $message }}</div>@enderror
@@ -380,4 +403,85 @@ window.profilePageConfig = {
 };
 </script>
 <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/profile.js' : '/js/profile.js') }}?v={{ filemtime(public_path('js/profile.js')) }}"></script>
+<script>
+function syncAgentHiddenField() {
+    var agents = [];
+    document.querySelectorAll('#agentBadgesList .badge').forEach(function(el) {
+        var a = el.getAttribute('data-agent');
+        if (a && a.trim()) agents.push(a.trim());
+    });
+    document.getElementById('profileAgentsHidden').value = JSON.stringify(agents);
+}
+
+function removeAgentTag(btn) {
+    var badge = btn.closest('.badge');
+    if (badge) {
+        badge.remove();
+        syncAgentHiddenField();
+    }
+}
+
+function addAgentTag(name) {
+    name = (name || '').trim();
+    if (!name) return;
+    var list = document.getElementById('agentBadgesList');
+    var exists = false;
+    list.querySelectorAll('.badge').forEach(function(b) {
+        if (b.getAttribute('data-agent').toLowerCase() === name.toLowerCase()) {
+            exists = true;
+        }
+    });
+    if (exists) return;
+
+    var badge = document.createElement('span');
+    badge.className = 'badge bg-dark-blue text-white d-inline-flex align-items-center gap-1 py-1 px-2';
+    badge.setAttribute('data-agent', name);
+    badge.style.fontSize = '13px';
+    badge.innerHTML = '<span>' + escapeHtmlAgent(name) + '</span><i class="fa-solid fa-xmark cursor-pointer remove-agent-badge" style="cursor: pointer;" onclick="removeAgentTag(this)"></i>';
+    list.appendChild(badge);
+    syncAgentHiddenField();
+}
+
+function escapeHtmlAgent(str) {
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var container = document.getElementById('agentTagsContainer');
+    var input = document.getElementById('agentTagInput');
+    if (!container || !input) return;
+
+    container.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-agent-badge')) return;
+        input.focus();
+    });
+
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            var val = input.value.trim().replace(/^,+|,+$/g, '');
+            if (val) {
+                addAgentTag(val);
+                input.value = '';
+            }
+        } else if (e.key === 'Backspace' && !input.value) {
+            var badges = document.querySelectorAll('#agentBadgesList .badge');
+            if (badges.length) {
+                badges[badges.length - 1].remove();
+                syncAgentHiddenField();
+            }
+        }
+    });
+
+    input.addEventListener('blur', function() {
+        var val = input.value.trim().replace(/^,+|,+$/g, '');
+        if (val) {
+            addAgentTag(val);
+            input.value = '';
+        }
+    });
+});
+</script>
 @endpush

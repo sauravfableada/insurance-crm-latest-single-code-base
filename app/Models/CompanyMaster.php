@@ -14,6 +14,7 @@ class CompanyMaster extends Model
     protected $fillable = [
         'name',
         'description',
+        'commission',
         'status',
         'created_by',
         'modified_by',

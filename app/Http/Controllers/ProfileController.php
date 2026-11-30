@@ -417,6 +417,7 @@ class ProfileController extends Controller
             'company_name' => ['required', 'string', 'max:255'],
             'company_address' => ['required', 'string', 'max:255'],
             'company_tax_id' => ['nullable', 'string', 'max:255'],
+            'profile_agents' => ['nullable'],
             'avatar' => ['nullable', 'file', $imageFileRule, 'max:2048'],
             'company_logo_path' => ['nullable', 'file', $imageFileRule, 'max:2048'],
             'short_company_logo_path' => ['nullable', 'file', $imageFileRule, 'max:2048'],
@@ -453,7 +454,7 @@ class ProfileController extends Controller
             $data['avatar_path'] = $request->file('avatar')->store('avatars', 'public');
         }
 
-        $userData = collect($data)->except(['company_name', 'company_address', 'company_tax_id', 'avatar', 'company_logo_path', 'short_company_logo_path'])->all();
+        $userData = collect($data)->except(['company_name', 'company_address', 'company_tax_id', 'profile_agents', 'avatar', 'company_logo_path', 'short_company_logo_path'])->all();
         $oldEmail = $user->getOriginal('email');
         $user->update($userData);
 
@@ -481,6 +482,26 @@ class ProfileController extends Controller
             ['key' => 'company_tax_id'],
             ['value' => $request->input('company_tax_id'), 'group' => 'general', 'type' => 'string']
         );
+
+        if ($request->has('profile_agents')) {
+            $agentsInput = $request->input('profile_agents');
+            if (is_array($agentsInput)) {
+                $agentsList = array_values(array_filter(array_map('trim', $agentsInput)));
+            } elseif (is_string($agentsInput)) {
+                $decoded = json_decode($agentsInput, true);
+                if (is_array($decoded)) {
+                    $agentsList = array_values(array_filter(array_map('trim', $decoded)));
+                } else {
+                    $agentsList = array_values(array_filter(array_map('trim', explode(',', $agentsInput))));
+                }
+            } else {
+                $agentsList = [];
+            }
+            Setting::updateOrCreate(
+                ['key' => 'profile_agents'],
+                ['value' => json_encode($agentsList), 'group' => 'general', 'type' => 'json']
+            );
+        }
 
         if ($request->hasFile('company_logo_path')) {
             $oldLogo = Setting::query()->where('key', 'company_logo_path')->value('value');
@@ -517,6 +538,7 @@ class ProfileController extends Controller
             'company_tax_id',
             'company_logo_path',
             'short_company_logo_path',
+            'profile_agents',
         ])->pluck('value', 'key');
     }
 }

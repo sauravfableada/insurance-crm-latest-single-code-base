@@ -167,7 +167,7 @@ class FieldCustomizationService
                 ],
                 'staff_id' => [
                     'field_name' => 'staff_id',
-                    'default_label' => 'Staff / Agent Name',
+                    'default_label' => 'Staff / Sub-Agent Name',
                     'type' => 'select',
                     'default_required' => false,
                     'system_required' => false,

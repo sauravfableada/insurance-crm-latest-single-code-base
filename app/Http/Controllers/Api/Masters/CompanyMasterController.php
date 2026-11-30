@@ -30,6 +30,7 @@ class CompanyMasterController extends ApiBaseController
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'commission' => 'nullable|numeric|min:0|max:100',
             'status' => 'boolean',
         ], [
             'name.required' => 'Company name is required',
@@ -57,6 +58,7 @@ class CompanyMasterController extends ApiBaseController
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'commission' => 'nullable|numeric|min:0|max:100',
             'status' => 'boolean',
         ], [
             'name.required' => 'Company name is required',

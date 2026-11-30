@@ -33,6 +33,7 @@
                         <th class="ps-4" style="width: 80px;">Sr.No</th>
                         <th>Company Name</th>
                         <th>Description</th>
+                        <th>Commission (%)</th>
                         <th>Status</th>
                         <th class="d-none d-md-table-cell">Created By</th>
                         <th class="d-none d-md-table-cell">Modified By</th>

@@ -38,6 +38,7 @@
     }
 
     span#select2-family_group_id-container,
+    span#select2-agent_name-container,
     span#select2-user_id-container,
     span#select2-policy_type_id-container,
     span#select2-sub_type_id-container,
@@ -174,20 +175,39 @@
                         <div class="step step-1">
                             <div class="row">
                                 @if($isVisible('policy_number', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 col-lg-4">
                                     <label for="policy_number" class="form-label">{{ $fieldLabel('policy_number', 'Policy Number') }} @if($isRequired('policy_number', true))<span class="text-danger">*</span>@endif</label>
                                     <input type="text" class="form-control" name="policy_number" id="policy_number" placeholder="{{ $fieldLabel('policy_number', 'Enter policy number') }}">
                                     <div class="invalid-feedback" id="policy_number_err"></div>
                                 </div>
                                 @endif
 
+                                <!-- Agent Field with Dropdown from Profile & Edit Pencil Button -->
+                                <div class="mb-3 col-lg-4">
+                                    <label class="form-label" for="agent_name">Agent <span class="text-muted small">(Optional)</span></label>
+                                    <div class="d-flex gap-2">
+                                        <div style="flex: 1;">
+                                            <select class="form-control" name="agent_name" id="agent_name">
+                                                <option value="">-- Select Agent --</option>
+                                                @foreach(($profileAgents ?? []) as $ag)
+                                                    <option value="{{ $ag }}">{{ $ag }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <button type="button" class="btn btn-outline-dark-blue px-3" data-bs-toggle="modal" data-bs-target="#modalManageAgents" title="Manage / Edit Agent Names">
+                                            <i class="fa-solid fa-pencil"></i>
+                                        </button>
+                                    </div>
+                                    <div class="invalid-feedback" id="agent_name_err"></div>
+                                </div>
+
                                 <?php
                                 $session = session();
                                 $currentUserId = $session->get('id');
 
                                 if ($session->get("user_role") == 3) {  ?>
-                                    <div class="mb-3 col-lg-6">
-                                        <label class="form-label" for="user_id">{{ $fieldLabel('staff_id', 'Self / Sub Agent') }} @if($isRequired('staff_id', false))<span class="text-danger">*</span>@endif</label>
+                                    <div class="mb-3 col-lg-4">
+                                        <label class="form-label" for="staff_id">{{ $fieldLabel('staff_id', 'Staff / Sub-Agent Name') }} @if($isRequired('staff_id', false))<span class="text-danger">*</span>@endif</label>
                                         <select class="form-control" name="staff_id" id="staff_id">
                                             <!-- <option value="">-- Select Staff --</option> -->
                                             <?php foreach ($staffs as $staff): ?>
@@ -202,8 +222,8 @@
                                     </div>
                                 <?php } ?>
                                 <?php if ($session->get("user_role") == 1): ?>
-                                    <div class="mb-3 col-lg-6">
-                                        <label class="form-label" for="staff_id">{{ $fieldLabel('staff_id', 'Sub Agent Name') }} @if($isRequired('staff_id', false))<span class="text-danger">*</span>@endif</label>
+                                    <div class="mb-3 col-lg-4">
+                                        <label class="form-label" for="staff_id">{{ $fieldLabel('staff_id', 'Staff / Sub-Agent Name') }} @if($isRequired('staff_id', false))<span class="text-danger">*</span>@endif</label>
                                         <select class="form-control" name="staff_id" id="staff_id">
                                             <?php foreach ($staffs as $staff): ?>
                                                 <option
@@ -624,6 +644,12 @@
         // Family Group
         $('#family_group_id').select2({
             placeholder: "-- Select Family Group --",
+            allowClear: true,
+            width: '100%'
+        });
+
+        $('#agent_name').select2({
+            placeholder: "-- Select Agent --",
             allowClear: true,
             width: '100%'
         });
@@ -2796,6 +2822,10 @@
                         <label class="form-label fw-bold">Description</label>
                         <textarea class="form-control" name="description" rows="3" placeholder="Description (optional)"></textarea>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Commission (%)</label>
+                        <input type="number" step="0.01" min="0" max="100" class="form-control" name="commission" placeholder="Enter commission percentage">
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -2830,6 +2860,10 @@
                         <label class="form-label fw-bold">Description</label>
                         <textarea class="form-control" name="description" rows="3" placeholder="Description (optional)"></textarea>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Commission (%)</label>
+                        <input type="number" step="0.01" min="0" max="100" class="form-control" name="commission" placeholder="Enter commission percentage">
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -2857,6 +2891,10 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">Description</label>
                         <textarea class="form-control" name="description" rows="3" placeholder="Description (optional)"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Commission (%)</label>
+                        <input type="number" step="0.01" min="0" max="100" class="form-control" name="commission" placeholder="Enter commission percentage">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -3160,7 +3198,154 @@ $(document).ready(function () {
         calculateEndDate();
     });
 
+    // ════════════════════════════════════════════════════════════════════════
+    // 9. MANAGE PROFILE AGENTS MODAL
+    // ════════════════════════════════════════════════════════════════════════
+    var modalAgentsList = [];
+
+    function renderModalAgentBadges() {
+        var $list = $('#agentModalBadgesList');
+        $list.empty();
+        $.each(modalAgentsList, function(idx, name) {
+            var $badge = $('<span class="badge bg-dark-blue text-white d-inline-flex align-items-center gap-1 py-1 px-2" style="font-size:13px;"></span>');
+            $badge.text(name + ' ');
+            var $close = $('<i class="fa-solid fa-xmark cursor-pointer" style="cursor:pointer;"></i>');
+            $close.on('click', function() {
+                modalAgentsList.splice(idx, 1);
+                renderModalAgentBadges();
+            });
+            $badge.append($close);
+            $list.append($badge);
+        });
+    }
+
+    function addModalAgent(name) {
+        name = (name || '').trim();
+        if (!name) return;
+        var exists = modalAgentsList.some(function(item) {
+            return item.toLowerCase() === name.toLowerCase();
+        });
+        if (!exists) {
+            modalAgentsList.push(name);
+            renderModalAgentBadges();
+        }
+    }
+
+    $('#modalManageAgents').on('show.bs.modal', function() {
+        modalAgentsList = [];
+        $('#agent_name option').each(function() {
+            var v = $(this).val();
+            if (v && v.trim()) {
+                modalAgentsList.push(v.trim());
+            }
+        });
+        modalAgentsList = Array.from(new Set(modalAgentsList));
+        renderModalAgentBadges();
+        $('#agentModalTagInput').val('');
+    });
+
+    $('#agentModalTagsContainer').on('click', function(e) {
+        if ($(e.target).hasClass('fa-xmark')) return;
+        $('#agentModalTagInput').focus();
+    });
+
+    $('#agentModalTagInput').on('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            var val = $(this).val().trim().replace(/^,+|,+$/g, '');
+            if (val) {
+                addModalAgent(val);
+                $(this).val('');
+            }
+        } else if (e.key === 'Backspace' && !$(this).val()) {
+            if (modalAgentsList.length) {
+                modalAgentsList.pop();
+                renderModalAgentBadges();
+            }
+        }
+    });
+
+    $('#agentModalTagInput').on('blur', function() {
+        var val = $(this).val().trim().replace(/^,+|,+$/g, '');
+        if (val) {
+            addModalAgent(val);
+            $(this).val('');
+        }
+    });
+
+    $('#btnSaveModalAgents').on('click', function() {
+        var $btn = $(this);
+        var $spinner = $('#saveModalAgentsSpinner');
+        $btn.prop('disabled', true);
+        $spinner.removeClass('d-none');
+
+        $.ajax({
+            url: baseUrl + 'update-profile-agents',
+            type: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}',
+                agents: modalAgentsList
+            },
+            dataType: 'json',
+            success: function(res) {
+                if (res.status) {
+                    var selectedVal = $('#agent_name').val();
+                    var $sel = $('#agent_name');
+                    $sel.empty().append('<option value="">-- Select Agent --</option>');
+                    $.each(res.agents || modalAgentsList, function(i, a) {
+                        var isSel = (a === selectedVal) ? 'selected' : '';
+                        $sel.append('<option value="' + a + '" ' + isSel + '>' + a + '</option>');
+                    });
+                    if ($sel.data('select2')) {
+                        $sel.trigger('change.select2');
+                    }
+                    $('#modalManageAgents').modal('hide');
+                    if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message || 'Agents updated successfully.');
+                    }
+                }
+            },
+            error: function() {
+                alert('Failed to update agents.');
+            },
+            complete: function() {
+                $btn.prop('disabled', false);
+                $spinner.addClass('d-none');
+            }
+        });
+    });
+
 });
 </script>
+<!-- Modal: Manage Profile Agents -->
+<div class="modal fade" id="modalManageAgents" tabindex="-1" aria-labelledby="modalManageAgentsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#0a2540;">
+                <h5 class="modal-title text-white fw-bold" id="modalManageAgentsLabel">Manage Agents</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-3">Add or remove agent names stored in your profile. These will appear in the Agent dropdown.</p>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Agent Names</label>
+                    <div class="agent-modal-tags-container border rounded p-2 bg-white d-flex flex-wrap gap-2 align-items-center" id="agentModalTagsContainer" style="min-height: 44px; cursor: text;">
+                        <div id="agentModalBadgesList" class="d-flex flex-wrap gap-1 align-items-center"></div>
+                        <input type="text" id="agentModalTagInput" class="border-0 shadow-none p-1 flex-grow-1" placeholder="Type agent name & press Enter..." style="outline: none; min-width: 160px;">
+                    </div>
+                    <small class="text-muted">Type an agent name and press <kbd>Enter</kbd> or <kbd>,</kbd> to add. Click &times; to remove.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-dark-blue" id="btnSaveModalAgents">
+                    <span class="spinner-border spinner-border-sm d-none me-1" id="saveModalAgentsSpinner"></span>
+                    <span>Save Agents</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endpush
 @endsection
