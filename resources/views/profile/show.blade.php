@@ -449,6 +449,13 @@ function escapeHtmlAgent(str) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('profileForm');
+    if (form) {
+        form.addEventListener('submit', function() {
+            syncAgentHiddenField();
+        }, true); // capture phase to run before fetch
+    }
+
     var container = document.getElementById('agentTagsContainer');
     var input = document.getElementById('agentTagInput');
     if (!container || !input) return;

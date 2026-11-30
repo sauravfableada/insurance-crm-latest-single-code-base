@@ -3242,6 +3242,26 @@ $(document).ready(function () {
         modalAgentsList = Array.from(new Set(modalAgentsList));
         renderModalAgentBadges();
         $('#agentModalTagInput').val('');
+
+        // Also fetch latest agents from server
+        $.ajax({
+            url: baseUrl + 'get-profile-agents-json',
+            type: 'GET',
+            dataType: 'json',
+            success: function(agents) {
+                if (Array.isArray(agents)) {
+                    agents.forEach(function(ag) {
+                        if (ag && ag.trim()) {
+                            var trimmed = ag.trim();
+                            if (!modalAgentsList.some(function(x) { return x.toLowerCase() === trimmed.toLowerCase(); })) {
+                                modalAgentsList.push(trimmed);
+                            }
+                        }
+                    });
+                    renderModalAgentBadges();
+                }
+            }
+        });
     });
 
     $('#agentModalTagsContainer').on('click', function(e) {
