@@ -10,6 +10,7 @@
     const fieldMap = {
         name: 'companyName',
         description: 'companyDescription',
+        commission: 'companyCommission',
         status: 'companyStatus',
     };
 
@@ -73,11 +74,16 @@
                 ? '<span class="badge bg-success">Active</span>'
                 : '<span class="badge bg-danger">Inactive</span>';
 
+            const commissionText = item.commission !== null && item.commission !== undefined && item.commission !== ''
+                ? `${parseFloat(item.commission)}%`
+                : '--';
+
             return `
                 <tr>
                     <td class="ps-4">${index + 1}</td>
                     <td>${escapeHtml(item.name)}</td>
                     <td>${escapeHtml(item.description || '--')}</td>
+                    <td><span class="badge bg-light text-dark border">${escapeHtml(commissionText)}</span></td>
                     <td>${statusBadge}</td>
                     <td class="d-none d-md-table-cell">${escapeHtml(createdBy)}</td>
                     <td class="d-none d-md-table-cell">${escapeHtml(modifiedBy)}</td>
@@ -225,6 +231,11 @@
                                 <div class="invalid-feedback d-block d-none" id="companyDescriptionError"></div>
                             </div>
                             <div class="mb-3">
+                                <label class="form-label fw-semibold">Commission (%)</label>
+                                <input type="number" step="0.01" min="0" max="100" name="commission" id="companyCommission" class="form-control" placeholder="Enter commission percentage">
+                                <div class="invalid-feedback d-block d-none" id="companyCommissionError"></div>
+                            </div>
+                            <div class="mb-3">
                                 <label class="form-label fw-semibold">Status</label>
                                 <select name="status" id="companyStatus" class="form-select">
                                     <option value="1">Active</option>
@@ -280,6 +291,7 @@
                 if (response.ok && result.success) {
                     document.getElementById('companyName').value = result.data.name;
                     document.getElementById('companyDescription').value = result.data.description || '';
+                    document.getElementById('companyCommission').value = (result.data.commission !== null && result.data.commission !== undefined) ? result.data.commission : '';
                     document.getElementById('companyStatus').value = result.data.status ? '1' : '0';
                 }
             } catch (error) {
@@ -345,6 +357,7 @@
         const alert = document.getElementById('modalAlert');
         const name = document.getElementById('companyName').value.trim();
         const description = document.getElementById('companyDescription').value.trim();
+        const commission = document.getElementById('companyCommission').value.trim();
         const status = document.getElementById('companyStatus').value;
 
         clearFormErrors();
@@ -373,6 +386,7 @@
                 body: JSON.stringify({
                     name: name,
                     description: description,
+                    commission: commission !== '' ? parseFloat(commission) : null,
                     status: status === '1'
                 })
             });

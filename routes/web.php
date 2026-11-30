@@ -841,6 +841,8 @@ Route::middleware('auth.api')->group(function () {
     Route::post('store-segment', [WebPolicyController::class, 'storeSegment']);
     Route::post('store-company', [WebPolicyController::class, 'storeCompany']);
     Route::post('branch/store', [WebPolicyController::class, 'storeBranch']);
+    Route::get('get-profile-agents-json', [WebPolicyController::class, 'getProfileAgentsJson']);
+    Route::post('update-profile-agents', [WebPolicyController::class, 'updateProfileAgents']);
 
 });
 

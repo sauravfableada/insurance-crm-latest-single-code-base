@@ -211,10 +211,19 @@ class PolicyController extends Controller
             $companies = collect([]);
         }
 
+        $rawAgents = Setting::query()->where('key', 'profile_agents')->value('value');
+        $profileAgents = [];
+        if (!empty($rawAgents)) {
+            $decoded = json_decode($rawAgents, true);
+            $profileAgents = is_array($decoded) ? $decoded : array_filter(array_map('trim', explode(',', $rawAgents)));
+        }
+        $profileAgents = array_values(array_unique(array_filter($profileAgents)));
+
         return view('crm.policy.create', [
             'users' => $users,
             'familyGroups' => $familyGroups,
             'staffs' => $staffs,
+            'profileAgents' => $profileAgents,
             'policyTypes' => $policyTypes,
             'subTypes' => $subTypes,
             'segments' => $segments,
@@ -252,6 +261,7 @@ class PolicyController extends Controller
             'staff_name'         => null,
             'policy_number'      => $policyNumber,
             'policy_number_no'   => $request->input('policy_number'),
+            'agent_name'         => $request->input('agent_name'),
             'holder_id'          => $request->input('user_id'),
             'family_group_id'    => $request->input('family_group_id'),
             'policy_type_id'     => $request->input('policy_type_id'),
@@ -641,10 +651,19 @@ class PolicyController extends Controller
             ? VehiclePolicyModel::where('policy_id', $policy->id)->first()
             : null;
 
+        $rawAgents = Setting::query()->where('key', 'profile_agents')->value('value');
+        $profileAgents = [];
+        if (!empty($rawAgents)) {
+            $decoded = json_decode($rawAgents, true);
+            $profileAgents = is_array($decoded) ? $decoded : array_filter(array_map('trim', explode(',', $rawAgents)));
+        }
+        $profileAgents = array_values(array_unique(array_filter($profileAgents)));
+
         return view('crm.policy.edit', [
             'policy' => $policy,
             'users' => $users,
             'staffs' => $staffs,
+            'profileAgents' => $profileAgents,
             'familyGroups' => $familyGroups,
             'policyTypes' => $policyTypes,
             'subTypes' => $subTypes,
@@ -665,6 +684,7 @@ class PolicyController extends Controller
             'user_id'            => $request->input('staff_id') ?: $policy->user_id,
             'staff_name'         => null,
             'policy_number_no'   => $request->input('policy_number'),
+            'agent_name'         => $request->input('agent_name'),
             'holder_id'          => $request->input('user_id'),
             'family_group_id'    => $request->input('family_group_id'),
             'policy_type_id'     => $request->input('policy_type_id'),
@@ -1880,11 +1900,13 @@ class PolicyController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'commission' => 'nullable|numeric|min:0|max:100',
         ]);
 
         $company = CompanyMaster::create([
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
+            'commission' => $validated['commission'] ?? null,
             'created_by' => Auth::id(),
             'modified_by' => Auth::id(),
             'status' => 1,
@@ -1917,6 +1939,52 @@ class PolicyController extends Controller
             'id' => $branch->id,
             'name' => $branch->name,
             'message' => 'Branch saved successfully.',
+        ]);
+    }
+
+    /**
+     * Get list of profile agents (from settings table).
+     */
+    public function getProfileAgentsJson(): JsonResponse
+    {
+        $raw = Setting::query()->where('key', 'profile_agents')->value('value');
+        $agents = [];
+        if (!empty($raw)) {
+            $decoded = json_decode($raw, true);
+            $agents = is_array($decoded) ? $decoded : array_filter(array_map('trim', explode(',', $raw)));
+        }
+        $agents = array_values(array_unique(array_filter($agents)));
+        return response()->json($agents);
+    }
+
+    /**
+     * Update/manage profile agents from policy modal.
+     */
+    public function updateProfileAgents(Request $request): JsonResponse
+    {
+        $agentsInput = $request->input('agents');
+        $agentsList = [];
+        if (is_array($agentsInput)) {
+            $agentsList = array_values(array_filter(array_map('trim', $agentsInput)));
+        } elseif (is_string($agentsInput)) {
+            $decoded = json_decode($agentsInput, true);
+            if (is_array($decoded)) {
+                $agentsList = array_values(array_filter(array_map('trim', $decoded)));
+            } else {
+                $agentsList = array_values(array_filter(array_map('trim', explode(',', $agentsInput))));
+            }
+        }
+        $agentsList = array_values(array_unique($agentsList));
+
+        Setting::updateOrCreate(
+            ['key' => 'profile_agents'],
+            ['value' => json_encode($agentsList), 'group' => 'general', 'type' => 'json']
+        );
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Agents updated successfully.',
+            'agents' => $agentsList,
         ]);
     }
 
