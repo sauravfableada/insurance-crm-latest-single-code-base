@@ -675,6 +675,9 @@
                     <p class="text-muted small mb-0">Track and manage your insurance policies.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 policy-index-heading-actions">
+                    <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#exportPolicyExcelModal">
+                        <i class="fa-solid fa-file-excel me-1"></i>Excel Report
+                    </button>
                     @if($canCreatePolicies)
                         <a href="<?php echo base_url('add-policy'); ?>" class="btn btn-dark-blue">
                             <i class="bi bi-plus-lg me-1"></i>Add Policy
@@ -3856,6 +3859,104 @@
                     Swal.fire('Error', msg, 'error');
                 }
             });
+        });
+    </script>
+
+    <!-- Excel Report Export Modal with Date Range Filter -->
+    <div class="modal fade" id="exportPolicyExcelModal" tabindex="-1" aria-labelledby="exportPolicyExcelModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold" id="exportPolicyExcelModalLabel">
+                        <i class="fa-solid fa-file-excel text-success me-2"></i>Download Policy Report (Excel)
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ route('policies.export_excel') }}" method="GET">
+                    <div class="modal-body p-4">
+                        <p class="text-muted small mb-3">
+                            Select an optional date range to filter policies, or leave blank to download all policy records with full commission distribution details.
+                        </p>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Date Range Shortcut</label>
+                                <select class="form-select form-select-sm" id="excelDateRangeShortcut">
+                                    <option value="custom">Custom Date Range</option>
+                                    <option value="all" selected>All Time (No Filter)</option>
+                                    <option value="today">Today</option>
+                                    <option value="this_week">This Week</option>
+                                    <option value="this_month">This Month</option>
+                                    <option value="last_month">Last Month</option>
+                                    <option value="this_year">This Year</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">From Date</label>
+                                <input type="date" class="form-control form-control-sm" name="from_date" id="excelFromDate">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">To Date</label>
+                                <input type="date" class="form-control form-control-sm" name="to_date" id="excelToDate">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="fa-solid fa-download me-1"></i>Download Excel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $('#excelDateRangeShortcut').on('change', function () {
+            var val = $(this).val();
+            var now = new Date();
+            var from = '';
+            var to = '';
+
+            function formatDate(d) {
+                var month = '' + (d.getMonth() + 1);
+                var day = '' + d.getDate();
+                var year = d.getFullYear();
+                if (month.length < 2) month = '0' + month;
+                if (day.length < 2) day = '0' + day;
+                return [year, month, day].join('-');
+            }
+
+            if (val === 'today') {
+                from = to = formatDate(now);
+            } else if (val === 'this_week') {
+                var first = now.getDate() - now.getDay();
+                var firstDay = new Date(now.setDate(first));
+                var lastDay = new Date(now.setDate(first + 6));
+                from = formatDate(firstDay);
+                to = formatDate(lastDay);
+            } else if (val === 'this_month') {
+                var firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+                var lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                from = formatDate(firstDay);
+                to = formatDate(lastDay);
+            } else if (val === 'last_month') {
+                var firstDay = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                var lastDay = new Date(now.getFullYear(), now.getMonth(), 0);
+                from = formatDate(firstDay);
+                to = formatDate(lastDay);
+            } else if (val === 'this_year') {
+                var firstDay = new Date(now.getFullYear(), 0, 1);
+                var lastDay = new Date(now.getFullYear(), 11, 31);
+                from = formatDate(firstDay);
+                to = formatDate(lastDay);
+            } else if (val === 'all') {
+                from = '';
+                to = '';
+            }
+
+            $('#excelFromDate').val(from);
+            $('#excelToDate').val(to);
         });
     </script>
     @endpush

@@ -161,6 +161,9 @@
                         <td class="d-none d-md-table-cell"><div class="small">${escapeHtml(member.designation || '--')}</div></td>
                         <td class="text-end pe-4 d-none d-md-table-cell">
                             <div class="d-inline-flex align-items-center gap-2">
+                                <a href="/team-members/export-excel/${member.id}" class="btn crm-action-btn btn-sm text-success" title="Download Excel">
+                                    <i class="fa-solid fa-file-excel"></i>
+                                </a>
                                 <a href="/team-members/edit/${member.id}" class="btn crm-action-btn btn-sm" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
@@ -199,6 +202,9 @@
                                 <div class="col-12 d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
                                     <div class="expand-label"><i class="fa-solid fa-gear"></i> Actions :</div>
                                     <div class="d-flex gap-2">
+                                        <a href="/team-members/export-excel/${member.id}" class="btn crm-action-btn btn-sm text-success" title="Download Excel">
+                                            <i class="fa-solid fa-file-excel"></i>
+                                        </a>
                                         <a href="/team-members/edit/${member.id}" class="btn crm-action-btn btn-sm" title="Edit">
                                             <i class="bi bi-pencil"></i>
                                         </a>

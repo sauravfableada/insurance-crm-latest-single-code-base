@@ -303,6 +303,7 @@ Route::middleware('auth.api')->group(function () {
     Route::get('users/{user}/image', [UserController::class, 'image'])->middleware(['auth', 'auth.api'])->name('users.image');
     Route::post('/users/import', [UserController::class, 'import'])->middleware('main_admin')->name('users.import');
     Route::get('users-export', [UserController::class, 'export'])->middleware('main_admin')->name('users.export');
+    Route::get('users/{id}/export-excel', [UserController::class, 'exportMemberPolicyExcel'])->middleware('main_admin')->name('users.export_excel');
     Route::resource('roles', RoleController::class)->middleware('main_admin');
 
     // Masters web routes
@@ -744,6 +745,7 @@ Route::middleware('auth.api')->group(function () {
         Route::get('/edit/{id}', [TeamMemberController::class, 'edit'])->whereNumber('id')->name('edit');
         Route::get('/view/{id}', [TeamMemberController::class, 'view'])->whereNumber('id')->name('view');
         Route::get('/list', [TeamMemberController::class, 'listAjax'])->name('list');
+        Route::get('/export-excel/{id}', [TeamMemberController::class, 'exportMemberPolicyExcel'])->whereNumber('id')->name('export_excel');
         Route::post('/store', [TeamMemberController::class, 'store'])->name('store');
         Route::post('/update/{id}', [TeamMemberController::class, 'update'])->whereNumber('id')->name('update');
         Route::post('/update-status', [TeamMemberController::class, 'updateStatus'])->name('update-status');
@@ -802,6 +804,7 @@ Route::middleware('auth.api')->group(function () {
     // Legacy Policy Routes (CodeIgniter URL compatibility)
     Route::group(['middleware' => ['matrix_permission:view_policies']], function () {
         Route::get('all-policies', [WebPolicyController::class, 'index'])->name('policies.legacy.index');
+        Route::get('policies/export-excel', [WebPolicyController::class, 'exportPoliciesExcel'])->name('policies.export_excel');
         Route::get('add-policy', [WebPolicyController::class, 'create'])->middleware('matrix_permission:create_policies')->name('policies.legacy.create');
         Route::post('store-policy', [WebPolicyController::class, 'store'])->middleware('matrix_permission:create_policies')->name('policies.legacy.store');
         Route::post('extract-policy-pdf', [WebPolicyController::class, 'extractPolicyPdf'])->middleware('matrix_permission:create_policies')->name('policies.legacy.extract_pdf');

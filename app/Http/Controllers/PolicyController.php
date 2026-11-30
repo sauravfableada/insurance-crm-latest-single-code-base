@@ -220,6 +220,8 @@ class PolicyController extends Controller
         }
         $profileAgents = array_values(array_unique(array_filter($profileAgents)));
 
+        $commissionCalculationMethod = Setting::query()->where('key', 'commission_calculation_method')->value('value') ?? 'company_wise';
+
         return view('crm.policy.create', [
             'users' => $users,
             'familyGroups' => $familyGroups,
@@ -230,6 +232,7 @@ class PolicyController extends Controller
             'segments' => $segments,
             'companies' => $companies,
             'branches' => collect([]),
+            'commissionCalculationMethod' => $commissionCalculationMethod,
         ]);
     }
 
@@ -666,6 +669,8 @@ class PolicyController extends Controller
         }
         $profileAgents = array_values(array_unique(array_filter($profileAgents)));
 
+        $commissionCalculationMethod = Setting::query()->where('key', 'commission_calculation_method')->value('value') ?? 'company_wise';
+
         return view('crm.policy.edit', [
             'policy' => $policy,
             'users' => $users,
@@ -677,7 +682,8 @@ class PolicyController extends Controller
             'segments' => $segments,
             'companies' => $companies,
             'branches' => $branches,
-            'vehicle' => $vehicleDetails
+            'vehicle' => $vehicleDetails,
+            'commissionCalculationMethod' => $commissionCalculationMethod,
         ]);
     }
 
@@ -3951,5 +3957,123 @@ class PolicyController extends Controller
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Personal WhatsApp policy assignment notification failed: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Export all policies report in Excel format matching 123.xlsx_0576.xlsx structure
+     * Including full commission breakdown:
+     * Total %, Shreeji% (Own), Sub IMD%, Total Pay, Shreeji (Own), Sub IMD, Net total, Net Shreeji, Net Sub
+     */
+    public function exportPoliciesExcel(Request $request)
+    {
+        $query = Policy::with(['holder', 'company', 'policyType', 'policySubType', 'user']);
+
+        // Date range filters
+        if ($request->filled('from_date')) {
+            $query->whereDate('start_date', '>=', $request->input('from_date'));
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('start_date', '<=', $request->input('to_date'));
+        }
+        if ($request->filled('company_id')) {
+            $query->where('company_id', $request->input('company_id'));
+        }
+        if ($request->filled('policy_type_id')) {
+            $query->where('policy_type_id', $request->input('policy_type_id'));
+        }
+
+        $policies = $query->orderByDesc('start_date')->get();
+
+        $headers = [
+            'SR NO', 'Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
+            'LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Expiry',
+            'Payment', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
+            'Total %', 'Shreeji%', 'Sub IMD%', 'Total Pay', 'Shreeji', 'Sub IMD',
+            'Net total', 'Net Shreeji', 'Net Sub'
+        ];
+
+        $rows = [];
+        $i = 1;
+        foreach ($policies as $policy) {
+            $customerName = $policy->holder?->name ?? '--';
+            $contactNo = $policy->holder?->phone ?? $policy->holder?->whatsapp ?? '--';
+            $subImd = $policy->agent_name ?: ($policy->user?->name ?? ($policy->staff_name ?: '--'));
+            $imd = $policy->staff_name ?: ($policy->agent_name ?: '--');
+            $lob = $policy->policyType?->name ?? '--';
+            $regNo = $policy->vehicle_registration_number ?? '--';
+            $make = $policy->vehicle_make ?? '--';
+            $model = $policy->vehicle_model ?? '--';
+            $company = $policy->company?->name ?? '--';
+            $date = $policy->start_date ? date('d-m-Y', strtotime($policy->start_date)) : '--';
+            $expiry = $policy->end_date ? date('d-m-Y', strtotime($policy->end_date)) : '--';
+            $payment = $policy->payment_mode ?: ($policy->payment_type ?: 'ONLINE');
+            $premium = (float) ($policy->premium_amount ?? 0);
+            $net = (float) ($policy->net_premium ?? ($premium > 0 ? round($premium / 1.18, 2) : 0));
+            $od = (float) ($policy->premium_own_damage ?? 0);
+            $tp = (float) ($policy->premium_liability ?? 0);
+            $coPre = $net > 0 ? $net : $premium;
+
+            // Commission Distribution %
+            $companyPct = (float) ($policy->company_commission_percentage ?? ($policy->pay_in_percentage ?? 0));
+            $agentPct = (float) ($policy->agent_commission_percentage ?? ($policy->pay_out_percentage ?? 0));
+            $ownPct = (float) ($policy->own_commission_percentage ?? max(0, $companyPct - $agentPct));
+
+            // Commission Distribution Amounts
+            $companyAmt = (float) ($policy->company_commission_amount ?? ($policy->pay_in_amount ?? 0));
+            $agentAmt = (float) ($policy->agent_commission_amount ?? ($policy->agent_commission ?? ($policy->pay_out_amount ?? 0)));
+            $ownAmt = (float) ($policy->own_commission_amount ?? max(0, $companyAmt - $agentAmt));
+
+            if ($companyAmt <= 0 && $companyPct > 0 && $premium > 0) {
+                $companyAmt = round(($premium * $companyPct) / 100, 2);
+            }
+            if ($agentAmt <= 0 && $agentPct > 0 && $premium > 0) {
+                $agentAmt = round(($premium * $agentPct) / 100, 2);
+            }
+            if ($ownAmt <= 0 && $ownPct > 0 && $premium > 0) {
+                $ownAmt = round(($premium * $ownPct) / 100, 2);
+            }
+
+            // Net after standard 5% TDS
+            $netTotal = round($companyAmt * 0.95, 2);
+            $netShreeji = round($ownAmt * 0.95, 2);
+            $netSub = round($agentAmt * 0.95, 2);
+
+            $rows[] = [
+                $i++,
+                $date,
+                $customerName,
+                $contactNo,
+                $subImd,
+                $imd,
+                $lob,
+                $regNo,
+                $make,
+                $model,
+                $company,
+                $expiry,
+                $payment,
+                $premium,
+                $net,
+                $od,
+                $tp,
+                $coPre,
+                $companyPct > 0 ? ($companyPct . '%') : '0%',
+                $ownPct > 0 ? ($ownPct . '%') : '0%',
+                $agentPct > 0 ? ($agentPct . '%') : '0%',
+                $companyAmt,
+                $ownAmt,
+                $agentAmt,
+                $netTotal,
+                $netShreeji,
+                $netSub,
+            ];
+        }
+
+        $xlsxFile = \App\Services\ExcelExportService::createXlsx($headers, $rows);
+        $downloadName = 'all_policies_report_' . date('Y-m-d') . '.xlsx';
+
+        return response()->download($xlsxFile, $downloadName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 }

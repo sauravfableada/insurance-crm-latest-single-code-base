@@ -951,11 +951,16 @@
                 $branchSelect.trigger('change.select2');
             }
 
-            // Auto-fill Company Commission % if present on company
+            // Auto-fill Company Commission % if present on company (especially when method is company_wise)
+            var commMethod = '{{ $commissionCalculationMethod ?? "company_wise" }}';
             var selectedCompanyOpt = $(this).find('option:selected');
             var companyComm = selectedCompanyOpt.data('commission');
             if (companyComm !== undefined && companyComm !== '' && companyComm !== null) {
                 $('#company_commission_percentage').val(companyComm);
+                calculateCommissionDistribution();
+            } else if (commMethod === 'company_wise' && companyId) {
+                // If company has no commission set in data-commission, check if we need to reset or keep
+                // $('#company_commission_percentage').val('');
                 calculateCommissionDistribution();
             }
         });

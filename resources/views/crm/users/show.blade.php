@@ -18,6 +18,9 @@
                                 <p class="text-muted small mb-0">Complete information about this sub agent</p>
                             </div>
                             <div class="d-flex flex-wrap gap-2 w-100 w-md-auto justify-content-lg-end justify-content-md-end">
+                                <a href="{{ route('users.export_excel', $user->id) }}" class="btn btn-outline-success flex-grow-1 flex-md-grow-0">
+                                    <i class="fa-solid fa-file-excel me-1"></i>Download Excel
+                                </a>
                                 @if(auth()->user()?->isMainAdmin())
                                     <a href="{{ route('users.edit', $user) }}" class="btn btn-dark-blue flex-grow-1 flex-md-grow-0">
                                         <i class="bi bi-pencil me-1"></i>Edit

@@ -243,6 +243,7 @@
                                     ${permissionButton}
                                     ${editButton}
                                     <a href="/users/${user.id}" class="btn crm-action-btn btn-sm users-icon-btn" title="View"><i class="bi bi-eye"></i></a>
+                                    <a href="/users/${user.id}/export-excel" class="btn crm-action-btn btn-sm users-icon-btn text-success" title="Download Excel"><i class="fa-solid fa-file-excel"></i></a>
                                     ${deleteButton}
                                 </div>
                             </td>
@@ -285,6 +286,7 @@
                                             <div class="expand-actions">
                                                 ${mobileEditButton}
                                                 <a href="/users/${user.id}" class="btn crm-action-btn btn-sm" title="View"><i class="bi bi-eye"></i></a>
+                                                <a href="/users/${user.id}/export-excel" class="btn crm-action-btn btn-sm text-success" title="Download Excel"><i class="fa-solid fa-file-excel"></i></a>
                                                 ${mobileDeleteButton}
                                             </div>
                                         </div>

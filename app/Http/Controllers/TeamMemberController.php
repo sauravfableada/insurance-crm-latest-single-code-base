@@ -221,4 +221,94 @@ class TeamMemberController extends Controller
 
         return $payload;
     }
+
+    /**
+     * Download Excel report for a Team Member
+     * Columns restricted to non-admin visible fields (omits total, shreeji, total pay, net total, net shreeji)
+     */
+    public function exportMemberPolicyExcel(int $id)
+    {
+        $member = \App\Models\User::findOrFail($id);
+
+        $policyOwnerCol = \Illuminate\Support\Facades\Schema::hasColumn('policies', 'user_id') ? 'user_id' : 'created_by';
+        $policies = \App\Models\Policy::with(['holder', 'company', 'policyType', 'policySubType'])
+            ->where(function ($q) use ($id, $policyOwnerCol, $member) {
+                $q->where($policyOwnerCol, $id)
+                  ->orWhere('created_by', $id);
+                if (!empty($member->name)) {
+                    $q->orWhere('agent_name', $member->name)
+                      ->orWhere('staff_name', $member->name);
+                }
+            })
+            ->orderByDesc('start_date')
+            ->get();
+
+        $headers = [
+            'SR NO', 'Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
+            'LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Expiry',
+            'Payment', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
+            'Sub IMD%', 'Sub IMD', 'Net Sub'
+        ];
+
+        $rows = [];
+        $i = 1;
+        foreach ($policies as $policy) {
+            $customerName = $policy->holder?->name ?? '--';
+            $contactNo = $policy->holder?->phone ?? $policy->holder?->whatsapp ?? '--';
+            $subImd = $member->name ?? '--';
+            $imd = $policy->agent_name ?: ($policy->staff_name ?: '--');
+            $lob = $policy->policyType?->name ?? '--';
+            $regNo = $policy->vehicle_registration_number ?? '--';
+            $make = $policy->vehicle_make ?? '--';
+            $model = $policy->vehicle_model ?? '--';
+            $company = $policy->company?->name ?? '--';
+            $date = $policy->start_date ? date('d-m-Y', strtotime($policy->start_date)) : '--';
+            $expiry = $policy->end_date ? date('d-m-Y', strtotime($policy->end_date)) : '--';
+            $payment = $policy->payment_mode ?: ($policy->payment_type ?: 'ONLINE');
+            $premium = (float) ($policy->premium_amount ?? 0);
+            $net = (float) ($policy->net_premium ?? ($premium > 0 ? round($premium / 1.18, 2) : 0));
+            $od = (float) ($policy->premium_own_damage ?? 0);
+            $tp = (float) ($policy->premium_liability ?? 0);
+            $coPre = $net > 0 ? $net : $premium;
+
+            // Agent / Sub-IMD Commission values
+            $subImdPct = (float) ($policy->agent_commission_percentage ?? ($policy->pay_out_percentage ?? 0));
+            $subImdAmt = (float) ($policy->agent_commission_amount ?? ($policy->agent_commission ?? ($policy->pay_out_amount ?? 0)));
+            if ($subImdAmt <= 0 && $subImdPct > 0 && $premium > 0) {
+                $subImdAmt = round(($premium * $subImdPct) / 100, 2);
+            }
+            $netSub = round($subImdAmt * 0.95, 2); // 5% standard TDS/deduction matching sample
+
+            $rows[] = [
+                $i++,
+                $date,
+                $customerName,
+                $contactNo,
+                $subImd,
+                $imd,
+                $lob,
+                $regNo,
+                $make,
+                $model,
+                $company,
+                $expiry,
+                $payment,
+                $premium,
+                $net,
+                $od,
+                $tp,
+                $coPre,
+                $subImdPct > 0 ? ($subImdPct . '%') : '0%',
+                $subImdAmt,
+                $netSub,
+            ];
+        }
+
+        $xlsxFile = \App\Services\ExcelExportService::createXlsx($headers, $rows);
+        $downloadName = 'team_member_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $member->name) . '_policies_' . date('Y-m-d') . '.xlsx';
+
+        return response()->download($xlsxFile, $downloadName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
 }
