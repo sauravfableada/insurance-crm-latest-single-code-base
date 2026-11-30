@@ -298,7 +298,13 @@ class PolicyController extends Controller
             'cng_lpg_unit'       => $request->input('cng_lpg_unit'),
             'payment_type'       => $request->input('payment_mode'),
             'payment_amount'     => $request->input('amount'),
-            'agent_commission'   => $request->input('agent_commission'),
+            'agent_commission'   => $request->input('agent_commission') ?: $request->input('agent_commission_amount'),
+            'company_commission_percentage' => $request->input('company_commission_percentage'),
+            'company_commission_amount'     => $request->input('company_commission_amount'),
+            'agent_commission_percentage'   => $request->input('agent_commission_percentage'),
+            'agent_commission_amount'       => $request->input('agent_commission_amount'),
+            'own_commission_percentage'     => $request->input('own_commission_percentage'),
+            'own_commission_amount'         => $request->input('own_commission_amount'),
             'remarks'            => $request->input('remarks'),
 
             'created_by'         => $userId,
@@ -721,7 +727,13 @@ class PolicyController extends Controller
             'cng_lpg_unit'       => $request->input('cng_lpg_unit'),
             'payment_type'       => $request->input('payment_mode'),
             'payment_amount'     => $request->input('amount'),
-            'agent_commission'   => $request->input('agent_commission'),
+            'agent_commission'   => $request->input('agent_commission') ?: $request->input('agent_commission_amount'),
+            'company_commission_percentage' => $request->input('company_commission_percentage'),
+            'company_commission_amount'     => $request->input('company_commission_amount'),
+            'agent_commission_percentage'   => $request->input('agent_commission_percentage'),
+            'agent_commission_amount'       => $request->input('agent_commission_amount'),
+            'own_commission_percentage'     => $request->input('own_commission_percentage'),
+            'own_commission_amount'         => $request->input('own_commission_amount'),
             'remarks'            => $request->input('remarks'),
 
             'modified_by'        => Auth::user()->id,
@@ -1604,7 +1616,7 @@ class PolicyController extends Controller
 
     public function getCompaniesJson(): JsonResponse
     {
-        return response()->json(CompanyMaster::orderBy('name')->get(['id', 'name']));
+        return response()->json(CompanyMaster::orderBy('name')->get(['id', 'name', 'commission']));
     }
 
     public function getCombinedCustomers()

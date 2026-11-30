@@ -341,7 +341,7 @@
                                             <select class="form-control" name="company_id" id="company_id">
                                                 <option value="">-- {{ $fieldLabel('company_id', 'Select Company') }} --</option>
                                                 <?php foreach ($companies as $c): ?>
-                                                    <option value="<?= $c['id'] ?>"><?= $c['name'] ?></option>
+                                                    <option value="<?= $c['id'] ?>" data-commission="<?= esc($c['commission'] ?? ''); ?>"><?= $c['name'] ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
@@ -591,13 +591,47 @@
                                     <input type="number" step="0.01" class="form-control" name="amount" id="amount">
                                     <span id="amount_err" class="text-danger"></span>
                                 </div>
-                                @if($isVisible('agent_commission', true))
-                                <div class="mb-3 col-lg-3">
-                                    <label class="form-label" for="agent_commission">{{ $fieldLabel('agent_commission', 'Agent Commission') }} @if($isRequired('agent_commission', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
-                                    <input type="number" step="0.01" class="form-control" name="agent_commission" id="agent_commission" placeholder="{{ $fieldLabel('agent_commission', 'Enter Agent Commission') }}" {{ $isRequired('agent_commission', false) ? 'required' : '' }}>
-                                    <span id="agent_commission_err" class="text-danger"></span>
+                            </div>
+
+                            @if($isVisible('agent_commission', true))
+                            <!-- Commission Distribution Section -->
+                            <div class="row">
+                                <div class="col-12 mb-2">
+                                    <h6 class="fw-bold text-dark border-bottom pb-2"><i class="fa-solid fa-percent text-primary me-2"></i>Commission Distribution</h6>
                                 </div>
-                                @endif
+                                <div class="mb-3 col-lg-4">
+                                    <label class="form-label" for="company_commission_percentage">Company Commission (%)</label>
+                                    <div class="input-group">
+                                        <input type="number" step="0.01" min="0" max="100" class="form-control commission-calc-input" name="company_commission_percentage" id="company_commission_percentage" placeholder="e.g. 24">
+                                        <span class="input-group-text bg-light text-muted fw-medium">%</span>
+                                    </div>
+                                    <small class="text-muted mt-1 d-block">Amount: ₹<span id="company_commission_amt_text" class="fw-semibold text-primary">0.00</span></small>
+                                    <input type="hidden" name="company_commission_amount" id="company_commission_amount" value="0.00">
+                                </div>
+
+                                <div class="mb-3 col-lg-4">
+                                    <label class="form-label" for="agent_commission_percentage">Agent Commission (%) @if($isRequired('agent_commission', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
+                                    <div class="input-group">
+                                        <input type="number" step="0.01" min="0" max="100" class="form-control commission-calc-input" name="agent_commission_percentage" id="agent_commission_percentage" placeholder="e.g. 6" {{ $isRequired('agent_commission', false) ? 'required' : '' }}>
+                                        <span class="input-group-text bg-light text-muted fw-medium">%</span>
+                                    </div>
+                                    <small class="text-muted mt-1 d-block">Amount: ₹<span id="agent_commission_amt_text" class="fw-semibold text-success">0.00</span></small>
+                                    <input type="hidden" name="agent_commission_amount" id="agent_commission_amount" value="0.00">
+                                    <input type="hidden" name="agent_commission" id="agent_commission" value="">
+                                    <span id="agent_commission_err" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3 col-lg-4">
+                                    <label class="form-label" for="own_commission_percentage">Own Commission (%)</label>
+                                    <div class="input-group">
+                                        <input type="number" step="0.01" class="form-control bg-light" name="own_commission_percentage" id="own_commission_percentage" placeholder="Auto calculated" readonly>
+                                        <span class="input-group-text bg-light text-muted fw-medium">%</span>
+                                    </div>
+                                    <small class="text-muted mt-1 d-block">Amount: ₹<span id="own_commission_amt_text" class="fw-semibold text-info">0.00</span></small>
+                                    <input type="hidden" name="own_commission_amount" id="own_commission_amount" value="0.00">
+                                </div>
+                            </div>
+                            @endif
                             </div>
 
                             @if($isVisible('remarks', true))
@@ -916,7 +950,48 @@
                 $branchSelect.html('<option value="">-- Select Branch --</option>');
                 $branchSelect.trigger('change.select2');
             }
+
+            // Auto-fill Company Commission % if present on company
+            var selectedCompanyOpt = $(this).find('option:selected');
+            var companyComm = selectedCompanyOpt.data('commission');
+            if (companyComm !== undefined && companyComm !== '' && companyComm !== null) {
+                $('#company_commission_percentage').val(companyComm);
+                calculateCommissionDistribution();
+            }
         });
+
+        // Commission Distribution Calculation Logic
+        function calculateCommissionDistribution() {
+            var premium = parseFloat($('#premium').val()) || 0;
+            var companyPct = parseFloat($('#company_commission_percentage').val()) || 0;
+            var agentPct = parseFloat($('#agent_commission_percentage').val()) || 0;
+
+            // Own Commission % = Company Commission % - Agent Commission %
+            var ownPct = Math.round((companyPct - agentPct) * 100) / 100;
+            if (isNaN(ownPct)) ownPct = 0;
+            $('#own_commission_percentage').val(ownPct >= 0 ? ownPct : 0);
+
+            // Calculate amounts
+            var companyAmt = Math.round(((premium * companyPct) / 100) * 100) / 100;
+            var agentAmt = Math.round(((premium * agentPct) / 100) * 100) / 100;
+            var ownAmt = Math.round(((premium * Math.max(0, ownPct)) / 100) * 100) / 100;
+
+            $('#company_commission_amount').val(companyAmt.toFixed(2));
+            $('#agent_commission_amount').val(agentAmt.toFixed(2));
+            $('#agent_commission').val(agentAmt.toFixed(2));
+            $('#own_commission_amount').val(ownAmt.toFixed(2));
+
+            $('#company_commission_amt_text').text(companyAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+            $('#agent_commission_amt_text').text(agentAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+            $('#own_commission_amt_text').text(ownAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        }
+
+        $(document).on('input change keyup', '#premium, #company_commission_percentage, #agent_commission_percentage', function() {
+            calculateCommissionDistribution();
+        });
+
+        // Run once on load to initialize values if present
+        calculateCommissionDistribution();
 
         // Track to prevent duplicate AJAX calls for family group
         var currentFamilyGroupId = null;
@@ -1206,12 +1281,12 @@
                 }
 
                 @if($isRequired('agent_commission', false))
-                if (!$('#agent_commission').val()) {
-                    $('#agent_commission').addClass('is-invalid');
-                    $('#agent_commission_err').text('{{ addslashes($validationMsg("agent_commission", "Please enter " . $fieldLabel("agent_commission", "Agent Commission") . ".")) }}');
+                if (!$('#agent_commission_percentage').val() && !$('#agent_commission').val()) {
+                    $('#agent_commission_percentage').addClass('is-invalid');
+                    $('#agent_commission_err').text('{{ addslashes($validationMsg("agent_commission", "Please enter Agent Commission %.")) }}');
                     isValid = false;
                 } else {
-                    $('#agent_commission').removeClass('is-invalid');
+                    $('#agent_commission_percentage').removeClass('is-invalid');
                     $('#agent_commission_err').text('');
                 }
                 @endif
@@ -3134,7 +3209,13 @@ $(document).ready(function () {
     // ════════════════════════════════════════════════════════════════════════
     handleModalSubmit('#formInsuranceCompany', 'store-company', function (res) {
         var label = res.name || $('[name="name"]', '#formInsuranceCompany').val();
+        var comm = res.commission !== undefined ? res.commission : $('[name="commission"]', '#formInsuranceCompany').val();
         appendAndSelect('#company_id', res.id, label);
+        if (comm !== undefined && comm !== '' && comm !== null) {
+            $('#company_id option:selected').attr('data-commission', comm);
+            $('#company_commission_percentage').val(comm);
+            calculateCommissionDistribution();
+        }
         // Refresh company list in Branch modal
         populateSelect('#branch_company_id', baseUrl + 'get-companies-json',
             function (r) { return r.id; }, function (r) { return r.name; }, '-- Select Company --');
