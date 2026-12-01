@@ -3672,6 +3672,7 @@
             var $list = $('#policyDocumentsViewList');
             var $spinner = $('#policyDocsLoadingSpinner');
 
+            $modal.appendTo('body');
             $list.empty().hide();
             $spinner.show();
             $modal.modal('show');
