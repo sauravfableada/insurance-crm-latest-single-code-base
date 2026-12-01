@@ -59,9 +59,28 @@
     $agentCommissionLabel = $customService->getFieldLabel('policies', 'agent_commission', 'Agent Commission');
     $canEdit = auth()->user()->isAdmin() || auth()->user()->hasMatrixPermission('edit_policies');
     $canDelete = auth()->user()->isAdmin() || auth()->user()->hasMatrixPermission('delete_policies');
+    $commissionablePremiumVal = match ($policy->commissionable_on) {
+        'OD' => $policy->premium_own_damage,
+        'TP' => $policy->premium_liability,
+        default => $policy->premium_amount,
+    };
     $fieldGroups = [
         'Policy & coverage' => ['Policy number' => $policy->policy_number_no ?: $policy->policy_number, 'Internal reference' => $policy->policy_number, 'Category' => $policy->policyType?->name, 'Subcategory' => $policy->policySubType?->name, 'Company' => $policy->company?->name, 'Branch' => $policy->branch?->name, 'Segment' => $policy->segment?->name, 'Start date' => $formatDate($policy->start_date), 'Expiry date' => $formatDate($policy->end_date), 'Sum assured' => $money($policy->sum_assured), 'Mode' => $policy->policy_mode, 'Assigned staff / agent' => $assignedStaff?->name, 'Created by' => $policy->creator?->name, 'Created on' => $formatDate($policy->created_at)],
-        'Premium & payment' => ['Premium' => $money($policy->premium_amount), 'Tax' => $money($policy->tax_amount), 'Payment amount recorded' => $money($policy->payment_amount), 'Payment mode' => $policy->payment_mode ?: $policy->payment_type, 'Payment date' => $formatDate($policy->payment_date), $agentCommissionLabel => $money($policy->agent_commission), 'Own damage premium' => $money($policy->premium_own_damage), 'Liability premium' => $money($policy->premium_liability), 'Add-ons premium' => $money($policy->addons_premium), 'Net premium' => $money($policy->net_premium)],
+        'Premium & payment' => [
+            'Net Premium' => $money($policy->premium_amount),
+            'OD (On damage)' => $money($policy->premium_own_damage),
+            'TP (third party)' => $money($policy->premium_liability),
+            'Tax' => $money($policy->tax_amount),
+            'Payment amount recorded' => $money($policy->payment_amount),
+            'Payment mode' => $policy->payment_mode ?: $policy->payment_type,
+            'Payment date' => $formatDate($policy->payment_date),
+            'Commissionable On' => $policy->commissionable_on ?: '--',
+            'Commissionable Premium' => $money($commissionablePremiumVal),
+            'Company Commission' => $policy->company_commission_percentage !== null ? $policy->company_commission_percentage . '% (' . $money($policy->company_commission_amount) . ')' : '--',
+            $agentCommissionLabel => $policy->agent_commission_percentage !== null ? $policy->agent_commission_percentage . '% (' . $money($policy->agent_commission_amount ?? $policy->agent_commission) . ')' : $money($policy->agent_commission),
+            'Own Commission' => $policy->own_commission_percentage !== null ? $policy->own_commission_percentage . '% (' . $money($policy->own_commission_amount) . ')' : '--',
+            'Add-ons premium' => $money($policy->addons_premium),
+        ],
         'Nominee & servicing' => ['Nominee' => $policy->nominee_name, 'Nominee contact' => $policy->nominee_contact, 'Agent' => $policy->agent_name, 'Agent code' => $policy->agent_code, 'Broker contact' => $policy->broker_contact, 'Insurer claim email' => $policy->insurer_claim_email, 'Waiting period' => $policy->waiting_period, 'Deductible' => $policy->deductible, 'Maturity date' => $formatDate($policy->maturity_date), 'Remarks' => $policy->remarks],
     ];
 @endphp

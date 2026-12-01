@@ -4062,7 +4062,7 @@ class PolicyController extends Controller
         $headers = [
             'SR NO', 'Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
             'LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Expiry',
-            'Payment', 'Commissionable On', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
+            'Payment', 'Commissionable On', 'Commissionable Premium', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
             'Total %', 'Shreeji%', 'Sub IMD%', 'Total Pay', 'Shreeji', 'Sub IMD',
             'Net total', 'Net Shreeji', 'Net Sub'
         ];
@@ -4087,6 +4087,11 @@ class PolicyController extends Controller
             $net = (float) ($policy->net_premium ?? ($premium > 0 ? round($premium / 1.18, 2) : 0));
             $od = (float) ($policy->premium_own_damage ?? 0);
             $tp = (float) ($policy->premium_liability ?? 0);
+            $commissionablePremium = match ($policy->commissionable_on) {
+                'OD' => $od,
+                'TP' => $tp,
+                default => $premium,
+            };
             $coPre = $net > 0 ? $net : $premium;
 
             // Commission Distribution %
@@ -4129,6 +4134,7 @@ class PolicyController extends Controller
                 $expiry,
                 $payment,
                 $commissionableOn,
+                $commissionablePremium,
                 $premium,
                 $net,
                 $od,
