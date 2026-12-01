@@ -187,13 +187,15 @@
                                     <label class="form-label" for="agent_name">Agent <span class="text-muted small">(Optional)</span></label>
                                     <div class="d-flex gap-2">
                                         <div style="flex: 1;">
-                                            <select class="form-control" name="agent_name" id="agent_name">
-                                                <option value="">-- Select Agent --</option>
+                                            <select class="form-control" name="agent_name[]" id="agent_name" multiple="multiple">
                                                 @php
-                                                    $defaultSelectedAgent = old('agent_name', $profileAgents[0] ?? '');
+                                                    $defaultSelectedAgents = old('agent_name', $profileAgents ?? []);
+                                                    if (is_string($defaultSelectedAgents)) {
+                                                        $defaultSelectedAgents = array_filter(array_map('trim', explode(',', $defaultSelectedAgents)));
+                                                    }
                                                 @endphp
                                                 @foreach(($profileAgents ?? []) as $ag)
-                                                    <option value="{{ $ag }}" {{ $defaultSelectedAgent === $ag ? 'selected' : '' }}>{{ $ag }}</option>
+                                                    <option value="{{ $ag }}" {{ in_array($ag, (array)$defaultSelectedAgents, true) ? 'selected' : '' }}>{{ $ag }}</option>
                                                 @endforeach
                                             </select>
                                         </div>

@@ -269,13 +269,18 @@ class PolicyController extends Controller
         }
         $policyNumber = 'POL-' . date('Ymd') . '-' . $newNumber;
 
+        $rawAgentName = $request->input('agent_name');
+        $agentNameStr = is_array($rawAgentName)
+            ? implode(', ', array_values(array_filter(array_map('trim', $rawAgentName))))
+            : $rawAgentName;
+
         // Main Policy Data (mapped to new flattened DB schema)
         $data = [
             'user_id'            => $request->input('staff_id') ?: $userId,
             'staff_name'         => null,
             'policy_number'      => $policyNumber,
             'policy_number_no'   => $request->input('policy_number'),
-            'agent_name'         => $request->input('agent_name'),
+            'agent_name'         => $agentNameStr ?: null,
             'holder_id'          => $request->input('user_id'),
             'family_group_id'    => $request->input('family_group_id'),
             'policy_type_id'     => $request->input('policy_type_id'),
@@ -703,12 +708,17 @@ class PolicyController extends Controller
         $id = $id ?? $request->input('id');
         $policy = Policy::findOrFail($id);
 
+        $rawAgentName = $request->input('agent_name');
+        $agentNameStr = is_array($rawAgentName)
+            ? implode(', ', array_values(array_filter(array_map('trim', $rawAgentName))))
+            : $rawAgentName;
+
         // Main Policy Data (mapped to new flattened DB schema)
         $data = [
             'user_id'            => $request->input('staff_id') ?: $policy->user_id,
             'staff_name'         => null,
             'policy_number_no'   => $request->input('policy_number'),
-            'agent_name'         => $request->input('agent_name'),
+            'agent_name'         => $agentNameStr ?: null,
             'holder_id'          => $request->input('user_id'),
             'family_group_id'    => $request->input('family_group_id'),
             'policy_type_id'     => $request->input('policy_type_id'),
@@ -773,17 +783,56 @@ class PolicyController extends Controller
                 $prem = (float) ($policy->premium_amount ?? 0);
                 $entry = CommissionEntry::where('policy_id', $policy->id)->latest()->first();
                 if ($entry) {
-                    $pInVal = (float) ($entry->pay_in_percentage ?? 20);
-                    $pOutVal = (float) ($entry->pay_out_percentage ?? 10);
-                    $pInAmt = round(($prem * $pInVal) / 100, 2);
-                    $pOutAmt = round(($pInAmt * $pOutVal) / 100, 2);
-                    $entry->update([
-                        'premium_amount' => $prem,
-                        'pay_in_amount' => $pInAmt,
-                        'pay_out_amount' => $pOutAmt,
-                        'commission_amount' => $pOutAmt,
-                        'net_admin_profit' => max(0, round($pInAmt - $pOutAmt, 2)),
-                    ]);
+                    $oldPayInPct = (float) ($entry->pay_in_percentage ?? 0);
+                    $oldPayOutPct = (float) ($entry->pay_out_percentage ?? 0);
+                    $oldPayOutAmt = (float) ($entry->pay_out_amount ?? $entry->commission_amount ?? 0);
+
+                    $pInVal = $policy->company_commission_percentage !== null
+                        ? (float) $policy->company_commission_percentage
+                        : (float) ($entry->pay_in_percentage ?? 20);
+                    $pOutVal = $policy->agent_commission_percentage !== null
+                        ? (float) $policy->agent_commission_percentage
+                        : (float) ($entry->pay_out_percentage ?? 10);
+
+                    $pInAmt = $policy->company_commission_amount !== null
+                        ? (float) $policy->company_commission_amount
+                        : round(($prem * $pInVal) / 100, 2);
+                    $pOutAmt = $policy->agent_commission_amount !== null
+                        ? (float) $policy->agent_commission_amount
+                        : round(($prem * $pOutVal) / 100, 2);
+                    $netProfit = $policy->own_commission_amount !== null
+                        ? (float) $policy->own_commission_amount
+                        : max(0, round($pInAmt - $pOutAmt, 2));
+
+                    $updateEntryData = [
+                        'premium_amount'     => $prem,
+                        'pay_in_percentage'  => $pInVal,
+                        'pay_out_percentage' => $pOutVal,
+                        'pay_in_amount'      => $pInAmt,
+                        'pay_out_amount'     => $pOutAmt,
+                        'commission_amount'  => $pOutAmt,
+                        'net_admin_profit'   => $netProfit,
+                    ];
+
+                    if ($oldPayInPct !== $pInVal || $oldPayOutPct !== $pOutVal || $oldPayOutAmt !== $pOutAmt) {
+                        $historyLine = sprintf(
+                            '[%s by %s] Commission updated: Company %s%% -> %s%%, Agent %s%% (₹%s) -> %s%% (₹%s)',
+                            now()->format('d-m-Y H:i'),
+                            Auth::user()->name ?? 'System',
+                            $oldPayInPct,
+                            $pInVal,
+                            $oldPayOutPct,
+                            number_format($oldPayOutAmt, 2),
+                            $pOutVal,
+                            number_format($pOutAmt, 2)
+                        );
+                        $existingNotes = trim((string) ($entry->notes ?? ''));
+                        $updateEntryData['notes'] = $existingNotes !== ''
+                            ? $existingNotes . "\n" . $historyLine
+                            : $historyLine;
+                    }
+
+                    $entry->update($updateEntryData);
                 }
             }
 
@@ -4003,7 +4052,7 @@ class PolicyController extends Controller
         $headers = [
             'SR NO', 'Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
             'LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Expiry',
-            'Payment', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
+            'Payment', 'Commissionable On', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
             'Total %', 'Shreeji%', 'Sub IMD%', 'Total Pay', 'Shreeji', 'Sub IMD',
             'Net total', 'Net Shreeji', 'Net Sub'
         ];
@@ -4023,6 +4072,7 @@ class PolicyController extends Controller
             $date = $policy->start_date ? date('d-m-Y', strtotime($policy->start_date)) : '--';
             $expiry = $policy->end_date ? date('d-m-Y', strtotime($policy->end_date)) : '--';
             $payment = $policy->payment_mode ?: ($policy->payment_type ?: 'ONLINE');
+            $commissionableOn = $policy->commissionable_on ?: '--';
             $premium = (float) ($policy->premium_amount ?? 0);
             $net = (float) ($policy->net_premium ?? ($premium > 0 ? round($premium / 1.18, 2) : 0));
             $od = (float) ($policy->premium_own_damage ?? 0);
@@ -4068,6 +4118,7 @@ class PolicyController extends Controller
                 $company,
                 $expiry,
                 $payment,
+                $commissionableOn,
                 $premium,
                 $net,
                 $od,

@@ -151,17 +151,24 @@
                                     <label class="form-label" for="agent_name">Agent <span class="text-muted small">(Optional)</span></label>
                                     <div class="d-flex gap-2">
                                         <div style="flex: 1;">
-                                            <select class="form-control" name="agent_name" id="agent_name">
-                                                <option value="">-- Select Agent --</option>
+                                            <select class="form-control" name="agent_name[]" id="agent_name" multiple="multiple">
                                                 @php
-                                                    $currentAgentVal = old('agent_name', $policy['agent_name'] ?? ($profileAgents[0] ?? ''));
+                                                    $rawAgentVal = old('agent_name', $policy['agent_name'] ?? '');
+                                                    if (is_array($rawAgentVal)) {
+                                                        $selectedAgentsList = array_values(array_filter(array_map('trim', $rawAgentVal)));
+                                                    } elseif (!empty($rawAgentVal)) {
+                                                        $selectedAgentsList = array_values(array_filter(array_map('trim', explode(',', (string)$rawAgentVal))));
+                                                    } else {
+                                                        $selectedAgentsList = $profileAgents ?? [];
+                                                    }
+                                                    $extraAgents = array_diff($selectedAgentsList, $profileAgents ?? []);
                                                 @endphp
                                                 @foreach(($profileAgents ?? []) as $ag)
-                                                    <option value="{{ $ag }}" {{ ($currentAgentVal === $ag) ? 'selected' : '' }}>{{ $ag }}</option>
+                                                    <option value="{{ $ag }}" {{ in_array($ag, $selectedAgentsList, true) ? 'selected' : '' }}>{{ $ag }}</option>
                                                 @endforeach
-                                                @if(!empty($policy['agent_name']) && !in_array($policy['agent_name'], ($profileAgents ?? [])))
-                                                    <option value="{{ $policy['agent_name'] }}" {{ ($currentAgentVal === $policy['agent_name']) ? 'selected' : '' }}>{{ $policy['agent_name'] }}</option>
-                                                @endif
+                                                @foreach($extraAgents as $ag)
+                                                    <option value="{{ $ag }}" selected>{{ $ag }}</option>
+                                                @endforeach
                                             </select>
                                         </div>
                                         <button type="button" class="btn btn-outline-dark-blue px-3" data-bs-toggle="modal" data-bs-target="#modalManageAgents" title="Manage / Edit Agent Names">
