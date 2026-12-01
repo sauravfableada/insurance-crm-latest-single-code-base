@@ -373,6 +373,12 @@
                                     <div class="invalid-feedback d-block text-danger small mt-1" id="branch_err"></div>
                                 </div>
                                 @endif
+
+                                <div class="mb-3 col-12">
+                                    <label class="form-label" for="policy_pdf">Upload Main Policy PDF <span class="text-muted small">(Optional)</span></label>
+                                    <input type="file" class="form-control" name="policy_pdf" id="policy_pdf" accept="application/pdf,.pdf">
+                                    <small class="text-muted">Upload the policy PDF document (saved to policy PDF history).</small>
+                                </div>
                             </div>
                         </div>
 

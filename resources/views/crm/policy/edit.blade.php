@@ -370,6 +370,12 @@
                                 </div>
                                 @endif
 
+                                <div class="mb-3 col-12">
+                                    <label class="form-label" for="policy_pdf">Upload Main Policy PDF <span class="text-muted small">(Optional)</span></label>
+                                    <input type="file" class="form-control" name="policy_pdf" id="policy_pdf" accept="application/pdf,.pdf">
+                                    <small class="text-muted">This updates the current main Policy PDF and keeps all earlier PDFs in history.</small>
+                                </div>
+
                             </div>
                             </div>
 
