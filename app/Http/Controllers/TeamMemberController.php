@@ -244,7 +244,7 @@ class TeamMemberController extends Controller
             ->get();
 
         $headers = [
-            'SR NO', 'Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
+            'SR NO', 'Date', 'Customer Name', 'Contact No',
             'LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Expiry',
             'Payment', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
             'Sub IMD%', 'Sub IMD', 'Net Sub'
@@ -284,8 +284,6 @@ class TeamMemberController extends Controller
                 $date,
                 $customerName,
                 $contactNo,
-                $subImd,
-                $imd,
                 $lob,
                 $regNo,
                 $make,
