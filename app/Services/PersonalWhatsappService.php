@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -24,12 +25,22 @@ class PersonalWhatsappService
         return $val === null || $val === '1';
     }
 
+    public const DAILY_LIMIT = 95;
+
     public static function sendText(string $rawPhone, string $message, int $actorUserId = 1): void
     {
         try {
             if (! self::isEnabled()) {
                 return;
             }
+
+            $todayKey = 'wa_daily_msg_count_' . date('Y-m-d');
+            $currentCount = (int) Cache::get($todayKey, 0);
+            if ($currentCount >= self::DAILY_LIMIT) {
+                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Skipping send.");
+                return;
+            }
+            Cache::put($todayKey, $currentCount + 1, now()->endOfDay());
 
             $digits = preg_replace('/\D+/', '', $rawPhone);
             if ($digits === '') {
