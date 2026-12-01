@@ -1086,8 +1086,10 @@ $(document).ready(function() {
         $.ajax({
             url: '{{ route("policies.legacy.update") }}',
             type: 'POST',
-            data: $('#edit_policy_form').serialize(),
+            data: new FormData(document.getElementById('edit_policy_form')),
             dataType: 'json',
+            processData: false,
+            contentType: false,
             beforeSend: function() { $('#nextBtn').prop('disabled', true).text('Updating...'); },
             success: function(res) {
                 if (res.status) {
