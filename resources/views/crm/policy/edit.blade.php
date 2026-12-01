@@ -552,6 +552,16 @@
                                 </div>
                                 @endif
 
+                                <div class="mb-3 col-lg-3">
+                                    <label class="form-label" for="premium_own_damage">OD (On damage) <span class="text-muted small">(Optional)</span></label>
+                                    <input type="number" step="0.01" min="0" class="form-control" name="premium_own_damage" id="premium_own_damage" value="<?= esc(old('premium_own_damage', $policy['premium_own_damage'] ?? '')); ?>">
+                                </div>
+
+                                <div class="mb-3 col-lg-3">
+                                    <label class="form-label" for="premium_liability">TP (third party) <span class="text-muted small">(Optional)</span></label>
+                                    <input type="number" step="0.01" min="0" class="form-control" name="premium_liability" id="premium_liability" value="<?= esc(old('premium_liability', $policy['premium_liability'] ?? '')); ?>">
+                                </div>
+
                                 @if($isVisible('tax_amount', true))
                                 <div class="mb-3 col-lg-3">
                                     <label class="form-label" for="tax_amount">{{ $fieldLabel('tax_amount', 'Tax Amount') }} @if($isRequired('tax_amount', false))<span class="text-danger">*</span>@endif</label>
@@ -579,7 +589,7 @@
                             </div>
 
                             <div class="row">
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 col-lg-3">
                                     <label class="form-label" for="payment_mode">Payment Type <span class="text-muted small">(Optional)</span></label>
                                     <select class="form-control" name="payment_mode" id="payment_mode">
                                         <option value="">-- Select Payment Type --</option>
@@ -602,8 +612,13 @@
                                         <option value="">-- Select --</option>
                                         <option value="OD" {{ $commOnVal === 'OD' ? 'selected' : '' }}>OD (On damage)</option>
                                         <option value="TP" {{ $commOnVal === 'TP' ? 'selected' : '' }}>TP (third party)</option>
+                                        <option value="Net Amount" {{ $commOnVal === 'Net Amount' ? 'selected' : '' }}>Net Amount</option>
                                     </select>
                                     <span id="commissionable_on_err" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3 col-lg-3">
+                                    <label class="form-label" for="commissionable_premium">Commissionable Premium</label>
+                                    <input type="number" step="0.01" class="form-control bg-light" name="commissionable_premium" id="commissionable_premium" readonly value="0.00">
                                 </div>
                             </div>
 
@@ -933,8 +948,19 @@ $(document).ready(function() {
     });
 
     // Commission Distribution Calculation Logic
+    function getCommissionablePremium() {
+        var commOn = $('#commissionable_on').val();
+        if (commOn === 'OD') {
+            return parseFloat($('#premium_own_damage').val()) || 0;
+        } else if (commOn === 'TP') {
+            return parseFloat($('#premium_liability').val()) || 0;
+        }
+        return parseFloat($('#premium').val()) || 0;
+    }
+
     function calculateCommissionDistribution() {
-        var premium = parseFloat($('#premium').val()) || 0;
+        var premium = getCommissionablePremium();
+        $('#commissionable_premium').val(premium.toFixed(2));
         var companyPct = parseFloat($('#company_commission_percentage').val()) || 0;
         var agentPct = parseFloat($('#agent_commission_percentage').val()) || 0;
 
@@ -958,7 +984,7 @@ $(document).ready(function() {
         $('#own_commission_amt_text').text(ownAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     }
 
-    $(document).on('input change keyup', '#premium, #company_commission_percentage, #agent_commission_percentage', function() {
+    $(document).on('input change keyup', '#premium, #premium_own_damage, #premium_liability, #commissionable_on, #company_commission_percentage, #agent_commission_percentage', function() {
         calculateCommissionDistribution();
     });
 
