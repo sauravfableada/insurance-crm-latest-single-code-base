@@ -598,6 +598,8 @@ class PolicyController extends Controller
                     '{Company_Name}'    => (string) ($policy->company_name ?? '--'),
                     '{Premium_Amount}'  => number_format((float) ($policy->payment_amount ?? $policy->net_premium ?? 0), 2),
                 ], $assignedStaffId, Auth::user());
+
+                $this->notifyAgentOnPolicyAssign($policy, (int) Auth::id());
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::warning('Policy notification dispatch failed: ' . $e->getMessage());
             }
@@ -845,6 +847,8 @@ class PolicyController extends Controller
                         '{Company_Name}'    => (string) ($policy->company_name ?? '--'),
                         '{Premium_Amount}'  => number_format((float) ($policy->payment_amount ?? $policy->net_premium ?? 0), 2),
                     ], $assignedStaffId, Auth::user());
+
+                    $this->notifyAgentOnPolicyAssign($policy, (int) Auth::id());
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::warning('Policy notification dispatch failed: ' . $e->getMessage());
                 }
