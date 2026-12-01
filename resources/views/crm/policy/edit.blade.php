@@ -661,7 +661,6 @@
                                 </div>
                             </div>
                             @endif
-                            </div>
 
                             <div class="row">
                                 <div class="mb-3 col-lg-12">
@@ -679,6 +678,7 @@
                                 </div>
                             </div>
                             @endif
+                        </div>
                         </div>
 
                         <div class="mt-4 pt-4 border-top d-flex justify-content-between align-items-center gap-2">
