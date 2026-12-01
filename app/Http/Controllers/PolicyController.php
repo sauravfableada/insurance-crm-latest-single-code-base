@@ -1629,7 +1629,9 @@ class PolicyController extends Controller
         // Fetch related data
         $users = $policy->holder;
         $companyDetails = $this->adminUsersQuery()->first();
-        $vehicle = VehiclePolicyModel::where('policy_id', $policy->id)->first();
+        $vehicle = Schema::hasTable('vehicle_policies')
+            ? VehiclePolicyModel::where('policy_id', $policy->id)->first()
+            : null;
         $members = FamilyGroupMember::where('user_id', $currentUser->id)->get();
         
         // Fetch family group if family_group_id exists

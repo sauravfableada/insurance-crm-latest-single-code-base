@@ -88,7 +88,11 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div><div class="customer-profile-eyebrow">Policy dashboard</div><h1 class="h4 fw-bold mb-1">{{ $policy->policy_number_no ?: $policy->policy_number }}</h1><p class="small text-muted mb-0">{{ $policy->policyType?->name ?? 'Insurance policy' }} · {{ $policy->company?->name ?? '--' }}</p></div>
         <div class="policy-dashboard-actions">
-            @if($policy->policy_pdf)<a class="policy-action policy-action-document" href="{{ route('policies.legacy.documents.view', $policy->id) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Policy PDF</a>@endif
+            @if($policy->policy_pdf)
+                <a class="policy-action policy-action-document" href="{{ route('policies.legacy.documents.view', $policy->id) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Uploaded Policy PDF</a>
+            @elseif($policyDocuments->isNotEmpty())
+                <a class="policy-action policy-action-document" href="{{ route('policies.legacy.documents.history.view', $policyDocuments->first()) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Uploaded Policy PDF</a>
+            @endif
             @if($canEdit)<a class="policy-action policy-action-primary" href="{{ route('policies.legacy.edit', $policy->id) }}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Edit policy</a><a class="policy-action policy-action-renew" href="{{ route('fablead.ai.renewal', $policy->id) }}"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Renew</a>@endif
             <a class="policy-action" href="{{ route('policies.legacy.invoice', $policy->id) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Policy summary PDF</a>
             <a class="policy-action policy-action-back" href="{{ route('policies.legacy.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back</a>
