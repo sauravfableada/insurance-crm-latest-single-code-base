@@ -588,6 +588,16 @@
                                     <input type="number" step="0.01" class="form-control" name="amount" id="amount" value="<?= esc($policy['payment_amount']); ?>">
                                     <span id="amount_err" class="text-danger"></span>
                                 </div>
+                                <div class="mb-3 col-lg-3">
+                                    <label class="form-label" for="commissionable_on">Commissionable On <span class="text-muted small">(Optional)</span></label>
+                                    @php $commOnVal = old('commissionable_on', $policy['commissionable_on'] ?? ''); @endphp
+                                    <select class="form-control" name="commissionable_on" id="commissionable_on">
+                                        <option value="">-- Select --</option>
+                                        <option value="OD" {{ $commOnVal === 'OD' ? 'selected' : '' }}>OD (On damage)</option>
+                                        <option value="TP" {{ $commOnVal === 'TP' ? 'selected' : '' }}>TP (third party)</option>
+                                    </select>
+                                    <span id="commissionable_on_err" class="text-danger"></span>
+                                </div>
                             </div>
 
                             @if($isVisible('agent_commission', true))

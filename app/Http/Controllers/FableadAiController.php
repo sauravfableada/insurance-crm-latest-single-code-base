@@ -385,6 +385,7 @@ class FableadAiController extends Controller
             'payment_date'   => $request->input('payment_date'),
             'payment_amount' => $request->input('amount'),
             'payment_type'   => $request->input('payment_mode'),
+            'commissionable_on' => $request->input('commissionable_on'),
             'nominee_name'   => $request->input('nominee_name'),
             'nominee_contact'=> $request->input('nominee_contact'),
             'remarks'        => $request->input('remarks'),

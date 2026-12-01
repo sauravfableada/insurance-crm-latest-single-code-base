@@ -863,6 +863,16 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         <input type="date" class="form-control" name="payment_date" id="payment_date">
                                     </div>
                                 </div>
+                                <div class="col-md-4">
+                                    <div class="ai-field-wrap" id="wrap_commissionable_on">
+                                        <div class="ai-field-label">COMMISSIONABLE ON</div>
+                                        <select class="form-control select2-ai" name="commissionable_on" id="commissionable_on">
+                                            <option value="">-- Select --</option>
+                                            <option value="OD">OD (On damage)</option>
+                                            <option value="TP">TP (third party)</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
 
                             {{-- NOMINEE --}}

@@ -311,6 +311,7 @@ class PolicyController extends Controller
             'cng_lpg_unit'       => $request->input('cng_lpg_unit'),
             'payment_type'       => $request->input('payment_mode'),
             'payment_amount'     => $request->input('amount'),
+            'commissionable_on'  => $request->input('commissionable_on'),
             'agent_commission'   => $request->input('agent_commission') ?: $request->input('agent_commission_amount'),
             'company_commission_percentage' => $request->input('company_commission_percentage'),
             'company_commission_amount'     => $request->input('company_commission_amount'),
@@ -743,6 +744,7 @@ class PolicyController extends Controller
             'cng_lpg_unit'       => $request->input('cng_lpg_unit'),
             'payment_type'       => $request->input('payment_mode'),
             'payment_amount'     => $request->input('amount'),
+            'commissionable_on'  => $request->input('commissionable_on'),
             'agent_commission'   => $request->input('agent_commission') ?: $request->input('agent_commission_amount'),
             'company_commission_percentage' => $request->input('company_commission_percentage'),
             'company_commission_amount'     => $request->input('company_commission_amount'),
@@ -1072,6 +1074,7 @@ class PolicyController extends Controller
             'payment_date'       => $request->input('payment_date', $policy->payment_date),
             'payment_type'       => $request->input('payment_mode', $policy->payment_type),
             'payment_amount'     => $request->input('amount', $policy->payment_amount),
+            'commissionable_on'  => $request->input('commissionable_on', $policy->commissionable_on),
             'remarks'            => $request->input('remarks', $policy->remarks),
             'modified_by'        => $currentUser->id,
         ];

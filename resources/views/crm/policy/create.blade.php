@@ -597,6 +597,15 @@
                                     <input type="number" step="0.01" class="form-control" name="amount" id="amount">
                                     <span id="amount_err" class="text-danger"></span>
                                 </div>
+                                <div class="mb-3 col-lg-3">
+                                    <label class="form-label" for="commissionable_on">Commissionable On <span class="text-muted small">(Optional)</span></label>
+                                    <select class="form-control" name="commissionable_on" id="commissionable_on">
+                                        <option value="">-- Select --</option>
+                                        <option value="OD" {{ old('commissionable_on') === 'OD' ? 'selected' : '' }}>OD (On damage)</option>
+                                        <option value="TP" {{ old('commissionable_on') === 'TP' ? 'selected' : '' }}>TP (third party)</option>
+                                    </select>
+                                    <span id="commissionable_on_err" class="text-danger"></span>
+                                </div>
                             </div>
 
                             @if($isVisible('agent_commission', true))
