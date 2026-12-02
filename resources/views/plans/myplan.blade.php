@@ -79,6 +79,11 @@
         justify-content: center;
         margin-right: 8px;
     }
+    .plan-hero-card,
+    .plan-hero-card strong,
+    .plan-hero-card span {
+        color: #ffffff;
+    }
 </style>
 <div class="content py-2 px-3">
     <div class="page-header d-flex justify-content-between align-items-center mb-2 pb-1">
@@ -152,13 +157,14 @@
             $initialCyclesToCharge
         )->format('Y-m-d');
 
-        $isTenantGst = isset($isRenewalWithGst)
-            ? (bool) $isRenewalWithGst
-            : (isset($tenant['gst_type']) && strtolower(str_replace('_', '', (string)$tenant['gst_type'])) === 'withoutgst'
-                ? false
-                : (isset($tenant['is_gst'])
-                    ? (bool) $tenant['is_gst']
-                    : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || !empty($plan->tax_amount) || tenant('is_gst') || strtolower(str_replace('_', '', (string)(tenant('gst_type') ?? ''))) === 'withgst')));
+        $adminExplicitWithoutGst = (isset($tenant['gst_type']) && strtolower(str_replace('_', '', (string)$tenant['gst_type'])) === 'withoutgst')
+            || (isset($tenant['is_gst']) && !$tenant['is_gst']);
+
+        $isTenantGst = $adminExplicitWithoutGst
+            ? false
+            : (isset($isRenewalWithGst)
+                ? (bool) $isRenewalWithGst
+                : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || !empty($plan->tax_amount) || tenant('is_gst') || strtolower(str_replace('_', '', (string)(tenant('gst_type') ?? ''))) === 'withgst'));
         $tenantGstRate = ($isTenantGst && isset($renewalGstRate) && (float)$renewalGstRate > 0)
             ? (float) $renewalGstRate
             : ($isTenantGst ? (float) ($plan->gst_rate ?? (tenant('gst_rate') ?? (tenant('gst_percentage') ?? 18))) : 0.0);
@@ -190,10 +196,10 @@
         $displayRenewalAmount = $isTenantGst ? round($unitRenewalPrice + $unitRenewalTax, 2) : $unitRenewalPrice;
 
         // Current active plan amount (base, GST, total)
-        $displayPlanHasGst = isset($planHasGst)
-            ? (bool) $planHasGst
-            : (isset($tenant['gst_type']) && strtolower(str_replace('_', '', (string)$tenant['gst_type'])) === 'withoutgst'
-                ? false
+        $displayPlanHasGst = $adminExplicitWithoutGst
+            ? false
+            : (isset($planHasGst)
+                ? (bool) $planHasGst
                 : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || ((float)($plan->tax_amount ?? $plan->gst_amount ?? 0) > 0) || $isTenantGst));
         $displayPlanGstRate = ($displayPlanHasGst && isset($planGstRate) && (float)$planGstRate > 0)
             ? (float) $planGstRate
@@ -243,7 +249,7 @@
         $initialTotalPayable = round($initialExpectedBase + $initialTaxAmount, 2);
     @endphp
 
-    <div class="card mb-2.5 border-0 shadow-sm" style="background: linear-gradient(135deg, #1e293b 0%, #24355c 50%, #d27936 100%); color: white; border-radius: 10px;">
+    <div class="card mb-2.5 border-0 shadow-sm plan-hero-card" style="background: linear-gradient(135deg, #1e293b 0%, #24355c 50%, #d27936 100%); color: white; border-radius: 10px;">
         <div class="card-body py-2.5 px-3.5">
             <div class="d-flex justify-content-between align-items-center flex-wrap flex-md-nowrap gap-2">
                 <div class="flex-grow-1" style="min-width: 0;">
