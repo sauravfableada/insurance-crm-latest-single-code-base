@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('target_reviews')) {
         Schema::create('target_reviews', function (Blueprint $table) {
             $table->id();
 
@@ -38,6 +39,7 @@ return new class extends Migration
             $table->index('factor');
             $table->index(['user_id', 'target_month']);
         });
+        }
     }
 
     /**

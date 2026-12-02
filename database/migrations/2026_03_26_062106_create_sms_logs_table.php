@@ -10,6 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
+        if (!Schema::hasTable('sms_logs')) {
         Schema::create('sms_logs', function (Blueprint $table) {
             $table->id();
 
@@ -50,6 +51,7 @@ return new class extends Migration {
             $table->index('status');
             $table->index('service');
         });
+        }
     }
 
     /**

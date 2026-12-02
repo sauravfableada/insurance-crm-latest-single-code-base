@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('user_logs')) {
         Schema::create('user_logs', function (Blueprint $table) {
             $table->id();
             $table->string('subject_type')->nullable();
@@ -26,6 +27,7 @@ return new class extends Migration
             $table->index('action');
             $table->index('created_at');
         });
+        }
     }
 
     public function down(): void

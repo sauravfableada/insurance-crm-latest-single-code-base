@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('itinerary_items')) {
         Schema::create('itinerary_items', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('itinerary_day_id');
@@ -23,6 +24,7 @@ return new class extends Migration
 
             $table->index(['itinerary_day_id', 'supplier_id']);
         });
+        }
     }
 
     /**

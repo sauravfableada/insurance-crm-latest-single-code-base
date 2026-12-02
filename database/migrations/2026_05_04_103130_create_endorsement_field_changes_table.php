@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('endorsement_field_changes')) {
         Schema::create('endorsement_field_changes', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('endorsement_id');
@@ -23,6 +24,7 @@ return new class extends Migration
             $table->text('endorse_effect')->nullable();
             $table->timestamp('created_at')->useCurrent();
         });
+        }
     }
 
     /**

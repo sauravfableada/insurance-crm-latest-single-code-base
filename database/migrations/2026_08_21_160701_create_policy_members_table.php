@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('policy_members')) {
         Schema::create('policy_members', function (Blueprint $table) {
             $table->id();
             $table->foreignId('policy_id')->constrained('policies')->cascadeOnDelete();
@@ -17,6 +18,7 @@ return new class extends Migration
             $table->string('gender', 30)->nullable();
             $table->timestamps();
         });
+        }
     }
 
     public function down(): void

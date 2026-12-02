@@ -7,6 +7,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('insurance_policy_sub_types')) {
         Schema::create('insurance_policy_sub_types', function (Blueprint $table) {
             $table->id();
 
@@ -30,6 +31,7 @@ return new class extends Migration
                   ->on('insurance_policy_types')
                   ->cascadeOnDelete();
         });
+        }
     }
 
     public function down(): void

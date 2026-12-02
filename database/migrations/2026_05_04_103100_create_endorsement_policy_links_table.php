@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('endorsement_policy_links')) {
         Schema::create('endorsement_policy_links', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('endorsement_id');
@@ -18,6 +19,7 @@ return new class extends Migration
             $table->string('policy_type')->nullable();
             $table->timestamp('created_at')->useCurrent();
         });
+        }
     }
 
     /**

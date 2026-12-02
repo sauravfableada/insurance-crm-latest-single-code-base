@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('document_names')) {
         Schema::create('document_names', function (Blueprint $table) {
             $table->id();
             $table->foreignId('document_type_id')->constrained('document_types')->onDelete('cascade');
@@ -18,6 +19,7 @@ return new class extends Migration
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
     }
 
     /**

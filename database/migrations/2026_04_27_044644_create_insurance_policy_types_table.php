@@ -7,6 +7,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('insurance_policy_types')) {
         Schema::create('insurance_policy_types', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -23,6 +24,7 @@ return new class extends Migration
             $table->timestamps(); // created_at, updated_at
             $table->softDeletes(); // deleted_at
         });
+        }
     }
 
     public function down(): void

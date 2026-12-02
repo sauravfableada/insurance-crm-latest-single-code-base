@@ -9,12 +9,14 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('subscription_plan')) {
         Schema::create('subscription_plan', function (Blueprint $table) {
             $table->id();
             $table->string('name', 50)->nullable();
             $table->string('staff_limit')->nullable();
             $table->timestamps();
         });
+        }
 
         DB::table('subscription_plan')->insert([
             [

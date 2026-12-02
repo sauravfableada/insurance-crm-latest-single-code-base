@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('document_types')) {
         Schema::create('document_types', function (Blueprint $table) {
             $table->id();
             $table->string('document_type');
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
     }
 
     /**

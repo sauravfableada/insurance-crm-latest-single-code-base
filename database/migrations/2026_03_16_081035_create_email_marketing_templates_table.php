@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('email_marketing_templates')) {
         Schema::create('email_marketing_templates', function (Blueprint $table) {
             $table->id();                         // id
             $table->unsignedBigInteger('user_id')->nullable();
@@ -39,6 +40,7 @@ return new class extends Migration
             // $table->foreign('modified_by')->references('id')->on('users')->nullOnDelete();
             // $table->foreign('deleted_by')->references('id')->on('users')->nullOnDelete();
         });
+        }
     }
 
     /**

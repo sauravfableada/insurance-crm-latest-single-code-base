@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('branches')) {
         Schema::create('branches', function (Blueprint $table) {
             $table->id();
 
@@ -31,6 +32,7 @@ return new class extends Migration
                   ->on('company_master')
                   ->cascadeOnDelete();
         });
+        }
     }
 
     public function down(): void

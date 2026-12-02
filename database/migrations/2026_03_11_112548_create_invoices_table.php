@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        if (!Schema::hasTable('invoices')) {
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
 
@@ -35,6 +36,7 @@ return new class extends Migration {
             $table->timestamps();
 
         });
+        }
     }
 
     public function down(): void

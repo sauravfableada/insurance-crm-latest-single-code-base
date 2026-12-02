@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('campaign_logs')) {
         Schema::create('campaign_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('marketing_campaign_id')->nullable()->constrained()->onDelete('cascade');
@@ -20,6 +21,7 @@ return new class extends Migration
             $table->text('error_message')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

@@ -82,7 +82,7 @@
     .plan-hero-card,
     .plan-hero-card strong,
     .plan-hero-card span {
-        color: #ffffff;
+        color: #ffffff !important;
     }
 </style>
 <div class="content py-2 px-3">
@@ -158,7 +158,9 @@
         )->format('Y-m-d');
 
         $adminExplicitWithoutGst = (isset($tenant['gst_type']) && strtolower(str_replace('_', '', (string)$tenant['gst_type'])) === 'withoutgst')
-            || (isset($tenant['is_gst']) && !$tenant['is_gst']);
+            || (isset($tenant['is_gst']) && !$tenant['is_gst'])
+            || (isset($plan->gst_type) && strtolower(str_replace('_', '', (string)$plan->gst_type)) === 'withoutgst')
+            || (isset($plan->is_gst) && !$plan->is_gst);
 
         $isTenantGst = $adminExplicitWithoutGst
             ? false

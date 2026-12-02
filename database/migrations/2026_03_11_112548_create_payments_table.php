@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('payments')) {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('invoice_id');
@@ -23,6 +24,7 @@ return new class extends Migration
 
             $table->index('invoice_id');
         });
+        }
     }
 
     /**

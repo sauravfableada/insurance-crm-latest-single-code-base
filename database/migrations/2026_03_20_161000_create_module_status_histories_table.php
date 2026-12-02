@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('module_status_histories')) {
         Schema::create('module_status_histories', function (Blueprint $table) {
             $table->id();
             $table->string('historable_type');
@@ -19,6 +20,7 @@ return new class extends Migration
 
             $table->index(['historable_type', 'historable_id']);
         });
+        }
     }
 
     public function down(): void

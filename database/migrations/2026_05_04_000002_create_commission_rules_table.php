@@ -12,6 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('commission_rules')) {
         Schema::create('commission_rules', function (Blueprint $table) {
             $table->id();
 
@@ -61,6 +62,7 @@ return new class extends Migration
 
             $table->timestamps();
         });
+        }
     }
 
     /**

@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('claim_trackers')) {
         Schema::create('claim_trackers', function (Blueprint $table) {
             $table->id();
             $table->foreignId('policy_id')->constrained('policies')->cascadeOnDelete();
@@ -21,6 +22,7 @@ return new class extends Migration
             $table->foreignId('modified_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
+        }
     }
 
     public function down(): void

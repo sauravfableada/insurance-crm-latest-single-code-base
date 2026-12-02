@@ -10,6 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
+        if (!Schema::hasTable('sms_templates')) {
         Schema::create('sms_templates', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -24,6 +25,7 @@ return new class extends Migration {
             $table->softDeletes();
             $table->timestamps();
         });
+        }
     }
 
     /**

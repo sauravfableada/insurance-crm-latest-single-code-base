@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('send_email')) {
         Schema::create('send_email', function (Blueprint $table) {
             $table->id();
 
@@ -42,6 +43,7 @@ return new class extends Migration
             // $table->foreign('modified_by')->references('id')->on('users')->nullOnDelete();
             // $table->foreign('deleted_by')->references('id')->on('users')->nullOnDelete();
         });
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('passengers')) {
         Schema::create('passengers', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('booking_id');
@@ -23,6 +24,7 @@ return new class extends Migration
 
             $table->index('booking_id');
         });
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('custom_fields')) {
         Schema::create('custom_fields', function (Blueprint $table) {
             $table->id();
             $table->string('module'); // e.g., 'Lead', 'Customer', 'Task'
@@ -23,6 +24,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
+        }
     }
 
     /**

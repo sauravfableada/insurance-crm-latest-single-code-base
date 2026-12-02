@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('family_group_members')) {
         Schema::create('family_group_members', function (Blueprint $table) {
             $table->id();
 
@@ -34,6 +35,7 @@ return new class extends Migration
                   ->on('family_groups')
                   ->cascadeOnDelete();
         });
+        }
     }
 
     public function down(): void

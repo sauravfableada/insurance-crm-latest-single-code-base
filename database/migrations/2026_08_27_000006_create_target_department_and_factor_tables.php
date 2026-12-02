@@ -9,12 +9,15 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('target_departments')) {
         Schema::create('target_departments', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
             $table->timestamps();
         });
+        }
 
+        if (!Schema::hasTable('target_factors')) {
         Schema::create('target_factors', function (Blueprint $table) {
             $table->id();
             $table->foreignId('target_department_id')->constrained('target_departments')->cascadeOnDelete();
@@ -22,6 +25,7 @@ return new class extends Migration
             $table->timestamps();
             $table->unique(['target_department_id', 'name']);
         });
+        }
 
         $now = now();
         DB::table('target_departments')->insert([
