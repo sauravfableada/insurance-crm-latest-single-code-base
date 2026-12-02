@@ -188,7 +188,7 @@
         // Current active plan amount (base, GST, total)
         $displayPlanHasGst = isset($planHasGst)
             ? (bool) $planHasGst
-            : (bool) ($plan->hasGst() || ((float)($plan->tax_amount ?? $plan->gst_amount ?? 0) > 0) || $isTenantGst);
+            : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || ((float)($plan->tax_amount ?? $plan->gst_amount ?? 0) > 0) || $isTenantGst);
         $displayPlanGstRate = ($displayPlanHasGst && isset($planGstRate) && (float)$planGstRate > 0)
             ? (float) $planGstRate
             : ($displayPlanHasGst ? (float)($plan->gst_rate ?? ($plan->gst_percentage ?? ($tenantGstRate > 0 ? $tenantGstRate : 18))) : 0.0);
