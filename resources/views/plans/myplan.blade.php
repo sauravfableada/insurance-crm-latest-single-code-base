@@ -154,7 +154,7 @@
 
         $isTenantGst = isset($isRenewalWithGst)
             ? (bool) $isRenewalWithGst
-            : (bool) ($plan->hasGst() || tenant('is_gst') || strtolower(str_replace('_', '', (string)(tenant('gst_type') ?? ''))) === 'withgst');
+            : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || !empty($plan->tax_amount) || tenant('is_gst') || strtolower(str_replace('_', '', (string)(tenant('gst_type') ?? ''))) === 'withgst');
         $tenantGstRate = ($isTenantGst && isset($renewalGstRate) && (float)$renewalGstRate > 0)
             ? (float) $renewalGstRate
             : ($isTenantGst ? (float) ($plan->gst_rate ?? (tenant('gst_rate') ?? (tenant('gst_percentage') ?? 18))) : 0.0);
