@@ -154,7 +154,11 @@
 
         $isTenantGst = isset($isRenewalWithGst)
             ? (bool) $isRenewalWithGst
-            : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || !empty($plan->tax_amount) || tenant('is_gst') || strtolower(str_replace('_', '', (string)(tenant('gst_type') ?? ''))) === 'withgst');
+            : (isset($tenant['gst_type']) && strtolower(str_replace('_', '', (string)$tenant['gst_type'])) === 'withoutgst'
+                ? false
+                : (isset($tenant['is_gst'])
+                    ? (bool) $tenant['is_gst']
+                    : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || !empty($plan->tax_amount) || tenant('is_gst') || strtolower(str_replace('_', '', (string)(tenant('gst_type') ?? ''))) === 'withgst')));
         $tenantGstRate = ($isTenantGst && isset($renewalGstRate) && (float)$renewalGstRate > 0)
             ? (float) $renewalGstRate
             : ($isTenantGst ? (float) ($plan->gst_rate ?? (tenant('gst_rate') ?? (tenant('gst_percentage') ?? 18))) : 0.0);
@@ -188,7 +192,9 @@
         // Current active plan amount (base, GST, total)
         $displayPlanHasGst = isset($planHasGst)
             ? (bool) $planHasGst
-            : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || ((float)($plan->tax_amount ?? $plan->gst_amount ?? 0) > 0) || $isTenantGst);
+            : (isset($tenant['gst_type']) && strtolower(str_replace('_', '', (string)$tenant['gst_type'])) === 'withoutgst'
+                ? false
+                : (bool) ((method_exists($plan, 'hasGst') && $plan->hasGst()) || ((float)($plan->tax_amount ?? $plan->gst_amount ?? 0) > 0) || $isTenantGst));
         $displayPlanGstRate = ($displayPlanHasGst && isset($planGstRate) && (float)$planGstRate > 0)
             ? (float) $planGstRate
             : ($displayPlanHasGst ? (float)($plan->gst_rate ?? ($plan->gst_percentage ?? ($tenantGstRate > 0 ? $tenantGstRate : 18))) : 0.0);
@@ -249,14 +255,14 @@
                         </span>
                         @endif
                         <span class="badge rounded-pill" style="background-color: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); padding: 3px 10px; font-weight: 600; font-size: 11px;">
-                            Renewal: â‚¹{{ number_format($displayRenewalAmount, 2) }}{{ ($isTenantGst && $unitRenewalTax > 0) ? ' (Incl. ' . $gstRateLabel . '% GST)' : '' }}
+                            Renewal: ₹{{ number_format($displayRenewalAmount, 2) }}{{ ($isTenantGst && $unitRenewalTax > 0) ? ' (Incl. ' . $gstRateLabel . '% GST)' : '' }}
                         </span>
                     </div>
 
                     <div class="mb-1.5 text-capitalize" style="opacity: 0.85; font-size: 12.5px;">{{ $plan->subtitle ?? ('Purchased By ' . (auth()->user()->name ?? 'Radhi Lakhani')) }}</div>
 
                     <!-- Row 1: Dates & Anchor -->
-                    <div class="d-flex gap-3 row-gap-1 flex-wrap align-items-center mb-1" style="font-size: 12px; font-weight: 500;">
+                    <div class="d-flex gap-3 row-gap-1 flex-wrap align-items-center mb-1 text-white" style="font-size: 12px; font-weight: 500; color: #ffffff !important;">
                         <span><i class="far fa-calendar-alt text-warning me-1"></i> <strong>Start:</strong> {{ $plan->start_date ? \Carbon\Carbon::parse($plan->start_date)->format('d-m-Y') : 'N/A' }}</span>
                         <span><i class="far fa-calendar-alt text-warning me-1"></i> <strong>End:</strong> {{ $plan->end_date ? \Carbon\Carbon::parse($plan->end_date)->format('d-m-Y') : 'N/A' }}</span>
                         <span><i class="fas fa-anchor text-warning me-1"></i> <strong>Billing Anchor Day:</strong> {{ $anchorDay }}th of month</span>
@@ -267,7 +273,7 @@
                     <div class="d-flex gap-3 row-gap-1 flex-wrap align-items-center" style="font-size: 12px; font-weight: 500;">
                         <span>
                             <span class="badge rounded-pill" style="background: rgba(255, 209, 102, 0.25); color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.45); padding: 3px 10px; font-size: 11px; font-weight: 600;">
-                                <i class="fas fa-anchor me-1"></i> Renewal Mode: {{ $displayRenewalMode }} (â‚¹{{ number_format($displayRenewalAmount, 2) }})
+                                <i class="fas fa-anchor me-1"></i> Renewal Mode: {{ $displayRenewalMode }} (₹{{ number_format($displayRenewalAmount, 2) }})
                             </span>
                         </span>
                         @if($plan->user_limit)
@@ -282,10 +288,10 @@
                 <!-- Right Current Active Plan Amount Column (Locked to right side, never wraps) -->
                 <div class="flex-shrink-0 text-center ms-md-3" style="background-color: rgba(255,255,255,0.15); padding: 7px 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); min-width: 185px;">
                     <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; margin-bottom: 2px; font-weight: 600;">Current Plan Amount</div>
-                    <h3 class="mb-0 text-white" style="font-weight: 700; font-size: 23px;">â‚¹{{ number_format($displayPlanTotalAmount, 2) }}</h3>
+                    <h3 class="mb-0 text-white" style="font-weight: 700; font-size: 23px;">₹{{ number_format($displayPlanTotalAmount, 2) }}</h3>
                     @if($displayPlanHasGst && $displayPlanTaxAmount > 0)
                         <div style="font-size: 10.5px; color: rgba(255,255,255,0.9); margin-top: 2px; line-height: 1.3;">
-                            Base â‚¹{{ number_format($displayPlanBaseAmount, 2) }} + {{ $displayPlanGstRateLabel }}% GST â‚¹{{ number_format($displayPlanTaxAmount, 2) }}
+                            Base ₹{{ number_format($displayPlanBaseAmount, 2) }} + {{ $displayPlanGstRateLabel }}% GST ₹{{ number_format($displayPlanTaxAmount, 2) }}
                         </div>
                     @endif
                     <div style="font-size: 11.5px; color: #ffd166; font-weight: 600; margin-top: 1px;">
@@ -410,9 +416,9 @@
                                     @endif
                                 </td>
                                 <td style="font-weight: 700; color: #16a34a; font-size: 13px; padding: 10px 12px;">
-                                    â‚¹{{ number_format($amount, 2) }}
+                                    ₹{{ number_format($amount, 2) }}
                                     @if(!empty($txData['tax_amount']) && (float)$txData['tax_amount'] > 0)
-                                        <br><small class="text-muted" style="font-size: 10px; font-weight: normal;">Base: â‚¹{{ number_format((float)($txData['base_amount'] ?? 0), 2) }} + GST: â‚¹{{ number_format((float)$txData['tax_amount'], 2) }}</small>
+                                        <br><small class="text-muted" style="font-size: 10px; font-weight: normal;">Base: ₹{{ number_format((float)($txData['base_amount'] ?? 0), 2) }} + GST: ₹{{ number_format((float)$txData['tax_amount'], 2) }}</small>
                                     @endif
                                 </td>
                                 <td style="color: #475569; font-size: 12px; padding: 10px 12px;">
@@ -484,7 +490,7 @@
                             <div class="col-md-4">
                                 <div class="renewal-mode-card active p-3 rounded-3 text-start position-relative" id="modeCardKeepAll" onclick="selectRenewalMode('keep_anchor_charge_all')" style="cursor: pointer; border: 2px solid #ea580c; background-color: #fff7ed; transition: all 0.2s;">
                                     <div class="fw-bold" style="color: #1e293b; font-size: 13.5px;">Keep Anchor (All)</div>
-                                    <div class="small text-muted mt-1" style="font-size: 12px;">{{ $totalCycles }} cycle{{ $totalCycles > 1 ? 's' : '' }} Â· Day {{ $anchorDay }}</div>
+                                    <div class="small text-muted mt-1" style="font-size: 12px;">{{ $totalCycles }} cycle{{ $totalCycles > 1 ? 's' : '' }} · Day {{ $anchorDay }}</div>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -496,7 +502,7 @@
                             <div class="col-md-4">
                                 <div class="renewal-mode-card p-3 rounded-3 text-start position-relative" id="modeCardReset" onclick="selectRenewalMode('reset_anchor')" style="cursor: pointer; border: 1.5px solid #e2e8f0; background-color: #ffffff; transition: all 0.2s;">
                                     <div class="fw-bold" style="color: #1e293b; font-size: 13.5px;">Reset Anchor</div>
-                                    <div class="small text-muted mt-1" style="font-size: 12px;">Fresh start Â· Day {{ \Carbon\Carbon::today()->day }}</div>
+                                    <div class="small text-muted mt-1" style="font-size: 12px;">Fresh start · Day {{ \Carbon\Carbon::today()->day }}</div>
                                 </div>
                             </div>
                         </div>
@@ -531,11 +537,11 @@
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label text-muted small fw-semibold mb-1">Discount (â‚¹)</label>
+                            <label class="form-label text-muted small fw-semibold mb-1">Discount (₹)</label>
                             <input type="number" step="any" min="0" class="form-control" id="discountInput" value="0" disabled oninput="onDiscountInputChanged()">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label text-muted small fw-semibold mb-1">Final Base (â‚¹)</label>
+                            <label class="form-label text-muted small fw-semibold mb-1">Final Base (₹)</label>
                             <input type="number" step="any" min="0" class="form-control" id="finalBaseInput" value="{{ $initialExpectedBase }}" disabled oninput="onFinalBaseInputChanged()">
                         </div>
                     </div>
@@ -544,7 +550,7 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label text-muted small fw-semibold mb-1">Unit Cycle Price</label>
-                            <input type="text" class="form-control bg-light" readonly value="â‚¹{{ number_format($unitRenewalPrice, 2) }} / {{ ucfirst($plan->duration ?? 'Monthly') }}{{ ($isTenantGst && $unitRenewalTax > 0) ? ' (+ ' . $gstRateLabel . '% GST = â‚¹' . number_format($displayRenewalAmount, 2) . ')' : '' }}">
+                            <input type="text" class="form-control bg-light" readonly value="₹{{ number_format($unitRenewalPrice, 2) }} / {{ ucfirst($plan->duration ?? 'Monthly') }}{{ ($isTenantGst && $unitRenewalTax > 0) ? ' (+ ' . $gstRateLabel . '% GST = ₹' . number_format($displayRenewalAmount, 2) . ')' : '' }}">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label text-muted small fw-semibold mb-1">Payment Method</label>
@@ -565,20 +571,20 @@
                     <div class="bg-light rounded p-3 mb-3 border">
                         <div class="d-flex justify-content-between mb-1" style="font-size: 13.5px;">
                             <span class="text-muted">Calculated Base Amount:</span>
-                            <span class="fw-semibold text-dark" id="displayBaseAmount">â‚¹{{ number_format($initialExpectedBase, 2) }}</span>
+                            <span class="fw-semibold text-dark" id="displayBaseAmount">₹{{ number_format($initialExpectedBase, 2) }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-1 {{ $isTenantGst ? '' : 'd-none' }}" id="taxRow" style="font-size: 13.5px;">
                             <span class="text-muted">GST ({{ $tenantGstRate }}%):</span>
-                            <span class="fw-semibold text-dark" id="displayTaxAmount">â‚¹{{ number_format($initialTaxAmount, 2) }}</span>
+                            <span class="fw-semibold text-dark" id="displayTaxAmount">₹{{ number_format($initialTaxAmount, 2) }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-1 d-none text-success" id="discountRow" style="font-size: 13.5px;">
                             <span class="fw-semibold">Discount Applied:</span>
-                            <span class="fw-bold" id="displayDiscountAmount">- â‚¹0.00</span>
+                            <span class="fw-bold" id="displayDiscountAmount">- ₹0.00</span>
                         </div>
                         <hr class="my-2">
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="fw-bold" style="font-size: 15px;">Total Payable:</span>
-                            <span class="fw-bold fs-4" style="color: #ea580c;" id="displayTotalPayable">â‚¹{{ number_format($initialTotalPayable, 2) }}</span>
+                            <span class="fw-bold fs-4" style="color: #ea580c;" id="displayTotalPayable">₹{{ number_format($initialTotalPayable, 2) }}</span>
                         </div>
                     </div>
 
@@ -591,7 +597,7 @@
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="button" class="btn text-white fw-bold px-4" id="btnConfirmRenewal" style="background-color: #24355c;" onclick="processRenewalPayment()">
                         <span class="spinner-border spinner-border-sm me-1 d-none" id="renewalSpinner"></span>
-                        <i class="fas fa-lock me-1"></i> <span id="btnPayText">Pay â‚¹{{ number_format($initialTotalPayable, 2) }} & Renew</span>
+                        <i class="fas fa-lock me-1"></i> <span id="btnPayText">Pay ₹{{ number_format($initialTotalPayable, 2) }} & Renew</span>
                     </button>
                 </div>
             </div>
@@ -693,9 +699,9 @@
                                                     $invTax = (float) ($tx['tax_amount'] ?? 0);
                                                     $invBase = (float) ($tx['base_amount'] ?? ($invTax > 0 ? max(0, round($invTotal - $invTax, 2)) : $invTotal));
                                                 @endphp
-                                                â‚¹{{ number_format($invTotal, 2) }}
+                                                ₹{{ number_format($invTotal, 2) }}
                                                 @if($invTax > 0)
-                                                    <br><small class="text-muted" style="font-size: 10px; font-weight: normal;">Base: â‚¹{{ number_format($invBase, 2) }} + GST: â‚¹{{ number_format($invTax, 2) }}</small>
+                                                    <br><small class="text-muted" style="font-size: 10px; font-weight: normal;">Base: ₹{{ number_format($invBase, 2) }} + GST: ₹{{ number_format($invTax, 2) }}</small>
                                                 @endif
                                             </td>
                                             <td>
@@ -727,7 +733,7 @@
                                         <td><strong>{{ $plan->start_date ? \Carbon\Carbon::parse($plan->start_date)->format('d M Y') : date('d M Y') }}</strong></td>
                                         <td><div class="fw-bold text-dark">{{ $plan->name ?? 'Active Plan' }}</div></td>
                                         <td><span class="badge bg-primary text-white">PURCHASE</span></td>
-                                        <td class="fw-bold text-dark">â‚¹{{ number_format((float)($plan->total_amount ?? $plan->price ?? 0), 2) }}</td>
+                                        <td class="fw-bold text-dark">₹{{ number_format((float)($plan->total_amount ?? $plan->price ?? 0), 2) }}</td>
                                         <td><span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Active</span></td>
                                         <td class="text-center">
                                             <a href="{{ route('plans.invoice.pdf') }}" target="_blank" class="btn btn-sm text-white fw-semibold" style="background-color: #eb5e28; border-radius: 6px; padding: 6px 14px;">
@@ -785,9 +791,9 @@
                             </div>
                             <div>
                                 <div class="text-muted" style="font-size: 10px; font-weight: 500; line-height: 1.1;">Recurring Rate</div>
-                                <div class="fw-bold text-dark" style="font-size: 14px; line-height: 1.2;">â‚¹{{ number_format($displayRenewalAmount, 0) }}</div>
+                                <div class="fw-bold text-dark" style="font-size: 14px; line-height: 1.2;">₹{{ number_format($displayRenewalAmount, 0) }}</div>
                                 @if($isTenantGst && $unitRenewalTax > 0)
-                                    <div class="text-muted" style="font-size: 10px; line-height: 1.2;">â‚¹{{ number_format($unitRenewalPrice, 0) }} + {{ $gstRateLabel }}% GST (â‚¹{{ number_format($unitRenewalTax, 2) }})</div>
+                                    <div class="text-muted" style="font-size: 10px; line-height: 1.2;">₹{{ number_format($unitRenewalPrice, 0) }} + {{ $gstRateLabel }}% GST (₹{{ number_format($unitRenewalTax, 2) }})</div>
                                 @endif
                             </div>
                         </div>
@@ -881,7 +887,7 @@
                                                 <h6 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Transaction Completed</h6>
                                             </div>
                                             <div class="text-end">
-                                                <div class="fw-bold text-dark" style="font-size: 18px; line-height: 1.2;">â‚¹{{ number_format($txTotal, 0) }}</div>
+                                                <div class="fw-bold text-dark" style="font-size: 18px; line-height: 1.2;">₹{{ number_format($txTotal, 0) }}</div>
                                                 <div class="text-muted" style="font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">VIA {{ $txMethod }}</div>
                                             </div>
                                         </div>
@@ -899,7 +905,7 @@
                                         <div class="rounded-2 p-2 px-3 mb-2 d-flex justify-content-between align-items-center" style="background-color: #fff7ed; border: 1px solid #fed7aa; font-size: 13px;">
                                             <span style="color: #ea580c; font-weight: 600;"><i class="fas fa-calculator me-2"></i> Duration & Math:</span>
                                             <span class="fw-bold font-monospace" style="color: #ea580c; font-size: 13.5px;">
-                                                â‚¹{{ number_format($unitRate, 0) }} &times; {{ $monthsCount }} {{ $monthsCount > 1 ? 'Months' : 'Month' }} = â‚¹{{ number_format($txBase, 0) }}
+                                                ₹{{ number_format($unitRate, 0) }} &times; {{ $monthsCount }} {{ $monthsCount > 1 ? 'Months' : 'Month' }} = ₹{{ number_format($txBase, 0) }}
                                             </span>
                                         </div>
 
@@ -907,7 +913,7 @@
                                         <div class="pt-1">
                                             <div class="d-flex justify-content-between py-1" style="font-size: 13px;">
                                                 <span class="text-muted">Rate per Month:</span>
-                                                <span class="fw-semibold text-dark">â‚¹{{ number_format($unitRate, 0) }} / Month</span>
+                                                <span class="fw-semibold text-dark">₹{{ number_format($unitRate, 0) }} / Month</span>
                                             </div>
                                             <div class="d-flex justify-content-between py-1" style="font-size: 13px;">
                                                 <span class="text-muted">Total Cycles Billed:</span>
@@ -915,19 +921,19 @@
                                             </div>
                                             <div class="d-flex justify-content-between py-1" style="font-size: 13px;">
                                                 <span class="text-muted">Plan Base Amount:</span>
-                                                <span class="fw-semibold text-dark">â‚¹{{ number_format($txBase, 0) }}</span>
+                                                <span class="fw-semibold text-dark">₹{{ number_format($txBase, 0) }}</span>
                                             </div>
                                             @if($txDiscount > 0)
                                             <div class="d-flex justify-content-between py-1 text-success" style="font-size: 13px;">
                                                 <span>Discount Applied:</span>
-                                                <span class="fw-bold">- â‚¹{{ number_format($txDiscount, 0) }}</span>
+                                                <span class="fw-bold">- ₹{{ number_format($txDiscount, 0) }}</span>
                                             </div>
                                             @endif
                                             <div class="d-flex justify-content-between py-1 align-items-center" style="font-size: 13px;">
                                                 <span class="text-muted">GST Status:</span>
                                                 @if($txTax > 0)
                                                     <span class="badge bg-light text-dark border" style="font-size: 11px; font-weight: 500;">
-                                                        With GST ({{ (float)($tx['gst_rate'] ?? 18) }}%): â‚¹{{ number_format($txTax, 2) }}
+                                                        With GST ({{ (float)($tx['gst_rate'] ?? 18) }}%): ₹{{ number_format($txTax, 2) }}
                                                     </span>
                                                 @else
                                                     <span class="badge bg-light text-muted border px-2 py-1" style="font-size: 11px; font-weight: 500; border-radius: 4px;">Without GST</span>
@@ -936,7 +942,7 @@
                                             <div class="my-2" style="border-top: 1px dashed #cbd5e1;"></div>
                                             <div class="d-flex justify-content-between py-1 align-items-center">
                                                 <span class="fw-bold text-dark" style="font-size: 14px;">Total Amount:</span>
-                                                <span class="fw-bold text-dark" style="font-size: 16px;">â‚¹{{ number_format($txTotal, 0) }}</span>
+                                                <span class="fw-bold text-dark" style="font-size: 16px;">₹{{ number_format($txTotal, 0) }}</span>
                                             </div>
                                         </div>
 
@@ -1012,7 +1018,7 @@
                                                 <h6 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Transaction Completed</h6>
                                             </div>
                                             <div class="text-end">
-                                                <div class="fw-bold text-dark" style="font-size: 18px; line-height: 1.2;">â‚¹{{ number_format($itemTotal, 0) }}</div>
+                                                <div class="fw-bold text-dark" style="font-size: 18px; line-height: 1.2;">₹{{ number_format($itemTotal, 0) }}</div>
                                                 <div class="text-muted" style="font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">VIA CASH</div>
                                             </div>
                                         </div>
@@ -1026,13 +1032,13 @@
                                         <div class="rounded-2 p-2 px-3 mb-2 d-flex justify-content-between align-items-center" style="background-color: #fff7ed; border: 1px solid #fed7aa; font-size: 13px;">
                                             <span style="color: #ea580c; font-weight: 600;"><i class="fas fa-calculator me-2"></i> Duration & Math:</span>
                                             <span class="fw-bold font-monospace" style="color: #ea580c; font-size: 13.5px;">
-                                                â‚¹{{ number_format($histRate, 0) }} &times; {{ $histMonths }} {{ $histMonths > 1 ? 'Months' : 'Month' }} = â‚¹{{ number_format($itemBase, 0) }}
+                                                ₹{{ number_format($histRate, 0) }} &times; {{ $histMonths }} {{ $histMonths > 1 ? 'Months' : 'Month' }} = ₹{{ number_format($itemBase, 0) }}
                                             </span>
                                         </div>
                                         <div class="pt-1">
                                             <div class="d-flex justify-content-between py-1" style="font-size: 13px;">
                                                 <span class="text-muted">Rate per Month:</span>
-                                                <span class="fw-semibold text-dark">â‚¹{{ number_format($histRate, 0) }} / Month</span>
+                                                <span class="fw-semibold text-dark">₹{{ number_format($histRate, 0) }} / Month</span>
                                             </div>
                                             <div class="d-flex justify-content-between py-1" style="font-size: 13px;">
                                                 <span class="text-muted">Total Cycles Billed:</span>
@@ -1040,13 +1046,13 @@
                                             </div>
                                             <div class="d-flex justify-content-between py-1" style="font-size: 13px;">
                                                 <span class="text-muted">Plan Base Amount:</span>
-                                                <span class="fw-semibold text-dark">â‚¹{{ number_format($itemBase, 0) }}</span>
+                                                <span class="fw-semibold text-dark">₹{{ number_format($itemBase, 0) }}</span>
                                             </div>
                                             <div class="d-flex justify-content-between py-1 align-items-center" style="font-size: 13px;">
                                                 <span class="text-muted">GST Status:</span>
                                                 @if($itemTax > 0)
                                                     <span class="badge bg-light text-dark border" style="font-size: 11px; font-weight: 500;">
-                                                        With GST ({{ rtrim(rtrim(number_format($itemGstRate, 2, '.', ''), '0'), '.') }}%): â‚¹{{ number_format($itemTax, 2) }}
+                                                        With GST ({{ rtrim(rtrim(number_format($itemGstRate, 2, '.', ''), '0'), '.') }}%): ₹{{ number_format($itemTax, 2) }}
                                                     </span>
                                                 @else
                                                     <span class="badge bg-light text-muted border px-2 py-1" style="font-size: 11px; font-weight: 500; border-radius: 4px;">Without GST</span>
@@ -1055,7 +1061,7 @@
                                             <div class="my-2" style="border-top: 1px dashed #cbd5e1;"></div>
                                             <div class="d-flex justify-content-between py-1 align-items-center">
                                                 <span class="fw-bold text-dark" style="font-size: 14px;">Total Amount:</span>
-                                                <span class="fw-bold text-dark" style="font-size: 16px;">â‚¹{{ number_format($itemTotal, 0) }}</span>
+                                                <span class="fw-bold text-dark" style="font-size: 16px;">₹{{ number_format($itemTotal, 0) }}</span>
                                             </div>
                                         </div>
                                         <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top: 1px solid #f1f5f9; font-size: 12px;">
@@ -1284,30 +1290,30 @@
         const totalPayable = Math.round((finalBase + taxAmount) * 100) / 100;
         const method = document.getElementById('paymentMethodSelect').value;
 
-        document.getElementById('displayBaseAmount').textContent = 'â‚¹' + finalBase.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('displayBaseAmount').textContent = '₹' + finalBase.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
         
         if (isTenantGst) {
-            document.getElementById('displayTaxAmount').textContent = 'â‚¹' + taxAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('displayTaxAmount').textContent = '₹' + taxAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
         }
 
         const discountRow = document.getElementById('discountRow');
         if (discount > 0) {
             discountRow.classList.remove('d-none');
-            document.getElementById('displayDiscountAmount').textContent = '- â‚¹' + discount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('displayDiscountAmount').textContent = '- ₹' + discount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
         } else {
             discountRow.classList.add('d-none');
         }
 
-        document.getElementById('displayTotalPayable').textContent = 'â‚¹' + totalPayable.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('displayTotalPayable').textContent = '₹' + totalPayable.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
         const btnPayText = document.getElementById('btnPayText');
         const hintText = document.getElementById('paymentHintText');
 
         if (method === 'Cash') {
-            btnPayText.textContent = 'Confirm Cash Renewal (â‚¹' + totalPayable.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ')';
+            btnPayText.textContent = 'Confirm Cash Renewal (₹' + totalPayable.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ')';
             hintText.textContent = 'Direct offline/cash renewal confirmation. Plan updates immediately upon submitting.';
         } else {
-            btnPayText.textContent = 'Pay â‚¹' + totalPayable.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' & Renew';
+            btnPayText.textContent = 'Pay ₹' + totalPayable.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' & Renew';
             hintText.textContent = 'Secure checkout powered by Razorpay. Plan updates immediately upon verification.';
         }
     }
@@ -1537,9 +1543,9 @@
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">Upgrade</span>
                                 </div>
                                 <div class="my-3">
-                                    <span class="fs-2 fw-bold text-dark">â‚¹${parseFloat(amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+                                    <span class="fs-2 fw-bold text-dark">₹${parseFloat(amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
                                     <span class="text-muted small">/ ${cycleTitle}</span>
-                                    ${renewalAmount ? `<div class="text-muted small mt-1">Renewal at â‚¹${parseFloat(renewalAmount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>` : ''}
+                                    ${renewalAmount ? `<div class="text-muted small mt-1">Renewal at ₹${parseFloat(renewalAmount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>` : ''}
                                 </div>
                                 <hr class="my-2">
                                 <div class="mb-3">
