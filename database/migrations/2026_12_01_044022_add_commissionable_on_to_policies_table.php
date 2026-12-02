@@ -13,7 +13,10 @@ return new class extends Migration
     {
         Schema::table('policies', function (Blueprint $table) {
             if (!Schema::hasColumn('policies', 'commissionable_on')) {
-                $table->string('commissionable_on', 50)->nullable()->after('payment_amount');
+                $col = $table->string('commissionable_on', 50)->nullable();
+                if (Schema::hasColumn('policies', 'payment_amount')) {
+                    $col->after('payment_amount');
+                }
             }
         });
     }
