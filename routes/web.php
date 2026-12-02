@@ -518,6 +518,7 @@ Route::middleware('auth.api')->group(function () {
     Route::get('/plans/upgrade-options', [\App\Http\Controllers\PlanController::class, 'getUpgradePlans'])->name('plans.upgrade.options');
     Route::post('/plans/razorpay/create-order', [\App\Http\Controllers\PlanController::class, 'createRazorpayOrder'])->name('plans.razorpay.createOrder');
     Route::post('/plans/razorpay/verify', [\App\Http\Controllers\PlanController::class, 'verifyRazorpayPayment'])->name('plans.razorpay.verify');
+    Route::post('/plans/renew-direct', [\App\Http\Controllers\PlanController::class, 'processRenewalDirect'])->name('plans.processRenewalDirect');
     Route::get('/plans/invoice/pdf/{id?}', [\App\Http\Controllers\PlanController::class, 'downloadInvoicePdf'])->name('plans.invoice.pdf');
 
     // Settings web routes

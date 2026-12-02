@@ -1132,6 +1132,80 @@ class PlanController extends Controller
     /**
      * Generate Tax Invoice / Receipt PDF for a subscription plan matching design.
      */
+    /**
+     * Direct Renewal endpoint (Cash / Offline / Direct without Razorpay)
+     */
+    public function processRenewalDirect(Request $request)
+    {
+        $user = auth()->user();
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:0',
+            'new_end_date' => 'required|date',
+            'anchor_mode' => 'required|string',
+        ]);
+
+        $tenant = $this->resolveTenantContext(true);
+        $clientId = $tenant['client_id'] ?? ($tenant['id'] ?? null);
+        $apiUrl = config('tenant.api_url');
+        $superAdminBase = preg_replace('#/api/tenant/?$#i', '', $apiUrl);
+
+        $currentPlan = method_exists($user, 'getActivePlan') ? ($user->getActivePlan() ?? \App\Models\Plan::latest('id')->first()) : \App\Models\Plan::latest('id')->first();
+        if (!$currentPlan) {
+            return response()->json(['success' => false, 'message' => 'No active plan found.'], 404);
+        }
+
+        $newEndDate = \Carbon\Carbon::parse($validated['new_end_date'])->format('Y-m-d');
+        $renewalDate = $request->input('renewal_date') ? \Carbon\Carbon::parse($request->input('renewal_date'))->format('Y-m-d') : date('Y-m-d');
+        $anchorMode = $validated['anchor_mode'];
+        $anchorDay = $currentPlan->billing_anchor_day ?? ($currentPlan->start_date ? \Carbon\Carbon::parse($currentPlan->start_date)->day : 1);
+        if ($anchorMode === 'reset_anchor') {
+            $anchorDay = \Carbon\Carbon::parse($renewalDate)->day;
+        }
+
+        // 1. Update local plan
+        $currentPlan->update([
+            'end_date' => $newEndDate,
+            'billing_anchor_day' => $anchorDay,
+            'is_active' => true,
+        ]);
+
+        // 2. Synchronize to Super Admin
+        try {
+            \Illuminate\Support\Facades\Http::timeout(10)->post("{$superAdminBase}/api/tenant/record-renewal", [
+                'client_id' => $clientId,
+                'tenant_id' => $tenant['id'] ?? null,
+                'domain' => $tenant['domain'] ?? request()->getHost(),
+                'amount' => (float)$validated['amount'],
+                'base_amount' => (float)($request->input('base_amount') ?? $validated['amount']),
+                'tax_amount' => (float)($request->input('tax_amount') ?? 0),
+                'unit_amount' => (float)($request->input('unit_amount') ?? 0),
+                'discount_amount' => (float)($request->input('discount_amount') ?? 0),
+                'cycles_count' => (int)($request->input('cycles_count') ?? 1),
+                'cycles_charged' => (int)($request->input('cycles_charged') ?? 1),
+                'anchor_mode' => $anchorMode,
+                'start_date' => $currentPlan->start_date ?? $renewalDate,
+                'end_date' => $newEndDate,
+                'renewal_date' => $renewalDate,
+                'payment_method' => $request->input('payment_method', 'Cash'),
+                'notes' => $request->input('notes', 'Direct renewal from client CRM'),
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('processRenewalDirect sync error: ' . $e->getMessage());
+        }
+
+        // 3. Clear tenant host cache
+        if ($tenant && !empty($tenant['domain']) && class_exists(\App\Services\Tenancy\TenantManager::class)) {
+            app(\App\Services\Tenancy\TenantManager::class)->forgetCachedHost($tenant['domain']);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Plan renewed successfully!',
+            'new_end_date' => $newEndDate,
+            'billing_anchor_day' => $anchorDay,
+        ]);
+    }
+
     public function downloadInvoicePdf($id = null)
     {
         $user = auth()->user();
