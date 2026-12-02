@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('endorsements')) {
         Schema::create('endorsements', function (Blueprint $table) {
             $table->id();
             $table->date('transaction_date')->nullable();
@@ -180,6 +181,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

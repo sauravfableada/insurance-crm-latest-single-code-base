@@ -9,6 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('team_member_designations')) {
         Schema::create('team_member_designations', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100)->unique();
@@ -17,6 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
+        }
 
         if (Schema::hasColumn('users', 'designation')) {
             DB::table('users')->whereNotNull('designation')->where('designation', '!=', '')

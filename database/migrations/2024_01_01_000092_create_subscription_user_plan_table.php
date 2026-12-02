@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('subscription_user_plan')) {
         Schema::create('subscription_user_plan', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
@@ -16,6 +17,7 @@ return new class extends Migration
 
             $table->index(['user_id', 'subscription_id']);
         });
+        }
     }
 
     public function down(): void

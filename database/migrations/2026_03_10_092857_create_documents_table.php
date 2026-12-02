@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('documents')) {
         Schema::create('documents', function (Blueprint $table) {
             $table->id();
             $table->string('title');
@@ -21,6 +22,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained();
             $table->timestamps();
         });
+        }
     }
 
     /**

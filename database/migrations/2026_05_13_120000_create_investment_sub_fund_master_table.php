@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('investment_sub_fund_master')) {
         Schema::create('investment_sub_fund_master', function (Blueprint $table) {
             $table->id();
             $table->string('fund_name');
@@ -23,6 +24,7 @@ return new class extends Migration
             $table->foreign('updated_by')->references('id')->on('users')->nullOnDelete();
             $table->foreign('deleted_by')->references('id')->on('users')->nullOnDelete();
         });
+        }
     }
 
     public function down(): void

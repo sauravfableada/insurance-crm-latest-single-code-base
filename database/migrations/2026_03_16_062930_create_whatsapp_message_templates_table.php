@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('whatsapp_message_templates')) {
         Schema::create('whatsapp_message_templates', function (Blueprint $table) {
             $table->id();
             $table->string('name');                    // template name
@@ -26,6 +27,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->unsignedBigInteger('deleted_by')->nullable();
         });
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('insurance_companies')) {
         Schema::create('insurance_companies', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable();
@@ -18,6 +19,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

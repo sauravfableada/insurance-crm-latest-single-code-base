@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('estimates')) {
         Schema::create('estimates', function (Blueprint $table) {
             $table->id('estimate_id');
             $table->integer('customer_id')->nullable();
@@ -26,6 +27,7 @@ return new class extends Migration
             $table->text('comment')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

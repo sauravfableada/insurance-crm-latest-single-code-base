@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('quotations')) {
         Schema::create('quotations', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('lead_id');
@@ -24,6 +25,7 @@ return new class extends Migration
 
             $table->index(['lead_id', 'tour_package_id']);
         });
+        }
     }
 
     /**

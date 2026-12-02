@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('hotels')) {
         Schema::create('hotels', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -24,6 +25,7 @@ return new class extends Migration
 
             $table->index(['country_id', 'city_id']);
         });
+        }
     }
 
     /**

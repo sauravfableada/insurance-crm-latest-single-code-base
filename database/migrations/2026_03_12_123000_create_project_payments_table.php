@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('project_payments')) {
         Schema::create('project_payments', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('project_id');
@@ -28,6 +29,7 @@ return new class extends Migration
             $table->index('project_id');
             $table->index(['project_id', 'payment_type']);
         });
+        }
     }
 
     public function down(): void

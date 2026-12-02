@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('tasks')) {
         Schema::create('tasks', function (Blueprint $table) {
             $table->id();
             $table->string('title');
@@ -22,6 +23,7 @@ return new class extends Migration
             $table->index(['related_type', 'related_id']);
             $table->index(['assigned_user_id', 'status']);
         });
+        }
     }
 
     public function down(): void

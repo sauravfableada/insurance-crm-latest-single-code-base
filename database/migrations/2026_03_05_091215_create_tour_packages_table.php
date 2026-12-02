@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('tour_packages')) {
         Schema::create('tour_packages', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -23,6 +24,7 @@ return new class extends Migration
             $table->text('highlights')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

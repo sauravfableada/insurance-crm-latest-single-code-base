@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('tutorial_videos')) {
         Schema::create('tutorial_videos', function (Blueprint $table) {
             $table->id();
             $table->string('title');
@@ -18,6 +19,7 @@ return new class extends Migration
             $table->string('video_path');
             $table->timestamps();
         });
+        }
     }
 
     /**

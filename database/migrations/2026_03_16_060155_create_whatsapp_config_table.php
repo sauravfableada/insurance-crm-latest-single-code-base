@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('whatsapp_config')) {
         Schema::create('whatsapp_config', function (Blueprint $table) {
             $table->id();
             $table->string('app_id')->nullable();
@@ -30,6 +31,7 @@ return new class extends Migration
 
             $table->timestamps();
         });
+        }
     }
 
     /**

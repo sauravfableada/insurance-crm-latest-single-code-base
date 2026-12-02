@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Investment Types
+        if (!Schema::hasTable('investment_types')) {
         Schema::create('investment_types', function (Blueprint $table) {
             $table->id();
             $table->string('type_name');
@@ -21,8 +22,10 @@ return new class extends Migration
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 2. Investment Transaction Types
+        if (!Schema::hasTable('investment_transaction_types')) {
         Schema::create('investment_transaction_types', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -30,8 +33,10 @@ return new class extends Migration
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 3. Bank Master
+        if (!Schema::hasTable('bank_master')) {
         Schema::create('bank_master', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -39,32 +44,40 @@ return new class extends Migration
             $table->softDeletes();
             $table->timestamps();
         });
+        }
 
         // 4. Brokers
+        if (!Schema::hasTable('brokers')) {
         Schema::create('brokers', function (Blueprint $table) {
             $table->id();
             $table->string('broker_name');
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 5. Investment Modes
+        if (!Schema::hasTable('investment_modes')) {
         Schema::create('investment_modes', function (Blueprint $table) {
             $table->id();
             $table->string('mode_name');
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 6. Investment Fund Names
+        if (!Schema::hasTable('investment_fund_names')) {
         Schema::create('investment_fund_names', function (Blueprint $table) {
             $table->id();
             $table->string('fund_name');
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 7. Master Fund Types
+        if (!Schema::hasTable('fund_type')) {
         Schema::create('fund_type', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -72,8 +85,10 @@ return new class extends Migration
             $table->softDeletes();
             $table->timestamps();
         });
+        }
 
         // 8. Investment Folio Numbers
+        if (!Schema::hasTable('investment_folio_numbers')) {
         Schema::create('investment_folio_numbers', function (Blueprint $table) {
             $table->id();
             $table->string('folio_number');
@@ -81,16 +96,20 @@ return new class extends Migration
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 9. Bond Names
+        if (!Schema::hasTable('bond_names')) {
         Schema::create('bond_names', function (Blueprint $table) {
             $table->id();
             $table->string('bond_name');
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 10. Sub Bond Types
+        if (!Schema::hasTable('sub_bond_types')) {
         Schema::create('sub_bond_types', function (Blueprint $table) {
             $table->id();
             $table->integer('bond_id')->nullable();
@@ -98,8 +117,10 @@ return new class extends Migration
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 11. Investment Holders
+        if (!Schema::hasTable('investment_holders')) {
         Schema::create('investment_holders', function (Blueprint $table) {
             $table->id();
             $table->integer('family_group_id')->nullable();
@@ -107,8 +128,10 @@ return new class extends Migration
             $table->string('status')->default('active');
             $table->timestamps();
         });
+        }
 
         // 12. Main Investments Table
+        if (!Schema::hasTable('investments')) {
         Schema::create('investments', function (Blueprint $table) {
             $table->id();
             
@@ -249,8 +272,10 @@ return new class extends Migration
             $table->integer('created_by')->nullable();
             $table->timestamps();
         });
+        }
 
         // 13. Investment Extra Documents
+        if (!Schema::hasTable('investment_extra_documents')) {
         Schema::create('investment_extra_documents', function (Blueprint $table) {
             $table->id();
             $table->integer('investment_id');
@@ -260,6 +285,7 @@ return new class extends Migration
             $table->string('document_file')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

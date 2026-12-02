@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('lead_status_histories')) {
         Schema::create('lead_status_histories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('lead_id')->constrained('leads')->cascadeOnDelete();
@@ -19,6 +20,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

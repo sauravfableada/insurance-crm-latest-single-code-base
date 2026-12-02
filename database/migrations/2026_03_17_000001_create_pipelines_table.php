@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('pipelines')) {
         Schema::create('pipelines', function (Blueprint $table) {
             $table->id();
             $table->string('pipeline_name');
@@ -17,6 +18,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     public function down(): void

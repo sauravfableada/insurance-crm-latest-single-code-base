@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        if (!Schema::hasTable('invoice_items')) {
         Schema::create('invoice_items', function (Blueprint $table) {
             $table->id();
 
@@ -27,6 +28,7 @@ return new class extends Migration {
                   ->on('invoices')
                   ->onDelete('cascade');
         });
+        }
     }
 
     public function down(): void
