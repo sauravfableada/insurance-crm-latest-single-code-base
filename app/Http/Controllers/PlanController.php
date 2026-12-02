@@ -623,7 +623,10 @@ class PlanController extends Controller
             $planHistory = [];
         }
 
-        return view('plans.myplan', compact('user', 'plan', 'planHistory', 'paymentHistory', 'tenant'));
+        $renewalSchedule = $plan ? app(\App\Services\BillingAnchorService::class)->calculateRenewalSchedule($plan) : null;
+        $transactions = $paymentHistory;
+
+        return view('plans.myplan', compact('user', 'plan', 'planHistory', 'paymentHistory', 'transactions', 'renewalSchedule', 'tenant'));
     }
 
     /**
