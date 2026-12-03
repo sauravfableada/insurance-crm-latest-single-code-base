@@ -266,6 +266,13 @@ class InvoiceController extends Controller
 
             $defaultCurrency = Currency::where('code', 'INR')->first() ?? Currency::first();
 
+            $baseNumber = $number;
+            $seq = 1;
+            while (Invoice::where('number', $number)->exists()) {
+                $seq++;
+                $number = preg_replace('/-\d+$/', '', $baseNumber) . '-' . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+            }
+
             $invoice = Invoice::create([
                 'number'          => $number,
                 'invoice_type'    => $invoiceType,
