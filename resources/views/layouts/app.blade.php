@@ -277,7 +277,7 @@
             </form>
 
             <!-- Main Content Area -->
-            <div class="flex-grow-1 overflow-auto">
+            <div class="flex-grow-1 min-w-0">
                 <!-- Topbar -->
                 <header class="crm-topbar">
                     <div class="crm-topbar-inner d-flex justify-content-between align-items-center w-100">
