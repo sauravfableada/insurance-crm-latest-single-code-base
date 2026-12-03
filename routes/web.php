@@ -513,6 +513,7 @@ Route::middleware('auth.api')->group(function () {
     // Subscription & Plan routes (Razorpay checkout backed by Admin-Product)
     Route::get('/setting/facebook-app-configuration', [\App\Http\Controllers\SettingController::class, 'facebookappconfiguration'])->name('setting.facebookappconfiguration');
     Route::get('/my-plan', [\App\Http\Controllers\PlanController::class, 'myplan'])->name('plans.myplan');
+    Route::post('/invoices/{invoice}/send-whatsapp', [\App\Http\Controllers\InvoiceController::class, 'sendWhatsapp'])->name('invoices.sendWhatsapp');
     Route::get('/my-plan/sync-modules', [\App\Http\Controllers\PlanController::class, 'syncModulesWithSuperAdmin'])->name('plans.syncModules');
     Route::post('/my-plan/sync-modules', [\App\Http\Controllers\PlanController::class, 'syncModulesWithSuperAdmin']);
     Route::get('/plan-details', [\App\Http\Controllers\PlanController::class, 'myPlanDetails'])->name('plans.details');
