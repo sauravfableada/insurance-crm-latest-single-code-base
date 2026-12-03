@@ -330,6 +330,29 @@ class InvoiceController extends Controller
 
             DB::commit();
 
+            try {
+                $invoice->loadMissing('customer');
+                $clientPhone = $invoice->customer?->phone ?? $invoice->customer?->mobile ?? null;
+                if (!empty($clientPhone)) {
+                    $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])->whereNotNull('value')->where('value', '!=', '')->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
+                    $clientName = (string) ($invoice->customer?->name ?? 'Customer');
+                    $invNo = (string) ($invoice->invoice_number ?? $invoice->id);
+                    $invAmt = number_format((float) ($invoice->total_amount ?? $invoice->grand_total ?? $invoice->amount ?? 0), 2);
+                    $waMsg = "Greetings from {$firmName}\nDear {$clientName}, your invoice {$invNo} for ₹{$invAmt} has been generated.";
+                    $pdfUrl = \Illuminate\Support\Facades\Route::has('invoices.pdf')
+                        ? route('invoices.pdf', $invoice->id)
+                        : (\Illuminate\Support\Facades\Route::has('invoices.download') ? route('invoices.download', $invoice->id) : route('invoices.show', $invoice->id));
+                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
+                        (string) $clientPhone,
+                        $waMsg,
+                        $pdfUrl,
+                        'invoice-' . $invNo . '.pdf'
+                    );
+                }
+            } catch (\Throwable $waEx) {
+                Log::warning('Invoice WhatsApp dispatch failed: ' . $waEx->getMessage());
+            }
+
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'success'  => true,
@@ -492,6 +515,29 @@ class InvoiceController extends Controller
             }
 
             DB::commit();
+
+            try {
+                $invoice->loadMissing('customer');
+                $clientPhone = $invoice->customer?->phone ?? $invoice->customer?->mobile ?? null;
+                if (!empty($clientPhone)) {
+                    $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])->whereNotNull('value')->where('value', '!=', '')->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
+                    $clientName = (string) ($invoice->customer?->name ?? 'Customer');
+                    $invNo = (string) ($invoice->invoice_number ?? $invoice->id);
+                    $invAmt = number_format((float) ($invoice->total_amount ?? $invoice->grand_total ?? $invoice->amount ?? 0), 2);
+                    $waMsg = "Greetings from {$firmName}\nDear {$clientName}, your invoice {$invNo} for ₹{$invAmt} has been generated.";
+                    $pdfUrl = \Illuminate\Support\Facades\Route::has('invoices.pdf')
+                        ? route('invoices.pdf', $invoice->id)
+                        : (\Illuminate\Support\Facades\Route::has('invoices.download') ? route('invoices.download', $invoice->id) : route('invoices.show', $invoice->id));
+                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
+                        (string) $clientPhone,
+                        $waMsg,
+                        $pdfUrl,
+                        'invoice-' . $invNo . '.pdf'
+                    );
+                }
+            } catch (\Throwable $waEx) {
+                Log::warning('Invoice WhatsApp dispatch failed: ' . $waEx->getMessage());
+            }
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
