@@ -614,7 +614,7 @@ class PlanController extends Controller
         }
 
         // 3. Fetch official transactions/payments from Super Admin for this client
-        $paymentHistory = $this->fetchPaymentHistory($clientId, $superAdminBase, $tenant, $plan);
+        $paymentHistory = $this->fetchPaymentHistory($clientId, $superAdminBase, $tenant ?? [], $plan);
 
         // 4. Local fallback if Super Admin transactions could not be fetched
         if (empty($paymentHistory)) {
@@ -672,7 +672,7 @@ class PlanController extends Controller
     /**
      * Multi-tier fetcher for billing & payment history to guarantee modals display complete history.
      */
-    protected function fetchPaymentHistory(?int $clientId, string $superAdminBase, array $tenant = [], ?Plan $activePlan = null): array
+    protected function fetchPaymentHistory(?int $clientId, string $superAdminBase, ?array $tenant = [], ?Plan $activePlan = null): array
     {
         $domain = $tenant['domain'] ?? request()->getHost();
 
