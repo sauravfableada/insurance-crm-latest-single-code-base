@@ -286,7 +286,7 @@ class MeetingController extends ApiBaseController
             // Also send WhatsApp message to client
             $clientPhone = $meeting->customer?->phone ?? $meeting->customer?->mobile ?? $meeting->lead?->phone ?? $meeting->lead?->mobile ?? null;
             if (!empty($clientPhone)) {
-                $firmName = (string) (\App\Models\Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
+                $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])->whereNotNull('value')->where('value', '!=', '')->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
                 $mTitle = (string) ($meeting->title ?? 'Meeting');
                 $mTime = (string) ($scheduledText ?? ($meeting->meeting_date ?? '--'));
                 $mLoc = (string) ($meeting->location ?? ($addressText ?? '--'));

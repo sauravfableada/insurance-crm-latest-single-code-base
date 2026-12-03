@@ -611,8 +611,12 @@ class PolicyController extends Controller
                 // Auto-send WhatsApp message to client on policy creation
                 $clientPhone = $policy->holder?->phone ?? $policy->holder?->mobile ?? $policy->phone ?? $policy->mobile ?? null;
                 if (!empty($clientPhone)) {
-                    $firmName = (string) (\App\Models\Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
-                    $amountStr = number_format((float) ($policy->payment_amount ?? $policy->net_premium ?? $policy->premium_amount ?? 0), 2);
+                    $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])->whereNotNull('value')->where('value', '!=', '')->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
+                    $netAmt = (float) ($policy->net_premium ?? 0);
+                    $odAmt = (float) ($policy->od_amount ?? 0);
+                    $tpAmt = (float) ($policy->tp_amount ?? 0);
+                    $displayAmt = $netAmt > 0 ? $netAmt : ($odAmt + $tpAmt > 0 ? ($odAmt + $tpAmt) : (float) ($policy->premium_amount ?? $policy->payment_amount ?? 0));
+                    $amountStr = number_format($displayAmt, 2);
                     $tpl = (string) (\App\Models\Setting::where('key', 'whatsapp_sale_message')->value('value') ?? '');
                     if ($tpl !== '') {
                         $waMsg = strtr($tpl, [
@@ -624,7 +628,7 @@ class PolicyController extends Controller
                             '{Transaction_Balance}' => '0.00',
                         ]);
                     } else {
-                        $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number} for ₹{$amountStr}.";
+                        $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number}" . ($displayAmt > 0 ? " (Net: ₹" . number_format($netAmt > 0 ? $netAmt : $displayAmt, 2) . ($odAmt > 0 ? ", OD: ₹" . number_format($odAmt, 2) : '') . ($tpAmt > 0 ? ", TP: ₹" . number_format($tpAmt, 2) : '') . ")" : '') . ".";
                     }
                     $pdfUrl = !empty($policy->policy_pdf) ? url('storage/' . ltrim((string) $policy->policy_pdf, '/')) : null;
                     app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
@@ -894,8 +898,12 @@ class PolicyController extends Controller
                 // Auto-send WhatsApp message to client on policy creation
                 $clientPhone = $policy->holder?->phone ?? $policy->holder?->mobile ?? $policy->phone ?? $policy->mobile ?? null;
                 if (!empty($clientPhone)) {
-                    $firmName = (string) (\App\Models\Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
-                    $amountStr = number_format((float) ($policy->payment_amount ?? $policy->net_premium ?? $policy->premium_amount ?? 0), 2);
+                    $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])->whereNotNull('value')->where('value', '!=', '')->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
+                    $netAmt = (float) ($policy->net_premium ?? 0);
+                    $odAmt = (float) ($policy->od_amount ?? 0);
+                    $tpAmt = (float) ($policy->tp_amount ?? 0);
+                    $displayAmt = $netAmt > 0 ? $netAmt : ($odAmt + $tpAmt > 0 ? ($odAmt + $tpAmt) : (float) ($policy->premium_amount ?? $policy->payment_amount ?? 0));
+                    $amountStr = number_format($displayAmt, 2);
                     $tpl = (string) (\App\Models\Setting::where('key', 'whatsapp_sale_message')->value('value') ?? '');
                     if ($tpl !== '') {
                         $waMsg = strtr($tpl, [
@@ -907,7 +915,7 @@ class PolicyController extends Controller
                             '{Transaction_Balance}' => '0.00',
                         ]);
                     } else {
-                        $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number} for ₹{$amountStr}.";
+                        $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number}" . ($displayAmt > 0 ? " (Net: ₹" . number_format($netAmt > 0 ? $netAmt : $displayAmt, 2) . ($odAmt > 0 ? ", OD: ₹" . number_format($odAmt, 2) : '') . ($tpAmt > 0 ? ", TP: ₹" . number_format($tpAmt, 2) : '') . ")" : '') . ".";
                     }
                     $pdfUrl = !empty($policy->policy_pdf) ? url('storage/' . ltrim((string) $policy->policy_pdf, '/')) : null;
                     app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
