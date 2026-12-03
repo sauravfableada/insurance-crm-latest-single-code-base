@@ -211,7 +211,7 @@ class InvoiceController extends Controller
             'currency_id'    => 'nullable|exists:currencies,id',
             'comment'        => 'nullable|string|max:2000',
             'terms_and_conditions' => 'nullable|string|max:5000',
-            'number'         => 'nullable|string|max:255|unique:invoices,number',
+            'number'         => 'nullable|string|max:255',
             'account_name'   => 'nullable|string|max:255',
             'account_id_code'=> 'nullable|string|max:255',
             'account_type'   => 'nullable|string|max:255',
