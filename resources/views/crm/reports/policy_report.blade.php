@@ -206,7 +206,7 @@
     </div>
 
     <div class="card border-0 shadow-sm overflow-hidden">
-        <div class="card-header border-bottom-0 py-3 px-4 bg-white">
+        <div class="card-header border-bottom-0 py-3 px-3 px-md-4 bg-white">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
                 <div>
                     <h4 class="fw-bold mb-0">Policy Report</h4>
@@ -227,16 +227,16 @@
             </div>
         </div>
         <div class="card-body p-0">
-            <div class="p-4 pb-0">
-                <div class="p-3 rounded mb-4" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-3 col-sm-6">
+            <div class="px-0 px-md-4 pt-2 pt-md-4 pb-0">
+                <div class="px-1 px-md-3 py-2 py-md-3 rounded mb-3 mb-md-4" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
+                    <div class="row g-2 g-md-3 align-items-end">
+                        <div class="col-6 col-md-3">
                             <label for="staff-filter" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Sub Agent</label>
                             <select id="staff-filter" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="filter-customer" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Policy Holder</label>
                             <select id="filter-customer" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
@@ -245,7 +245,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="filter-policy-number" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Policy Number</label>
                             <select id="filter-policy-number" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
@@ -254,7 +254,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="filter-policy-type" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Policy Type</label>
                             <select id="filter-policy-type" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
@@ -264,7 +264,7 @@
                                 <option value="General">General</option>
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="filter-company" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Company</label>
                             <select id="filter-company" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
@@ -273,15 +273,15 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="start-date" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Start Date</label>
                             <input type="date" id="start-date" class="form-control form-control-sm text-muted">
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="end-date" class="form-label mb-1" style="font-size: 13px; color: #64748b;">End Date</label>
                             <input type="date" id="end-date" class="form-control form-control-sm text-muted">
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="date-range" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Date Range</label>
                             <select id="date-range" class="form-select form-select-sm text-muted">
                                 <option value="custom">Custom</option>

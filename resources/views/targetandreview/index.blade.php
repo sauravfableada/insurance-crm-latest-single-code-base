@@ -136,9 +136,9 @@
 </div>
 
 <div class="card-body p-0">
-    <div class="px-4 pt-3">
-        <div class="row g-3 mb-2">
-            <div class="col-md-4">
+    <div class="px-2 px-lg-4 pt-3">
+        <div class="row g-2 g-md-3 mb-2">
+            <div class="col-6 col-md-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
                         <p class="text-muted small mb-1">Total Target Amount</p>
@@ -146,7 +146,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-6 col-md-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
                         <p class="text-muted small mb-1">Total Achieved Amount</p>
@@ -154,7 +154,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-6 col-md-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
                         <p class="text-muted small mb-1">Total Difference Amount</p>
@@ -165,7 +165,7 @@
         </div>
     </div>
 
-    <div class="px-4 pt-3">
+    <div class="px-2 px-lg-4 pt-3">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
             <h6 class="fw-bold mb-0">Target Entries</h6>
             <div class="input-group input-group-sm" style="max-width: 300px; width: 100%;">
@@ -176,13 +176,13 @@
         </div>
     </div>
 
-    <div class="px-4 pt-1">
-        <div class="row g-3 mb-3">
-            <div class="col-md-3">
+    <div class="px-2 px-lg-4 pt-1">
+        <div class="row g-2 g-md-3 mb-3">
+            <div class="col-6 col-md-3">
                 <label for="from_month" class="form-label fw-semibold">From Month</label>
                 <input type="date" id="from_month" class="form-control" placeholder="mm-yyyy">
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
                 <label for="to_month" class="form-label fw-semibold">To Month</label>
                 <input type="date" id="to_month" class="form-control" placeholder="mm-yyyy">
             </div>

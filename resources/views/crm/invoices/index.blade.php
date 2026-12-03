@@ -41,13 +41,13 @@
 
     {{-- Top Header & Action Buttons --}}
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
+        <div class="text-center text-md-start">
             <h1 class="h3 fw-bold text-dark mb-1">
                 <i class="fa-solid fa-file-invoice-dollar text-primary me-2"></i>Invoices &amp; Commissions
             </h1>
             <p class="text-muted small mb-0">Track Company Pay-In commission invoices to insurance companies and direct customer billings.</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-nowrap flex-md-wrap gap-1 gap-md-2 invoice-header-actions">
             @if(auth()->user()?->isAdmin() || auth()->user()?->hasMatrixPermission('view_invoices') || \Illuminate\Support\Facades\Gate::allows('viewAny', \App\Models\Invoice::class) || \Illuminate\Support\Facades\Gate::allows('invoices.view'))
                 <button type="button" id="invoiceExportPdfBtn" class="btn btn-outline-danger">
                     <i class="fa-solid fa-file-pdf me-1"></i>Export PDF
@@ -65,9 +65,9 @@
     </div>
 
     {{-- 1. KPI Financial Metrics Cards --}}
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3">
-            <div class="invoice-kpi-card">
+    <div class="row g-2 g-md-3 mb-4">
+        <div class="col-6 col-sm-6 col-xl-3">
+            <div class="invoice-kpi-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-muted small fw-semibold text-uppercase">Total Invoiced</span>
                     <span class="badge bg-primary-subtle text-primary p-2 rounded-circle">
@@ -79,8 +79,8 @@
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="invoice-kpi-card">
+        <div class="col-6 col-sm-6 col-xl-3">
+            <div class="invoice-kpi-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-muted small fw-semibold text-uppercase">Total Paid / Remitted</span>
                     <span class="badge bg-success-subtle text-success p-2 rounded-circle">
@@ -92,8 +92,8 @@
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="invoice-kpi-card">
+        <div class="col-6 col-sm-6 col-xl-3">
+            <div class="invoice-kpi-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-muted small fw-semibold text-uppercase">Pending / Due</span>
                     <span class="badge bg-warning-subtle text-warning p-2 rounded-circle">
@@ -105,8 +105,8 @@
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="invoice-kpi-card">
+        <div class="col-6 col-sm-6 col-xl-3">
+            <div class="invoice-kpi-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-muted small fw-semibold text-uppercase">Company Pay-In Invoices</span>
                     <span class="badge bg-info-subtle text-info p-2 rounded-circle">
@@ -137,7 +137,7 @@
 
             {{-- Filter Fields Row --}}
             <div class="row g-2 align-items-center">
-                <div class="col-md-3">
+                <div class="col-6 col-md-3">
                     <select id="invoiceCompanyFilter" class="form-select form-select-sm">
                         <option value="">-- All Insurance Companies --</option>
                         @foreach($companies as $comp)
@@ -146,7 +146,7 @@
                     </select>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <select id="invoiceStatusFilter" class="form-select form-select-sm">
                         <option value="">-- All Statuses --</option>
                         <option value="paid">Paid</option>
@@ -155,15 +155,15 @@
                     </select>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <input type="date" id="invoiceStartDate" class="form-control form-control-sm" title="From Date">
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <input type="date" id="invoiceEndDate" class="form-control form-control-sm" title="To Date">
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-12 col-md-3">
                     <div class="input-group input-group-sm">
                         <span class="input-group-text border-end-0 bg-white"><i class="bi bi-search text-muted"></i></span>
                         <input type="text" id="invoiceSearch" class="form-control border-start-0" 

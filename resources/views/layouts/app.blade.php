@@ -1422,6 +1422,12 @@
             });
         }
     });
+
+    if (window.innerWidth < 992) {
+        document.querySelectorAll('#filterCollapse.show, #claimFilterCollapse.show').forEach(function (el) {
+            el.classList.remove('show');
+        });
+    }
 </script>
     <!-- Register Service Worker for PWA -->
     <script>

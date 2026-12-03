@@ -329,9 +329,9 @@
         </div>
 
         <!-- Metric KPI Cards -->
-        <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-md-3">
-                <div class="stat-badge primary">
+        <div class="row g-2 g-md-3 mb-3">
+            <div class="col-6 col-sm-6 col-md-3">
+                <div class="stat-badge primary h-100">
                     <div class="icon-box"><i class="fa-solid fa-users"></i></div>
                     <div>
                         <div class="text-muted small fw-semibold">Total Members</div>
@@ -339,8 +339,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="stat-badge teal">
+            <div class="col-6 col-sm-6 col-md-3">
+                <div class="stat-badge teal h-100">
                     <div class="icon-box"><i class="fa-solid fa-user-tie"></i></div>
                     <div>
                         <div class="text-muted small fw-semibold">Sub-Agents</div>
@@ -348,8 +348,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="stat-badge warning">
+            <div class="col-6 col-sm-6 col-md-3">
+                <div class="stat-badge warning h-100">
                     <div class="icon-box"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
                     <div>
                         <div class="text-muted small fw-semibold">Total Agent Pay-Out</div>
@@ -357,8 +357,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="stat-badge success">
+            <div class="col-6 col-sm-6 col-md-3">
+                <div class="stat-badge success h-100">
                     <div class="icon-box"><i class="fa-solid fa-sack-dollar"></i></div>
                     <div>
                         <div class="text-muted small fw-semibold">Admin Net Retained</div>

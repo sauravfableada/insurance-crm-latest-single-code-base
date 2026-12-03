@@ -3,7 +3,7 @@
 @section('page_title', 'Masters Dashboard')
 
 @section('masters_content')
-    <div class="container-fluid p-4">
+    <div class="container-fluid p-2 p-lg-4">
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
             <div>
                 <h4 class="fw-bold mb-0">Masters Dashboard</h4>
@@ -23,9 +23,9 @@
             </div>
         </div>
 
-        <div class="row g-4" id="mastersGrid">
+        <div class="row g-2 g-md-4" id="mastersGrid">
             <!-- Insurance Policy Type Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.insurance_policy_types.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -40,7 +40,7 @@
             </div>
 
             <!-- Insurance Policy Sub Type Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.insurance_policy_sub_types.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -55,7 +55,7 @@
             </div>
 
             <!-- Segment Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.segments.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -70,7 +70,7 @@
             </div>
 
             <!-- Branch Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.branches.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -85,7 +85,7 @@
             </div>
 
             <!-- Company Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.company_master.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -100,7 +100,7 @@
             </div>
 
             <!-- Agency Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.agencies.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -115,7 +115,7 @@
             </div>
 
             <!-- Agency Level Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.agency_levels.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -130,7 +130,7 @@
             </div>
 
             <!-- Broker Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.brokers.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -145,7 +145,7 @@
             </div>
 
             <!-- Division Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.divisions.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -160,7 +160,7 @@
             </div>
 
             <!-- Bank Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.banks.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -175,7 +175,7 @@
             </div>
 
             <!-- Document Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.documents.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -190,7 +190,7 @@
             </div>
 
             <!-- Document Type Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.document_types.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -205,7 +205,7 @@
             </div>
 
             <!-- Bond Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.bonds.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -220,7 +220,7 @@
             </div>
 
             <!-- Family Groups Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.family_groups.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -235,7 +235,7 @@
             </div>
 
             <!-- Investment Sub Fund Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.investment_sub_fund_master.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -250,7 +250,7 @@
             </div>
 
             <!-- Investment Type -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.investment_type.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -265,7 +265,7 @@
             </div>
 
             <!-- Business Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.business_master.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -280,7 +280,7 @@
             </div>
 
             <!-- Client Status -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.client_status_master.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -295,7 +295,7 @@
             </div>
 
             <!-- Commission -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('commission-rules.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -311,7 +311,7 @@
 
             @if(auth()->user()?->isAdmin())
             <!-- Sub Agent -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('users.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -326,7 +326,7 @@
             </div>
 
             <!-- Team Members -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('team-members.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -341,7 +341,7 @@
             </div>
 
             <!-- Team Member Designations -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.team_member_designations.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -355,7 +355,7 @@
             @endif
 
             <!-- Investment Fund Type Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.fund_type.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -370,7 +370,7 @@
             </div>
 
             <!-- Investment Party Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.invested_party.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -385,7 +385,7 @@
             </div>
 
             <!-- Investment Post Office Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.post_office.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -400,7 +400,7 @@
             </div>
 
             <!-- Payment Method Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.payment_method.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -415,7 +415,7 @@
             </div>
 
             <!-- Project Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('projects.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">
@@ -430,7 +430,7 @@
             </div>
 
             <!-- Area Master -->
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.area.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
                         <div class="card-body text-center py-4">

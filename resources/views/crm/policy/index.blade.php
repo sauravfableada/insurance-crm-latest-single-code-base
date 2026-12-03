@@ -133,9 +133,9 @@
     /* Mobile responsive styles */
     @media (max-width: 768px) {
         .policy-index-heading {
-            flex-direction: row !important;
-            align-items: flex-start !important;
-            justify-content: space-between !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            justify-content: flex-start !important;
             gap: 0.75rem !important;
             margin-bottom: 1rem !important;
         }
@@ -744,9 +744,15 @@
                                             Renewed Policies
                                         </button>
                                     </li>
+                                    <li class="nav-item ms-auto d-lg-none d-flex align-items-center" role="presentation">
+                                        <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#policyFilterMeCollapse" aria-expanded="false" aria-controls="policyFilterMeCollapse">
+                                            <i class="bi bi-funnel"></i> Filters
+                                        </button>
+                                    </li>
                                 </ul>
 
                                 <!-- 🔹 Filter Row -->
+                                <div class="collapse d-lg-block" id="policyFilterMeCollapse">
                                 <div class="custom-filter-card policy-filter-single-row mx-4">
                                     <div class="row">
                                         <div class="col-md-3 mb-3">
@@ -1185,9 +1191,15 @@
                                             <i class="fa fa-refresh me-2"></i> Renewed Policies
                                         </button>
                                     </li>
+                                    <li class="nav-item ms-auto d-lg-none d-flex align-items-center" role="presentation">
+                                        <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#policyFilterMeCollapse" aria-expanded="false" aria-controls="policyFilterMeCollapse">
+                                            <i class="bi bi-funnel"></i> Filters
+                                        </button>
+                                    </li>
                                 </ul>
 
                                 <!-- 🔹 Filter Row -->
+                                <div class="collapse d-lg-block" id="policyFilterMeCollapse">
                                 <div class="custom-filter-card policy-filter-single-row mx-4">
                                     <div class="row">
                                         <div class="col-md-3 mb-3">
