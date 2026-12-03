@@ -53,13 +53,18 @@ class PersonalWhatsappService
 
             $socketPath = '/tmp/wa_session.sock';
             if (PHP_OS_FAMILY !== 'Windows' && file_exists($socketPath)) {
-                Http::timeout(15)
+                $resp = Http::timeout(15)
                     ->withHeaders($headers)
                     ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socketPath]])
                     ->post("http://localhost/sessions/{$sessionId}/send", $payload);
             } else {
                 $baseUrl = rtrim((string) config('services.whatsapp_session.url', 'http://127.0.0.1:3004'), '/');
-                Http::timeout(15)->withHeaders($headers)->post("{$baseUrl}/sessions/{$sessionId}/send", $payload);
+                $resp = Http::timeout(15)->withHeaders($headers)->post("{$baseUrl}/sessions/{$sessionId}/send", $payload);
+            }
+
+            if (!$resp->successful()) {
+                Log::warning('PersonalWhatsappService::sendDocument failed with status ' . $resp->status() . ', falling back to sendText.');
+                self::sendText($rawPhone, $caption . "\n\nDocument: " . $mediaUrl, $actorUserId);
             }
         } catch (\Throwable $e) {
             Log::warning('PersonalWhatsappService::sendDocument failed: ' . $e->getMessage());
