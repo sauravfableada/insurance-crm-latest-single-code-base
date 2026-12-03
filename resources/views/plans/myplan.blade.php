@@ -84,6 +84,11 @@
     .plan-hero-card span {
         color: #ffffff !important;
     }
+    @media (max-width: 767.98px) {
+        .plan-amount-box {
+            width: 100%;
+        }
+    }
 </style>
 <div class="content py-2 px-3">
     <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-3 pb-1">
@@ -294,7 +299,7 @@
                 </div>
 
                 <!-- Right Current Active Plan Amount Column (Locked to right side, never wraps) -->
-                <div class="flex-shrink-0 text-center ms-md-3 w-100 w-md-auto mt-2 mt-md-0" style="background-color: rgba(255,255,255,0.15); padding: 7px 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); min-width: 185px;">
+                <div class="flex-shrink-0 text-center ms-md-3 mt-2 mt-md-0 plan-amount-box" style="background-color: rgba(255,255,255,0.15); padding: 7px 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); min-width: 185px;">
                     <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; margin-bottom: 2px; font-weight: 600;">Current Plan Amount</div>
                     <h3 class="mb-0 text-white" style="font-weight: 700; font-size: 23px;">₹{{ number_format($displayPlanTotalAmount, 2) }}</h3>
                     @if($displayPlanHasGst && $displayPlanTaxAmount > 0)
