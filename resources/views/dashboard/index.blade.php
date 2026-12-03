@@ -73,12 +73,12 @@
         </div>
     </div>
     @else
-    <div class="dashboard-overview-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div class="dashboard-overview-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 px-3 px-md-0">
         <div>
             <h2 class="dashboard-overview-title mb-1">Overview</h2>
             <p class="dashboard-overview-subtitle mb-0">Your customers, policies and upcoming renewals at a glance.</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap gap-2 dashboard-overview-actions">
             @if($canViewPolicies)
             <button type="button" class="btn dashboard-renewal-button" id="openRenewalReminders" data-bs-toggle="modal" data-bs-target="#renewalPoliciesModal">
                 <span class="dashboard-renewal-button-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span>Renewal Reminders
@@ -455,10 +455,10 @@
             }
     
             .policy-tabs .table-responsive {
-                overflow-x: hidden;
+                overflow-x: auto;
             }
 
-            .policy-tabs .desktop-only {
+            .policy-tabs .dashboard-policy-table:not(.dataTable) .desktop-only {
                 display: none;
             }
 

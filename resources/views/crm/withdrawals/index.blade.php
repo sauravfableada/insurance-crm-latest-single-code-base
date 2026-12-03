@@ -183,8 +183,8 @@
     @endif
 
     <!-- Metric Overview Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-xl-3 col-sm-6">
+    <div class="row g-2 g-md-3 mb-4">
+        <div class="col-6 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -199,7 +199,7 @@
             </div>
         </div>
 
-        <div class="col-xl-3 col-sm-6">
+        <div class="col-6 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -214,7 +214,7 @@
             </div>
         </div>
 
-        <div class="col-xl-3 col-sm-6">
+        <div class="col-6 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -229,7 +229,7 @@
             </div>
         </div>
 
-        <div class="col-xl-3 col-sm-6">
+        <div class="col-6 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -276,7 +276,7 @@
                 <input type="hidden" name="type" id="filterTypeInput" value="{{ $type ?? 'all' }}">
                 <div class="row g-2 align-items-end">
                     <!-- Company Filter (Select2) -->
-                    <div class="col-12 col-md-4 col-xl-4">
+                    <div class="col-6 col-md-4 col-xl-4">
                         <label class="form-label small fw-semibold text-muted mb-1 d-flex align-items-center gap-1">
                             <i class="fa-solid fa-building-shield text-primary"></i> Company / Insurer
                         </label>
@@ -291,7 +291,7 @@
                     </div>
 
                     <!-- Status Filter (Select2) -->
-                    <div class="col-12 col-md-3 col-xl-3">
+                    <div class="col-6 col-md-3 col-xl-3">
                         <label class="form-label small fw-semibold text-muted mb-1 d-flex align-items-center gap-1">
                             <i class="fa-solid fa-circle-check text-warning"></i> Status
                         </label>
@@ -304,7 +304,7 @@
                     </div>
 
                     <!-- Sub-Agent / Staff Filter (Select2) -->
-                    <div class="col-12 col-md-4 col-xl-4">
+                    <div class="col-6 col-md-4 col-xl-4">
                         <label class="form-label small fw-semibold text-muted mb-1 d-flex align-items-center gap-1">
                             <i class="fa-solid fa-user-tie text-success"></i> Sub-Agent / Staff
                         </label>
@@ -319,7 +319,7 @@
                     </div>
 
                     <!-- Reset Filters Button -->
-                    <div class="col-12 col-md-1 col-xl-1">
+                    <div class="col-6 col-md-1 col-xl-1">
                         <button type="button" class="btn btn-sm w-100 d-flex align-items-center justify-content-center gap-1" id="btnResetWithdrawalFilters" title="Reset All Filters">
                             <i class="fa-solid fa-rotate-left"></i>
                             <span>Reset</span>

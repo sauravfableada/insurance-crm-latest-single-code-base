@@ -1576,6 +1576,190 @@ div.dt-container .dt-search input::placeholder {
     .crm-user-meta {
         display: none !important;
     }
+
+    .dashboard-overview-actions {
+        width: 100%;
+        flex-wrap: nowrap !important;
+        gap: 0.5rem !important;
+    }
+
+    .dashboard-overview-actions .dashboard-renewal-button {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        padding: 0.5rem 0.5rem;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .crm-main-content .card > .card-header .d-flex.flex-wrap.gap-2 {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 0.4rem !important;
+        width: 100%;
+    }
+
+    .policy-index-heading {
+        flex-direction: column !important;
+        flex-wrap: wrap !important;
+        align-items: stretch !important;
+    }
+
+    .policy-index-title {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 auto !important;
+    }
+
+    .policy-index-heading-actions {
+        display: flex !important;
+        position: static !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        width: 100% !important;
+        flex-wrap: nowrap !important;
+        gap: 0.5rem !important;
+    }
+
+    .filter-role-btn {
+        padding: 0.35rem 0.65rem !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap;
+    }
+
+    .invoice-header-actions {
+        width: 100%;
+    }
+
+    .invoice-header-actions .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0.4rem 0.35rem !important;
+        font-size: 0.72rem !important;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .d-flex.align-items-center.flex-wrap.gap-2:has(> #businessTab) {
+        flex-wrap: nowrap !important;
+        width: 100%;
+    }
+
+    #businessTab,
+    #commissionTab {
+        flex: 1 1 0;
+        min-width: 0;
+        font-size: 0.74rem !important;
+        padding: 0.45rem 0.4rem !important;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    .d-flex.align-items-center.flex-wrap:has(> #financialTab) {
+        flex-wrap: nowrap !important;
+        gap: 0.35rem !important;
+        width: 100%;
+    }
+
+    #financialTab,
+    #calendarTab,
+    .d-flex.align-items-center.flex-wrap:has(> #financialTab) .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        font-size: 0.72rem !important;
+        padding: 0.4rem 0.35rem !important;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    .crm-main-content .card > .card-header .d-flex.flex-wrap.gap-2 > .btn,
+    .crm-main-content .card > .card-header .d-flex.flex-wrap.gap-2 > .master-header-btn {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: max-content !important;
+        padding: 0.4rem 0.6rem !important;
+        font-size: 0.75rem !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .crm-topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 1030;
+        padding: 0 0.75rem;
+    }
+
+    .crm-main-content {
+        padding-top: calc(68px + 0.5rem) !important;
+        padding-left: 0.15rem !important;
+        padding-right: 0.15rem !important;
+    }
+
+    .crm-main-content .card > .card-header {
+        padding-left: 0.35rem !important;
+        padding-right: 0.35rem !important;
+    }
+
+    .crm-main-content .card .card-body {
+        padding-left: 0.25rem !important;
+        padding-right: 0.25rem !important;
+    }
+
+    .crm-main-content > .container-fluid,
+    .crm-main-content > .container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    #filterCollapse .card-body,
+    #claimFilterCollapse .card-body {
+        padding: 0.5rem !important;
+    }
+
+    #filterCollapse .row > [class*="col-"],
+    #claimFilterCollapse .row > [class*="col-"],
+    .custom-filter-card .row > [class*="col-"] {
+        flex: 0 0 50% !important;
+        max-width: 50% !important;
+        width: 50% !important;
+    }
+
+    .custom-filter-card {
+        margin-left: 0.5rem !important;
+        margin-right: 0.5rem !important;
+        padding: 0.75rem !important;
+    }
+
+    #filterCollapse .flatpickr-input.form-control {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.65rem center;
+        background-size: 14px 14px;
+        padding-right: 2rem;
+        cursor: pointer;
+    }
+
+    .flatpickr-calendar.open {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        z-index: 1060 !important;
+        border-radius: 1rem !important;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25) !important;
+    }
 }
 
 /* Enhanced selects: TomSelect / Select2 */

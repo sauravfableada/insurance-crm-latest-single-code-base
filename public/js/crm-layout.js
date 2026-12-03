@@ -393,6 +393,38 @@
             });
         }
 
+        if (window.innerWidth < 992) {
+            if (window.flatpickr) {
+                document.querySelectorAll('#filterCollapse input[type="date"]').forEach(function (input) {
+                    if (!input._flatpickr) {
+                        var fp = flatpickr(input, {
+                            dateFormat: "Y-m-d",
+                            altInput: true,
+                            altFormat: "d/m/Y",
+                            disableMobile: true,
+                            allowInput: false,
+                        });
+                        if (fp && fp.altInput) {
+                            fp.altInput.placeholder = input.getAttribute("placeholder") || "dd-mm-yyyy";
+                        }
+                    }
+                });
+            }
+
+            if (window.jQuery && jQuery.fn.select2) {
+                jQuery('#filterCollapse select').each(function () {
+                    var $select = jQuery(this);
+                    if (!$select.hasClass('select2-hidden-accessible')) {
+                        $select.select2({
+                            theme: 'bootstrap-5',
+                            width: '100%',
+                            minimumResultsForSearch: Infinity,
+                        });
+                    }
+                });
+            }
+        }
+
         enhanceFormLabels();
     }
 

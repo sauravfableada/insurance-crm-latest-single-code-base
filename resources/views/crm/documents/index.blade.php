@@ -10,8 +10,8 @@
 
 @section('content')
 {{-- Summary KPI Cards --}}
-<div class="row g-3 mb-4">
-    <div class="col-xl-3 col-sm-6">
+<div class="row g-2 g-md-3 mb-4">
+    <div class="col-6 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-3 d-flex align-items-center">
                 <div class="avatar bg-primary-subtle text-primary rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -24,7 +24,7 @@
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
+    <div class="col-6 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-3 d-flex align-items-center">
                 <div class="avatar bg-success-subtle text-success rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -37,7 +37,7 @@
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
+    <div class="col-6 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-3 d-flex align-items-center">
                 <div class="avatar bg-info-subtle text-info rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -50,7 +50,7 @@
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
+    <div class="col-6 col-sm-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-3 d-flex align-items-center">
                 <div class="avatar bg-warning-subtle text-warning-emphasis rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -99,7 +99,7 @@
     {{-- Filters: Customer Dropdown & Search --}}
     <div class="px-4 pt-2 pb-3 border-bottom bg-light bg-opacity-50">
         <form method="GET" action="{{ route('documents.index') }}" id="docFilterForm" class="row g-2 align-items-center">
-            <div class="col-md-5">
+            <div class="col-6 col-md-5">
                 <label for="customer_id" class="form-label small fw-semibold text-muted mb-1">Filter by Customer</label>
                 <select name="customer_id" id="customer_id" class="form-select form-select-sm select2-customer">
                     <option value="">-- All Customers (Listing Single Entry) --</option>
@@ -110,7 +110,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-5">
+            <div class="col-6 col-md-5">
                 <label for="search" class="form-label small fw-semibold text-muted mb-1">Search Customer or Document Title</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>

@@ -66,16 +66,16 @@
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"><h6 class="fw-bold mb-0">Active Followups</h6><div class="input-group input-group-sm" style="max-width: 300px; width: 100%;"><span class="input-group-text crm-search-icon border-0"><i class="bi bi-search"></i></span><input type="text" id="followupsReportSearch" class="form-control crm-search-input border-0" placeholder="Search follow ups..."></div></div>
         </div>
         <div class="card-body p-0">
-            <div class="p-4 pb-0">
-                <div class="p-3 rounded mb-4" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-3 col-sm-6">
+            <div class="px-0 px-md-4 pt-2 pt-md-4 pb-0">
+                <div class="px-1 px-md-3 py-2 py-md-3 rounded mb-3 mb-md-4" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
+                    <div class="row g-2 g-md-3 align-items-end">
+                        <div class="col-6 col-md-3">
                             <label for="staff-filter" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Sub Agent</label>
                             <select id="staff-filter" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="filter-lead" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Lead Name</label>
                             <select id="filter-lead" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
@@ -84,7 +84,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="filter-priority" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Priority</label>
                             <select id="filter-priority" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
@@ -93,7 +93,7 @@
                                 <option value="High">High</option>
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="filter-status" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Status</label>
                             <select id="filter-status" class="form-select form-select-sm text-muted">
                                 <option value=""></option>
@@ -102,15 +102,15 @@
                                 <option value="Cancelled">Cancelled</option>
                             </select>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="start-date" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Start Date</label>
                             <input type="date" id="start-date" class="form-control form-control-sm text-muted">
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="end-date" class="form-label mb-1" style="font-size: 13px; color: #64748b;">End Date</label>
                             <input type="date" id="end-date" class="form-control form-control-sm text-muted">
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-6 col-md-3">
                             <label for="date-range" class="form-label mb-1" style="font-size: 13px; color: #64748b;">Date Range</label>
                             <select id="date-range" class="form-select form-select-sm text-muted">
                                 <option value="custom">Custom</option>
