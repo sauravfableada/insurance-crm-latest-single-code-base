@@ -27,6 +27,45 @@ class PersonalWhatsappService
 
     public const DAILY_LIMIT = 95;
 
+    public static function sendDocument(string $rawPhone, string $caption, string $mediaUrl, string $fileName = 'document.pdf', int $actorUserId = 1): void
+    {
+        try {
+            if (! self::isEnabled()) {
+                return;
+            }
+            $digits = preg_replace('/\D+/', '', $rawPhone);
+            if ($digits === '') {
+                return;
+            }
+            if (strlen($digits) === 10) {
+                $digits = '91' . $digits;
+            }
+
+            $sessionId = 'user_' . ($actorUserId ?: 1);
+            $secret = (string) env('WHATSAPP_SESSION_SECRET', 'wa_session_secret_key_2026');
+            $headers = ['x-session-secret' => $secret];
+            $payload = [
+                'phone' => $digits,
+                'message' => $caption,
+                'media_url' => $mediaUrl,
+                'file_name' => $fileName,
+            ];
+
+            $socketPath = '/tmp/wa_session.sock';
+            if (PHP_OS_FAMILY !== 'Windows' && file_exists($socketPath)) {
+                Http::timeout(15)
+                    ->withHeaders($headers)
+                    ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socketPath]])
+                    ->post("http://localhost/sessions/{$sessionId}/send", $payload);
+            } else {
+                $baseUrl = rtrim((string) config('services.whatsapp_session.url', 'http://127.0.0.1:3004'), '/');
+                Http::timeout(15)->withHeaders($headers)->post("{$baseUrl}/sessions/{$sessionId}/send", $payload);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('PersonalWhatsappService::sendDocument failed: ' . $e->getMessage());
+        }
+    }
+
     public static function sendText(string $rawPhone, string $message, int $actorUserId = 1): void
     {
         try {
