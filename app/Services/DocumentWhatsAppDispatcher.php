@@ -21,8 +21,12 @@ class DocumentWhatsAppDispatcher
 
         // 1. Prefer existing connected PersonalWhatsappService (used by staff notifications)
         if (class_exists(PersonalWhatsappService::class) && PersonalWhatsappService::isEnabled()) {
-            $fullMessage = $mediaUrl ? ($message . "\n\nDocument: " . $mediaUrl) : $message;
-            PersonalWhatsappService::sendText($cleanPhone, $fullMessage, (int) (auth()->id() ?: 1));
+            if ($mediaUrl && method_exists(PersonalWhatsappService::class, 'sendDocument')) {
+                PersonalWhatsappService::sendDocument($cleanPhone, $message, $mediaUrl, $fileName ?: 'document.pdf', (int) (auth()->id() ?: 1));
+            } else {
+                $fullMessage = $mediaUrl ? ($message . "\n\nDocument: " . $mediaUrl) : $message;
+                PersonalWhatsappService::sendText($cleanPhone, $fullMessage, (int) (auth()->id() ?: 1));
+            }
             return ['status' => true, 'message' => 'Dispatched via PersonalWhatsappService.'];
         }
 
