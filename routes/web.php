@@ -511,6 +511,7 @@ Route::middleware('auth.api')->group(function () {
     Route::post('estimates/{estimate}/status', [EstimateController::class, 'updateStatus'])->name('estimates.status');
 
     // Subscription & Plan routes (Razorpay checkout backed by Admin-Product)
+    Route::get('/setting/facebook-app-configuration', [\App\Http\Controllers\SettingController::class, 'facebookappconfiguration'])->name('setting.facebookappconfiguration');
     Route::get('/my-plan', [\App\Http\Controllers\PlanController::class, 'myplan'])->name('plans.myplan');
     Route::get('/my-plan/sync-modules', [\App\Http\Controllers\PlanController::class, 'syncModulesWithSuperAdmin'])->name('plans.syncModules');
     Route::post('/my-plan/sync-modules', [\App\Http\Controllers\PlanController::class, 'syncModulesWithSuperAdmin']);

@@ -25,6 +25,12 @@ class SettingController extends Controller
         })->except(['signatureImage', 'dscStampImage']);
     }
 
+    public function facebookappconfiguration()
+    {
+        $config = \App\Models\FacebookAppConfiguration::latest('id')->first();
+        return view('settings.facebookappconfiguration', compact('config'));
+    }
+
     public function index()
     {
         $settings = Setting::all()->keyBy('key');

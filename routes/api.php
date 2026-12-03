@@ -532,3 +532,12 @@ Route::middleware('auth.api')->group(function () {
 // Super Admin synchronization endpoint
 Route::match(['get', 'post'], '/tenant/sync-modules', [\App\Http\Controllers\PlanController::class, 'syncModulesWithSuperAdmin']);
 
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/facebook-app-configurations', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'index']);
+    Route::post('/facebook-app-configurations', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'store']);
+    Route::get('/personal-whatsapp/status', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'status']);
+    Route::post('/personal-whatsapp/start', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'start']);
+    Route::post('/personal-whatsapp/logout', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'logout']);
+});
