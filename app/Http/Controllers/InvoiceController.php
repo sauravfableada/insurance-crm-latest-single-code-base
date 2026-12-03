@@ -975,7 +975,7 @@ class InvoiceController extends Controller
         return $pdf->download($filename);
     }
 
-    public function sendWhatsapp($id): JsonResponse
+    public function sendWhatsapp($id): \Illuminate\Http\JsonResponse
     {
         $invoice = Invoice::with('customer')->findOrFail($id);
         $clientPhone = $invoice->customer?->phone ?? $invoice->customer?->mobile ?? null;
