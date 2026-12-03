@@ -1164,6 +1164,7 @@
                                     </div>
                                 </div>
                             </div>
+                            </div>
 
                             <!-- ================= Staff Policies ================= -->
                             <div class="tab-pane fade" id="staffPolicies" role="tabpanel" aria-labelledby="staffPolicies-tab">
