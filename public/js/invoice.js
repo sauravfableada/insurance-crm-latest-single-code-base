@@ -171,6 +171,9 @@
                             ${permissions.view ? `<a href="/invoices/${invoice.id}/pdf" class="btn crm-action-btn btn-sm" target="_blank" title="Download PDF">
                                 <i class="bi bi-filetype-pdf text-danger"></i>
                             </a>` : ''}
+                            ${permissions.view ? `<button type="button" class="btn crm-action-btn btn-sm send-wa-invoice-btn" data-id="${invoice.id}" data-number="${invoice.number || invoice.id}" title="Send on WhatsApp">
+                                <i class="bi bi-whatsapp text-success"></i>
+                            </button>` : ''}
                             ${permissions.view ? `<a href="/invoices/${invoice.id}" class="btn crm-action-btn btn-sm" title="View">
                                 <i class="bi bi-eye"></i>
                             </a>` : ''}
@@ -743,4 +746,55 @@ $(document).ready(function () {
     }
 
     initInvoiceItemTable();
+});
+
+
+$(document).on('click', '.send-wa-invoice-btn', function () {
+    const $btn = $(this);
+    const id = $btn.data('id');
+    const invNo = $btn.data('number');
+    const origHtml = $btn.html();
+
+    Swal.fire({
+        title: 'Send Invoice on WhatsApp?',
+        text: `Send ${invNo} to the customer on WhatsApp?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Send',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+        $.ajax({
+            url: `/invoices/${id}/send-whatsapp`,
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (res) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: res.status ? 'success' : 'error',
+                    title: res.message || 'Invoice sent on WhatsApp!',
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+            },
+            error: function (xhr) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'error',
+                    title: xhr.responseJSON?.message || 'Failed to send invoice on WhatsApp.',
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+            },
+            complete: function () {
+                $btn.prop('disabled', false).html(origHtml);
+            }
+        });
+    });
 });
