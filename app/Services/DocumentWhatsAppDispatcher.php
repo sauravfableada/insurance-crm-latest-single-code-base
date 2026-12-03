@@ -19,7 +19,14 @@ class DocumentWhatsAppDispatcher
             return ['status' => false, 'message' => 'Invalid phone number.'];
         }
 
-        // Prefer active Personal WhatsApp session if connected
+        // 1. Prefer existing connected PersonalWhatsappService (used by staff notifications)
+        if (class_exists(PersonalWhatsappService::class) && PersonalWhatsappService::isEnabled()) {
+            $fullMessage = $mediaUrl ? ($message . "\n\nDocument: " . $mediaUrl) : $message;
+            PersonalWhatsappService::sendText($cleanPhone, $fullMessage, (int) (auth()->id() ?: 1));
+            return ['status' => true, 'message' => 'Dispatched via PersonalWhatsappService.'];
+        }
+
+        // 2. Fallback to PersonalWhatsAppSetting + WhatsappSessionService
         $personal = PersonalWhatsAppSetting::where('is_active', true)
             ->where('status', 'connected')
             ->latest('id')
