@@ -338,23 +338,11 @@ class InvoiceController extends Controller
             DB::commit();
 
             try {
-                $invoice->loadMissing('customer');
+                $invoice->loadMissing(['customer', 'items']);
                 $clientPhone = $invoice->customer?->phone ?? $invoice->customer?->mobile ?? null;
                 if (!empty($clientPhone)) {
-                    $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])->whereNotNull('value')->where('value', '!=', '')->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
-                    $clientName = (string) ($invoice->customer?->name ?? 'Customer');
-                    $invNo = (string) ($invoice->invoice_number ?? $invoice->id);
-                    $invAmt = number_format((float) ($invoice->total_amount ?? $invoice->grand_total ?? $invoice->amount ?? 0), 2);
-                    $waMsg = "Greetings from {$firmName}\nDear {$clientName}, your invoice {$invNo} for ₹{$invAmt} has been generated.";
-                    $pdfUrl = \Illuminate\Support\Facades\Route::has('invoices.pdf')
-                        ? route('invoices.pdf', $invoice->id)
-                        : (\Illuminate\Support\Facades\Route::has('invoices.download') ? route('invoices.download', $invoice->id) : route('invoices.show', $invoice->id));
-                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
-                        (string) $clientPhone,
-                        $waMsg,
-                        $pdfUrl,
-                        'invoice-' . $invNo . '.pdf'
-                    );
+                    $waMsg = $this->buildInvoiceWhatsAppMessage($invoice);
+                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch((string) $clientPhone, $waMsg);
                 }
             } catch (\Throwable $waEx) {
                 Log::warning('Invoice WhatsApp dispatch failed: ' . $waEx->getMessage());
@@ -524,23 +512,11 @@ class InvoiceController extends Controller
             DB::commit();
 
             try {
-                $invoice->loadMissing('customer');
+                $invoice->loadMissing(['customer', 'items']);
                 $clientPhone = $invoice->customer?->phone ?? $invoice->customer?->mobile ?? null;
                 if (!empty($clientPhone)) {
-                    $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])->whereNotNull('value')->where('value', '!=', '')->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
-                    $clientName = (string) ($invoice->customer?->name ?? 'Customer');
-                    $invNo = (string) ($invoice->invoice_number ?? $invoice->id);
-                    $invAmt = number_format((float) ($invoice->total_amount ?? $invoice->grand_total ?? $invoice->amount ?? 0), 2);
-                    $waMsg = "Greetings from {$firmName}\nDear {$clientName}, your invoice {$invNo} for ₹{$invAmt} has been generated.";
-                    $pdfUrl = \Illuminate\Support\Facades\Route::has('invoices.pdf')
-                        ? route('invoices.pdf', $invoice->id)
-                        : (\Illuminate\Support\Facades\Route::has('invoices.download') ? route('invoices.download', $invoice->id) : route('invoices.show', $invoice->id));
-                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
-                        (string) $clientPhone,
-                        $waMsg,
-                        $pdfUrl,
-                        'invoice-' . $invNo . '.pdf'
-                    );
+                    $waMsg = $this->buildInvoiceWhatsAppMessage($invoice);
+                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch((string) $clientPhone, $waMsg);
                 }
             } catch (\Throwable $waEx) {
                 Log::warning('Invoice WhatsApp dispatch failed: ' . $waEx->getMessage());
@@ -977,31 +953,84 @@ class InvoiceController extends Controller
 
     public function sendWhatsapp($id): \Illuminate\Http\JsonResponse
     {
-        $invoice = Invoice::with('customer')->findOrFail($id);
+        $invoice = Invoice::with(['customer', 'items'])->findOrFail($id);
         $clientPhone = $invoice->customer?->phone ?? $invoice->customer?->mobile ?? null;
         if (empty($clientPhone)) {
             return response()->json(['status' => false, 'message' => 'Customer phone number not found.'], 422);
         }
 
-        $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])->whereNotNull('value')->where('value', '!=', '')->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
-        $clientName = (string) ($invoice->customer?->name ?? 'Customer');
-        $invNo = (string) ($invoice->number ?? $invoice->id);
-        $invAmt = number_format((float) ($invoice->grand_total ?? $invoice->total_amount ?? 0), 2);
-        $waMsg = "Greetings from {$firmName}\nDear {$clientName}, please find your invoice {$invNo} for ₹{$invAmt}.";
-        $pdfUrl = \Illuminate\Support\Facades\Route::has('invoices.pdf')
-            ? route('invoices.pdf', $invoice->id)
-            : (\Illuminate\Support\Facades\Route::has('invoices.download') ? route('invoices.download', $invoice->id) : route('invoices.show', $invoice->id));
-
-        $res = app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
-            (string) $clientPhone,
-            $waMsg,
-            $pdfUrl,
-            'invoice-' . $invNo . '.pdf'
-        );
+        $waMsg = $this->buildInvoiceWhatsAppMessage($invoice);
+        $res = app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch((string) $clientPhone, $waMsg);
 
         return response()->json([
             'status' => (bool) ($res['status'] ?? true),
             'message' => ($res['status'] ?? true) ? 'Invoice sent on WhatsApp successfully!' : ($res['message'] ?? 'Failed to send WhatsApp message.'),
         ]);
+    }
+
+    protected function buildInvoiceWhatsAppMessage(Invoice $invoice): string
+    {
+        $firmName = (string) (\App\Models\Setting::whereIn('key', ['firm_name', 'company_name', 'business_name', 'site_name'])
+            ->whereNotNull('value')
+            ->where('value', '!=', '')
+            ->value('value') ?: (function_exists('tenant') ? (tenant('company_name') ?? 'Fablead CRM') : 'Fablead CRM'));
+
+        $clientName = (string) ($invoice->customer?->name ?? 'Customer');
+        $invNo = (string) ($invoice->number ?? $invoice->id);
+        $invDate = $invoice->invoice_date ? \Carbon\Carbon::parse($invoice->invoice_date)->format('d-m-Y') : date('d-m-Y');
+        $dueDate = $invoice->due_date ? \Carbon\Carbon::parse($invoice->due_date)->format('d-m-Y') : '-';
+        $status = ucfirst((string) ($invoice->status ?? 'unpaid'));
+
+        $subtotal = number_format((float) ($invoice->subtotal ?? 0), 2);
+        $cgst = (float) ($invoice->cgst_amount ?? 0);
+        $sgst = (float) ($invoice->sgst_amount ?? 0);
+        $igst = (float) ($invoice->igst_amount ?? 0);
+        $tax = (float) ($invoice->tax_amount ?? ($cgst + $sgst + $igst));
+        $grandTotal = number_format((float) ($invoice->grand_total ?? $invoice->total_amount ?? 0), 2);
+
+        $lines = [
+            "Greetings from *{$firmName}*",
+            "",
+            "Dear *{$clientName}*,",
+            "Here are your invoice details:",
+            "",
+            "*Invoice No:* {$invNo}",
+            "*Invoice Date:* {$invDate}",
+            "*Due Date:* {$dueDate}",
+            "*Status:* {$status}",
+        ];
+
+        if ($invoice->items && $invoice->items->count() > 0) {
+            $lines[] = "";
+            $lines[] = "*Items:*";
+            foreach ($invoice->items as $idx => $item) {
+                $name = $item->product_name ?: ($item->description ?: 'Insurance Service');
+                $qty = $item->quantity ?? 1;
+                $total = number_format((float) ($item->total_price ?? $item->amount ?? 0), 2);
+                $lines[] = ($idx + 1) . ". {$name} (Qty: {$qty}) - ₹{$total}";
+            }
+        }
+
+        $lines[] = "";
+        $lines[] = "*Subtotal:* ₹{$subtotal}";
+        if ($cgst > 0) {
+            $lines[] = "*CGST:* ₹" . number_format($cgst, 2);
+        }
+        if ($sgst > 0) {
+            $lines[] = "*SGST:* ₹" . number_format($sgst, 2);
+        }
+        if ($igst > 0) {
+            $lines[] = "*IGST:* ₹" . number_format($igst, 2);
+        }
+        if ($tax > 0 && $cgst == 0 && $sgst == 0 && $igst == 0) {
+            $lines[] = "*Tax / GST:* ₹" . number_format($tax, 2);
+        }
+        $lines[] = "*Grand Total:* ₹{$grandTotal}";
+        $lines[] = "";
+        $lines[] = "Thank you for your business!";
+        $lines[] = "Regards,";
+        $lines[] = "*{$firmName}*";
+
+        return implode("\n", $lines);
     }
 }
