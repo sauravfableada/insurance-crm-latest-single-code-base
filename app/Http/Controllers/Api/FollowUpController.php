@@ -140,6 +140,15 @@ class FollowUpController extends ApiBaseController
                 '{Remarks}'          => $remarks,
                 '{Notes}'            => $remarks,
             ], $assignedStaffId, $user);
+
+            // Also send WhatsApp message to client
+            $clientPhone = $followUp->customer?->phone ?? $followUp->customer?->mobile ?? $followUp->lead?->phone ?? $followUp->lead?->mobile ?? null;
+            if (!empty($clientPhone)) {
+                $firmName = (string) (\App\Models\Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
+                $subject = (string) ($followUp->purpose ?: ($followUp->comment ?: 'Follow-up'));
+                $waMsg = "Hello {$clientName},\nYour follow-up ({$subject}) is scheduled for {$followupDateTime}.\n- {$firmName}";
+                app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch((string) $clientPhone, $waMsg);
+            }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('FollowUp notification dispatch failed: ' . $e->getMessage());
         }

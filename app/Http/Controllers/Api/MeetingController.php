@@ -282,6 +282,17 @@ class MeetingController extends ApiBaseController
                 '{Meeting_Time}'     => (string) ($scheduledText ?? ($meeting->meeting_date ?? '--')),
                 '{Meeting_Location}' => (string) ($meeting->location ?? ($addressText ?? '--')),
             ], $assignedStaffId, $user);
+
+            // Also send WhatsApp message to client
+            $clientPhone = $meeting->customer?->phone ?? $meeting->customer?->mobile ?? $meeting->lead?->phone ?? $meeting->lead?->mobile ?? null;
+            if (!empty($clientPhone)) {
+                $firmName = (string) (\App\Models\Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
+                $mTitle = (string) ($meeting->title ?? 'Meeting');
+                $mTime = (string) ($scheduledText ?? ($meeting->meeting_date ?? '--'));
+                $mLoc = (string) ($meeting->location ?? ($addressText ?? '--'));
+                $waMsg = "Hello " . ($contactName ?? 'Customer') . ",\nYour meeting \"{$mTitle}\" is scheduled for {$mTime}" . ($mLoc !== '--' ? " at {$mLoc}" : '') . ".\n- {$firmName}";
+                app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch((string) $clientPhone, $waMsg);
+            }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Meeting notification dispatch failed: ' . $e->getMessage());
         }
