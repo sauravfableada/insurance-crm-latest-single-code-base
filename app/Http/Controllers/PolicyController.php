@@ -607,6 +607,33 @@ class PolicyController extends Controller
                 ], $assignedStaffId, Auth::user());
 
                 $this->notifyAgentOnPolicyAssign($policy, (int) Auth::id());
+
+                // Auto-send WhatsApp message to client on policy creation
+                $clientPhone = $policy->holder?->phone ?? $policy->holder?->mobile ?? $policy->phone ?? $policy->mobile ?? null;
+                if (!empty($clientPhone)) {
+                    $firmName = (string) (\App\Models\Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
+                    $amountStr = number_format((float) ($policy->payment_amount ?? $policy->net_premium ?? $policy->premium_amount ?? 0), 2);
+                    $tpl = (string) (\App\Models\Setting::where('key', 'whatsapp_sale_message')->value('value') ?? '');
+                    if ($tpl !== '') {
+                        $waMsg = strtr($tpl, [
+                            '{Firm_Name}' => $firmName,
+                            '{Customer_Name}' => (string) $clientName,
+                            '{Invoice_No}' => (string) ($policy->policy_number ?? '--'),
+                            '{Invoice_Amount}' => $amountStr,
+                            '{Transaction_Type}' => 'Policy',
+                            '{Transaction_Balance}' => '0.00',
+                        ]);
+                    } else {
+                        $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number} for ₹{$amountStr}.";
+                    }
+                    $pdfUrl = !empty($policy->policy_pdf) ? url('storage/' . ltrim((string) $policy->policy_pdf, '/')) : null;
+                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
+                        (string) $clientPhone,
+                        $waMsg,
+                        $pdfUrl,
+                        'policy-' . ($policy->policy_number ?? $policy->id) . '.pdf'
+                    );
+                }
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::warning('Policy notification dispatch failed: ' . $e->getMessage());
             }
@@ -863,6 +890,33 @@ class PolicyController extends Controller
                     ], $assignedStaffId, Auth::user());
 
                     $this->notifyAgentOnPolicyAssign($policy, (int) Auth::id());
+
+                // Auto-send WhatsApp message to client on policy creation
+                $clientPhone = $policy->holder?->phone ?? $policy->holder?->mobile ?? $policy->phone ?? $policy->mobile ?? null;
+                if (!empty($clientPhone)) {
+                    $firmName = (string) (\App\Models\Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
+                    $amountStr = number_format((float) ($policy->payment_amount ?? $policy->net_premium ?? $policy->premium_amount ?? 0), 2);
+                    $tpl = (string) (\App\Models\Setting::where('key', 'whatsapp_sale_message')->value('value') ?? '');
+                    if ($tpl !== '') {
+                        $waMsg = strtr($tpl, [
+                            '{Firm_Name}' => $firmName,
+                            '{Customer_Name}' => (string) $clientName,
+                            '{Invoice_No}' => (string) ($policy->policy_number ?? '--'),
+                            '{Invoice_Amount}' => $amountStr,
+                            '{Transaction_Type}' => 'Policy',
+                            '{Transaction_Balance}' => '0.00',
+                        ]);
+                    } else {
+                        $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number} for ₹{$amountStr}.";
+                    }
+                    $pdfUrl = !empty($policy->policy_pdf) ? url('storage/' . ltrim((string) $policy->policy_pdf, '/')) : null;
+                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
+                        (string) $clientPhone,
+                        $waMsg,
+                        $pdfUrl,
+                        'policy-' . ($policy->policy_number ?? $policy->id) . '.pdf'
+                    );
+                }
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::warning('Policy notification dispatch failed: ' . $e->getMessage());
                 }
