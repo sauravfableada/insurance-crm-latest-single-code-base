@@ -350,8 +350,28 @@
                                 </div>
                                 @endif
 
+                                <!-- Companies (IMD) -->
+                                @php
+                                    $imdCompanies = \App\Models\ImdCompany::where('status', 1)->orderBy('imd')->get();
+                                    $selectedImdId = $policy['imd_company_id'] ?? old('imd_company_id');
+                                @endphp
+                                <div class="mb-3 col-lg-6">
+                                    <label class="form-label" for="imd_company_id">Companies <span class="text-muted small">(Optional)</span></label>
+                                    <div class="d-flex gap-2">
+                                        <div style="flex:1;">
+                                            <select class="form-control" name="imd_company_id" id="imd_company_id">
+                                                <option value="">-- Select IMD --</option>
+                                                @foreach($imdCompanies as $imdComp)
+                                                    <option value="{{ $imdComp->id }}" {{ (string)$selectedImdId === (string)$imdComp->id ? 'selected' : '' }}>{{ $imdComp->imd }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="invalid-feedback d-block text-danger small mt-1" id="imd_company_err"></div>
+                                </div>
+
                                 @if($isVisible('branch_id', true))
-                                <div class="mb-3 col-lg-12">
+                                <div class="mb-3 col-lg-6">
                                     <label class="form-label" for="branch_id">{{ $fieldLabel('branch_id', 'Branch') }} @if($isRequired('branch_id', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">

@@ -84,7 +84,7 @@
                 </a>
             </div>
 
-            <!-- Company Master -->
+            <!-- Insurance Companies -->
             <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.company_master.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
@@ -92,8 +92,23 @@
                             <div class="mb-3">
                                 <i class="bi bi-building fs-1 text-secondary"></i>
                             </div>
+                            <h6 class="fw-bold text-dark mb-1">Insurance Companies</h6>
+                            <p class="text-muted small mb-0">Manage insurance companies</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Company Master -->
+            <div class="col-6 col-md-6 col-lg-4 col-xl-3">
+                <a href="{{ route('masters.imd_companies.index') }}" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
+                        <div class="card-body text-center py-4">
+                            <div class="mb-3">
+                                <i class="bi bi-buildings fs-1 text-primary"></i>
+                            </div>
                             <h6 class="fw-bold text-dark mb-1">Company Master</h6>
-                            <p class="text-muted small mb-0">Manage companies</p>
+                            <p class="text-muted small mb-0">Manage IMD companies</p>
                         </div>
                     </div>
                 </a>

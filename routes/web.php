@@ -328,6 +328,7 @@ Route::middleware('auth.api')->group(function () {
             ->name('insurance_policy_sub_types.index');
         Route::get('segments', [PolicyMasterController::class, 'segments'])->name('segments.index');
         Route::get('company-master', [PolicyMasterController::class, 'companies'])->name('company_master.index');
+        Route::get('imd-companies', [PolicyMasterController::class, 'imdCompanies'])->name('imd_companies.index');
         Route::get('branches', [PolicyMasterController::class, 'branches'])->name('branches.index');
         Route::get('agency-levels', [PolicyMasterController::class, 'agencyLevels'])->name('agency_levels.index');
         Route::get('agencies', [PolicyMasterController::class, 'agencies'])->name('agencies.index');
