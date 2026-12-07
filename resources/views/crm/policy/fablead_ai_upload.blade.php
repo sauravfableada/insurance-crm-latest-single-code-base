@@ -524,6 +524,21 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                 </div>
 
                                 <div class="col-md-6">
+                                    @php
+                                        $imdCompanies = \App\Models\ImdCompany::where('status', 1)->orderBy('imd')->get();
+                                    @endphp
+                                    <div class="ai-field-wrap" id="wrap_imd_company_id">
+                                        <div class="ai-field-label">COMPANIES (IMD)</div>
+                                        <select class="form-control select2-ai" name="imd_company_id" id="imd_company_id">
+                                            <option value="">-- Select IMD --</option>
+                                            @foreach($imdCompanies as $imdComp)
+                                                <option value="{{ $imdComp->id }}">{{ $imdComp->imd }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">BRANCH</div>
                                         <select class="form-control select2-ai" name="branch_id" id="branch_id">
