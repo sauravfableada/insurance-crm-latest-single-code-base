@@ -366,6 +366,7 @@
                                                 @endforeach
                                             </select>
                                         </div>
+                                        <button type="button" class="btn btn-dark-blue px-3" data-bs-toggle="modal" data-bs-target="#modalImdCompany"><i class="bi bi-plus-lg me-1"></i> Add</button>
                                     </div>
                                     <div class="invalid-feedback d-block text-danger small mt-1" id="imd_company_err"></div>
                                 </div>
@@ -1396,6 +1397,38 @@ $(document).ready(function() {
     </div>
 </div>
 
+<!-- Modal: Add Company (IMD) -->
+<div class="modal fade" id="modalImdCompany" tabindex="-1" aria-labelledby="modalImdCompanyLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#0a2540;">
+                <h5 class="modal-title text-white fw-bold" id="modalImdCompanyLabel">Add Company (IMD)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formImdCompany">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">IMD <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="imd" placeholder="Enter IMD" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Description</label>
+                        <textarea class="form-control" name="description" rows="3" placeholder="Description (optional)"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Commission (%)</label>
+                        <input type="number" step="0.01" min="0" max="100" class="form-control" name="commission" placeholder="Enter commission percentage">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dark-blue">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Modal: Add Branch -->
 <div class="modal fade" id="modalBranch" tabindex="-1" aria-labelledby="modalBranchLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -1637,6 +1670,39 @@ $(document).ready(function () {
             function (r) { return r.id; }, function (r) { return r.name; }, '-- Select Company --');
         $('#modalInsuranceCompany').modal('hide');
         $('#formInsuranceCompany')[0].reset();
+    });
+
+    // 6b. COMPANY MASTER (IMD)
+    $('#formImdCompany').on('submit', function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        var $btn = $form.find('button[type="submit"]');
+        $btn.prop('disabled', true);
+        $.ajax({
+            url: '/api/masters/imd-companies',
+            type: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'Accept': 'application/json'
+            },
+            data: $form.serialize() + '&status=1',
+            success: function (res) {
+                var item = res.data || res;
+                if (item && item.id) {
+                    var label = item.imd || $('[name="imd"]', $form).val();
+                    appendAndSelect('#imd_company_id', item.id, label);
+                }
+                $('#modalImdCompany').modal('hide');
+                $form[0].reset();
+            },
+            error: function (xhr) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Failed to save IMD';
+                alert(msg);
+            },
+            complete: function () {
+                $btn.prop('disabled', false);
+            }
+        });
     });
 
     // ════════════════════════════════════════════════════════════════════════

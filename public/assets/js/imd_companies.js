@@ -180,7 +180,7 @@
             const addBtn = document.createElement('button');
             addBtn.id = 'btnAddCompanyMaster';
             addBtn.className = 'btn btn-dark-blue';
-            addBtn.innerHTML = '<i class="fa-solid fa-plus me-1"></i>Add Insurance Company';
+            addBtn.innerHTML = '<i class="fa-solid fa-plus me-1"></i>Add Company';
             addBtn.onclick = () => openModalCompanyMaster();
             actionsContainer.appendChild(addBtn);
         }
@@ -289,7 +289,7 @@
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    document.getElementById('companyName').value = result.data.name;
+                    document.getElementById('companyName').value = result.data.imd ?? '';
                     document.getElementById('companyDescription').value = result.data.description || '';
                     document.getElementById('companyCommission').value = (result.data.commission !== null && result.data.commission !== undefined) ? result.data.commission : '';
                     document.getElementById('companyStatus').value = result.data.status ? '1' : '0';
