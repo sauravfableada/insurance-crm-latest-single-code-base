@@ -880,6 +880,9 @@
                                                             <td class="font_size mobile-hide hover-full" title="<?= esc($policy['company_name']); ?>">
                                                                 <?= esc($policy['company_name']); ?>
                                                             </td>
+                                                            <td class="font_size mobile-hide hover-full" title="<?= esc($policy['imd_company_name'] ?? '--'); ?>">
+                                                                <?= esc($policy['imd_company_name'] ?? '--'); ?>
+                                                            </td>
 
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : '--'; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></td>
@@ -1040,6 +1043,9 @@
 
                                                             <td class="font_size mobile-hide hover-full" title="<?= esc($policy['company_name']); ?>">
                                                                 <?= esc($policy['company_name']); ?>
+                                                            </td>
+                                                            <td class="font_size mobile-hide hover-full" title="<?= esc($policy['imd_company_name'] ?? '--'); ?>">
+                                                                <?= esc($policy['imd_company_name'] ?? '--'); ?>
                                                             </td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
