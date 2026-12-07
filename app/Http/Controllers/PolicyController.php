@@ -99,6 +99,8 @@ class PolicyController extends Controller
                 'policy_type_name' => $policy->policyType ? $policy->policyType->name : '--',
                 'segment_name' => $policy->segment ? $policy->segment->name : '--',
                 'company_name' => $policy->company ? $policy->company->name : '--',
+                'imd_company_id' => $policy->imd_company_id,
+                'imd_company_name' => $policy->imdCompany ? $policy->imdCompany->imd : '--',
                 'start_date' => $policy->start_date,
                 'end_date' => $policy->end_date,
                 'premium' => $policy->premium_amount,

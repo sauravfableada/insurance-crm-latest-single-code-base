@@ -829,7 +829,8 @@
                                                     <th class="sr-no text-center">Sr.No</th>
                                                     <th class="policy-holder">Policy Holder</th>
                                                     <th class="policy-type mobile-hide">Policy Type</th>
-                                                    <th class="company mobile-hide">Company</th>
+                                                    <th class="company mobile-hide">Insurance Company</th>
+                                                <th class="imd_company mobile-hide">Company</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
@@ -855,7 +856,8 @@
                                                     <th class="sr-no text-center">Sr.No</th>
                                                     <th class="policy-holder">Policy Holder</th>
                                                     <th class="policy-type mobile-hide">Policy Type</th>
-                                                    <th class="company mobile-hide">Company</th>
+                                                    <th class="company mobile-hide">Insurance Company</th>
+                                                <th class="imd_company mobile-hide">Company</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
@@ -1015,7 +1017,8 @@
                                                     <th class="sr-no text-center">Sr.No</th>
                                                     <th class="policy-holder">Policy Holder</th>
                                                     <th class="policy-type mobile-hide">Policy Type</th>
-                                                    <th class="company mobile-hide">Company</th>
+                                                    <th class="company mobile-hide">Insurance Company</th>
+                                                <th class="imd_company mobile-hide">Company</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
