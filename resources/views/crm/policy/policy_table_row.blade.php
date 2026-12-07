@@ -17,8 +17,14 @@
         {{ esc($policy['policy_type_name']) }}
     </td>
     @if(!empty($showCompanyCol))
-        <td class="font_size mobile-hide hover-full" title="{{ esc($policy['company_name']) }}">
-            {{ esc($policy['company_name']) }}
+        @php
+            $imdName = !empty($policy['imd_company_id']) ? (\App\Models\ImdCompany::find($policy['imd_company_id'])->imd ?? null) : null;
+        @endphp
+        <td class="font_size mobile-hide hover-full" title="{{ esc($policy['company_name']) }}{{ $imdName ? ' | IMD: ' . $imdName : '' }}">
+            <div>{{ esc($policy['company_name']) }}</div>
+            @if($imdName)
+                <small class="text-muted">IMD: {{ $imdName }}</small>
+            @endif
         </td>
     @endif
     <td class="font_size mobile-hide">{{ $polStart }}</td>

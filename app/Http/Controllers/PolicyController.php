@@ -288,6 +288,7 @@ class PolicyController extends Controller
             'sub_type_id'        => $request->input('sub_type_id'),
             'segment_id'         => $request->input('segment_id'),
             'company_id'         => $request->input('company_id'),
+            'imd_company_id'     => $request->input('imd_company_id'),
             'branch_id'          => $request->input('branch_id'),
 
             // Vehicle Details
@@ -766,6 +767,7 @@ class PolicyController extends Controller
             'sub_type_id'        => $request->input('sub_type_id'),
             'segment_id'         => $request->input('segment_id'),
             'company_id'         => $request->input('company_id'),
+            'imd_company_id'     => $request->input('imd_company_id'),
             'branch_id'          => $request->input('branch_id'),
 
             // Vehicle Details
@@ -1181,6 +1183,7 @@ class PolicyController extends Controller
             'segment_id'         => $policy->segment_id,
             'company_id'         => $policy->company_id,
             'branch_id'          => $policy->branch_id,
+            'imd_company_id'     => $policy->imd_company_id,
             'vehicle_registration_number' => $request->input('vehicle_reg_no', $policy->vehicle_registration_number),
             'vehicle_model'               => $request->input('vehicle_model', $policy->vehicle_model),
             'engine_number'               => $request->input('engine_no', $policy->engine_number),
