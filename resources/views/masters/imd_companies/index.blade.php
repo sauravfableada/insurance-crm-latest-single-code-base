@@ -6,7 +6,7 @@
     <div class="card-header border-bottom-0 py-3 px-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start mb-4 gap-3">
             <div class="pe-3">
-                <h4 class="fw-bold mb-0">Manage Insurance Companies</h4>
+                <h4 class="fw-bold mb-0">Manage Companies</h4>
                 <p class="text-muted small mb-0">Create and manage company master (IMD) records.</p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto">
@@ -17,10 +17,10 @@
             </div>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <h6 class="fw-bold mb-0">Active Insurance Companies</h6>
+            <h6 class="fw-bold mb-0">Active Companies</h6>
             <div class="input-group input-group-sm" style="max-width: 300px; width: 100%;">
                 <span class="input-group-text crm-search-icon border-0"><i class="fa-solid fa-search"></i></span>
-                <input type="text" class="form-control crm-search-input border-0" placeholder="Search insurance companies..."
+                <input type="text" class="form-control crm-search-input border-0" placeholder="Search companies..."
                     id="leadsSearch" value="{{ request('search') }}">
             </div>
         </div>
