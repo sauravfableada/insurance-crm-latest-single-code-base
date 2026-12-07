@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\Masters\InsurancePolicyTypeController;
 use App\Http\Controllers\Api\Masters\InsurancePolicySubTypeController;
 use App\Http\Controllers\Api\Masters\SegmentController;
 use App\Http\Controllers\Api\Masters\CompanyMasterController;
+use App\Http\Controllers\Api\Masters\ImdCompanyController;
 use App\Http\Controllers\Api\Masters\BranchController;
 use App\Http\Controllers\Api\Masters\AgencyLevelController;
 use App\Http\Controllers\Api\Masters\AgencyController;
@@ -377,6 +378,13 @@ Route::middleware('auth.api')->group(function () {
         'show' => 'api.masters.company_master.show',
         'update' => 'api.masters.company_master.update',
         'destroy' => 'api.masters.company_master.destroy',
+    ]);
+    Route::apiResource('masters/imd-companies', ImdCompanyController::class)->names([
+        'index' => 'api.masters.imd_companies.index',
+        'store' => 'api.masters.imd_companies.store',
+        'show' => 'api.masters.imd_companies.show',
+        'update' => 'api.masters.imd_companies.update',
+        'destroy' => 'api.masters.imd_companies.destroy',
     ]);
 
     Route::get('masters/branches/companies', [BranchController::class, 'getCompanies'])->name('api.masters.branches.companies');

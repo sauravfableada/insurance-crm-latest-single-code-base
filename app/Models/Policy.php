@@ -75,6 +75,11 @@ class Policy extends Model
         return $this->belongsTo(CompanyMaster::class, 'company_id');
     }
 
+    public function imdCompany()
+    {
+        return $this->belongsTo(ImdCompany::class, 'imd_company_id');
+    }
+
     public function branch()
     {
         return $this->belongsTo(Branch::class, 'branch_id');

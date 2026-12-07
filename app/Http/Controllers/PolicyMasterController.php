@@ -24,6 +24,11 @@ class PolicyMasterController extends Controller
         return view('masters.company_master.index');
     }
 
+    public function imdCompanies()
+    {
+        return view('masters.imd_companies.index');
+    }
+
     public function branches()
     {
         return view('masters.branches.index');
