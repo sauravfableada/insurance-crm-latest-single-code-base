@@ -334,6 +334,38 @@ class AuthController extends Controller
                 }
             }
         } catch (\App\Exceptions\TenantResolutionException $e) {
+            if ($e->reason === 'EXPIRED') {
+                $plan = null;
+                try {
+                    $plan = \App\Models\Plan::latest('id')->first();
+                } catch (\Throwable $ignore) {
+                }
+
+                $schedule = $plan ? app(\App\Services\BillingAnchorService::class)->calculateRenewalSchedule($plan) : null;
+                $expiredData = [
+                    'username' => $loginInput,
+                    'email' => $loginInput,
+                    'plan_name' => $plan?->name ?? 'Subscription Plan',
+                    'end_date' => $plan?->end_date ? \Carbon\Carbon::parse($plan->end_date)->format('d-m-Y') : 'Expired',
+                    'billing_cycle' => $plan?->duration ?? 'Monthly',
+                    'schedule' => $schedule,
+                ];
+
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'status' => false,
+                        'plan_expired' => true,
+                        'message' => $e->getMessage(),
+                        'expired_plan_data' => $expiredData,
+                    ], 403);
+                }
+
+                return back()
+                    ->withInput($request->only('email', 'username'))
+                    ->withErrors(['email' => $e->getMessage()])
+                    ->with('expired_plan_data', $expiredData);
+            }
+
             return back()->withInput($request->only('email'))->withErrors(['email' => $e->getMessage()]);
         }
 

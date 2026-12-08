@@ -17,11 +17,6 @@ class BillingAnchorService
     public function getAnchorDay(Plan|array $plan): int
     {
         if ($plan instanceof Plan) {
-            $day = (int) ($plan->billing_anchor_day ?? 0);
-            if ($day >= 1 && $day <= 31) {
-                return $day;
-            }
-
             if (!empty($plan->start_date)) {
                 return (int) Carbon::parse($plan->start_date)->day;
             }
@@ -29,18 +24,23 @@ class BillingAnchorService
             if (!empty($plan->end_date)) {
                 return (int) Carbon::parse($plan->end_date)->day;
             }
-        } elseif (is_array($plan)) {
-            $day = (int) ($plan['billing_anchor_day'] ?? 0);
+
+            $day = (int) ($plan->billing_anchor_day ?? 0);
             if ($day >= 1 && $day <= 31) {
                 return $day;
             }
-
+        } elseif (is_array($plan)) {
             if (!empty($plan['start_date'])) {
                 return (int) Carbon::parse($plan['start_date'])->day;
             }
 
             if (!empty($plan['end_date'])) {
                 return (int) Carbon::parse($plan['end_date'])->day;
+            }
+
+            $day = (int) ($plan['billing_anchor_day'] ?? 0);
+            if ($day >= 1 && $day <= 31) {
+                return $day;
             }
         }
 
