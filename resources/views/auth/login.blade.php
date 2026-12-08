@@ -196,144 +196,252 @@
         });
     </script>
 
-    @if(session('expired_plan_data'))
     @php
-        $expData = session('expired_plan_data');
-        $expSchedule = $expData['schedule'] ?? [];
-        $expCycles = (int)($expSchedule['total_cycles'] ?? 1);
-        $expUnit = (float)($expSchedule['unit_renewal_price'] ?? 0);
-        $expTotal = (float)($expSchedule['expected_base_amount'] ?? ($expUnit * $expCycles));
-        $expNewEnd = $expSchedule['suggested_end_date'] ?? '';
+        $expData = $expiredPlanData ?? session('expired_plan_data');
     @endphp
-    <div class="modal fade" id="expiredPlanModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-                <div class="modal-header bg-danger text-white border-0 rounded-top-4">
-                    <h5 class="modal-title fw-bold">Subscription Expired</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <p class="text-muted mb-3">Your subscription plan <strong>{{ $expData['plan_name'] ?? 'Plan' }}</strong> expired on <strong>{{ $expData['end_date'] ?? 'N/A' }}</strong>.</p>
-                    <div class="p-3 rounded-3 bg-light border mb-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Billing Cycles:</span>
-                            <strong>{{ $expCycles }} {{ $expCycles > 1 ? 'Months' : 'Month' }}</strong>
+    @if($expData)
+        @php
+            $schedule = $expData['schedule'] ?? [];
+            $cycles = (int) ($schedule['total_cycles'] ?? 0);
+            $unitAmount = (float) ($schedule['unit_renewal_amount'] ?? 0);
+            $baseAmount = (float) ($schedule['expected_base_amount'] ?? 0);
+            $taxAmount = (float) ($schedule['expected_tax_amount'] ?? 0);
+            $totalAmount = (float) ($schedule['expected_total_amount'] ?? 0);
+            $billingCycle = strtolower($expData['billing_cycle'] ?? '');
+            $cycleLabel = match (true) {
+                in_array($billingCycle, ['month', 'monthly', '1 month']) => $cycles === 1 ? 'month' : 'months',
+                in_array($billingCycle, ['year', 'yearly', 'annual', 'annually', '1 year']) => $cycles === 1 ? 'year' : 'years',
+                default => $cycles === 1 ? 'cycle' : 'cycles',
+            };
+            $formatDate = fn ($date) => preg_match('/^\d{4}-\d{2}-\d{2}$/D', (string) $date)
+                ? \Carbon\Carbon::parse($date)->format('d-m-Y')
+                : ($date ?: 'Unavailable');
+            $canRenew = $totalAmount > 0 && $cycles > 0;
+        @endphp
+        <style>
+            #expiredPlanModal {
+                --bs-modal-width: 460px;
+                --bs-modal-color: #1e293b;
+                --bs-modal-border-radius: 20px;
+            }
+            #expiredPlanModal .expiry-icon {
+                display: grid;
+                width: 58px;
+                height: 58px;
+                place-items: center;
+                border-radius: 50%;
+                background: #f43f48;
+                color: white;
+                font-size: 30px;
+                box-shadow: 0 8px 18px #f43f4840;
+            }
+            #expiredPlanModal .expiry-details {
+                border-left: 4px solid #f43f48;
+                background: #f5f7fa;
+            }
+            #expiredPlanModal .expiry-details dt {
+                color: #475569;
+                font-weight: 500;
+            }
+            #expiredPlanModal .expiry-details dd {
+                text-align: right;
+                overflow-wrap: anywhere;
+            }
+            #expiredPlanModal .expiry-math {
+                background: #fff6eb;
+                border: 1px solid #fed7aa;
+                color: #9a3412;
+            }
+            #expiredPlanModal .expiry-renew {
+                --bs-btn-color: #fff;
+                --bs-btn-bg: #c2410c;
+                --bs-btn-border-color: #c2410c;
+                --bs-btn-hover-color: #fff;
+                --bs-btn-hover-bg: #9a3412;
+                --bs-btn-hover-border-color: #9a3412;
+                --bs-btn-active-color: #fff;
+                --bs-btn-active-bg: #9a3412;
+                --bs-btn-active-border-color: #9a3412;
+                --bs-btn-disabled-color: #fff;
+                --bs-btn-disabled-bg: #c2410c;
+                --bs-btn-disabled-border-color: #c2410c;
+                --bs-btn-focus-shadow-rgb: 194, 65, 12;
+            }
+            #expiredPlanModal .expiry-support {
+                background: #fff5f5;
+                border: 1px dashed #fca5a5;
+            }
+            #expiredPlanModal .expiry-support h3 {
+                color: #9a3412;
+            }
+        </style>
+        <div class="modal fade" id="expiredPlanModal" tabindex="-1" aria-labelledby="expiredPlanTitle" aria-describedby="expiredPlanDescription" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-body p-4 position-relative">
+                        <button type="button" class="btn-close position-absolute end-0 top-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <div class="expiry-icon mx-auto mb-3 fw-bold" aria-hidden="true">!</div>
+                        <h2 class="h4 text-center fw-bold" id="expiredPlanTitle">Subscription Plan Expired</h2>
+                        <p class="small text-center text-secondary mb-3" id="expiredPlanDescription">Renew your subscription to continue using Insurance CRM.</p>
+
+                        <div class="expiry-details rounded-3 p-3 mb-3 small">
+                            <dl class="mb-0">
+                                <div class="d-flex justify-content-between gap-3 mb-2">
+                                    <dt>Plan</dt>
+                                    <dd class="fw-bold text-danger mb-0">{{ $expData['plan_name'] ?? 'Subscription plan' }}</dd>
+                                </div>
+                                <div class="d-flex justify-content-between gap-3 mb-2">
+                                    <dt>Expired on</dt>
+                                    <dd class="fw-bold text-danger mb-0">{{ $formatDate($expData['end_date'] ?? null) }}</dd>
+                                </div>
+                                <div class="d-flex justify-content-between gap-3">
+                                    <dt>Status</dt>
+                                    <dd class="mb-0"><span class="badge text-bg-danger">Expired</span></dd>
+                                </div>
+                                @if($canRenew)
+                                    <div class="d-flex justify-content-between gap-3 mt-2 pt-2 border-top">
+                                        <dt>Renewed through</dt>
+                                        <dd class="fw-bold mb-0">{{ $formatDate($schedule['suggested_end_date'] ?? null) }}</dd>
+                                    </div>
+                                    <div class="d-flex justify-content-between gap-3 mt-2">
+                                        <dt>Total payable</dt>
+                                        <dd class="fw-bold text-danger mb-0">&#8377;{{ number_format($totalAmount, 2) }}</dd>
+                                    </div>
+                                @endif
+                            </dl>
+                            @if($canRenew)
+                                <div class="expiry-math d-flex flex-wrap justify-content-between gap-1 rounded-2 mt-2 px-2 py-2">
+                                    <span class="fw-semibold"><i class="bi bi-calculator me-1" aria-hidden="true"></i> Renewal calculation</span>
+                                    <strong>&#8377;{{ number_format($unitAmount, 2) }} &times; {{ $cycles }} {{ $cycleLabel }} = &#8377;{{ number_format($baseAmount, 2) }}</strong>
+                                    @if($taxAmount > 0)
+                                        <span class="w-100 text-end">GST + &#8377;{{ number_format($taxAmount, 2) }}</span>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Rate per Cycle:</span>
-                            <strong>₹{{ number_format($expUnit, 2) }}</strong>
-                        </div>
-                        <div class="d-flex justify-content-between border-top pt-2 mt-2">
-                            <span class="fw-bold">Total Renewal Amount:</span>
-                            <strong class="text-success fs-5">₹{{ number_format($expTotal, 2) }}</strong>
-                        </div>
+
+                        @if($canRenew)
+                            <button type="button" id="expiredModalRenewBtn" class="btn expiry-renew w-100 fw-bold py-2 mb-3">
+                                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
+                                <span>Renew Plan Now (&#8377;{{ number_format($totalAmount, 2) }})</span>
+                            </button>
+                            <p id="expiredPaymentMessage" class="small text-danger d-none" role="alert"></p>
+                        @else
+                            <p class="small text-secondary">The renewal quote is unavailable. Contact support for help renewing.</p>
+                        @endif
+
+                        <aside class="expiry-support rounded-3 p-3 small">
+                            <h3 class="h6 fw-bold mb-2">Contact us to renew</h3>
+                            <a class="d-block link-dark text-break mb-1" href="tel:+919824734531">
+                                <i class="bi bi-telephone me-2" aria-hidden="true"></i>+91 9824734531
+                            </a>
+                            <a class="d-block link-dark text-break" href="mailto:info@fableadtechnolabs.com">
+                                <i class="bi bi-envelope me-2" aria-hidden="true"></i>info@fableadtechnolabs.com
+                            </a>
+                        </aside>
                     </div>
-                    <button type="button" id="expiredModalRenewBtn" class="btn btn-primary w-100 py-2 fw-bold">
-                        Renew Plan Now (₹{{ number_format($expTotal, 2) }})
-                    </button>
                 </div>
             </div>
         </div>
-    </div>
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var modalEl = document.getElementById('expiredPlanModal');
-            if (modalEl && typeof bootstrap !== 'undefined') {
-                bootstrap.Modal.getOrCreateInstance(modalEl).show();
-            }
+        @if($canRenew)
+            <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+        @endif
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const modal = document.getElementById('expiredPlanModal');
+                bootstrap.Modal.getOrCreateInstance(modal).show();
 
-            var renewBtn = document.getElementById('expiredModalRenewBtn');
-            if (!renewBtn) return;
+                const renewButton = document.getElementById('expiredModalRenewBtn');
+                if (!renewButton) return;
 
-            renewBtn.addEventListener('click', function () {
-                var amount = {{ $expTotal }};
-                var cycles = {{ $expCycles }};
-                var newEndDate = @json($expNewEnd);
-                var billingCycle = @json($expData['billing_cycle'] ?? 'Monthly');
-                var emailVal = @json($expData['email'] ?? '');
+                const buttonLabel = renewButton.querySelector('span');
+                const originalLabel = buttonLabel.textContent;
+                const paymentMessage = document.getElementById('expiredPaymentMessage');
+                let paymentToVerify = null;
 
-                renewBtn.disabled = true;
-                renewBtn.innerText = 'Processing...';
+                async function post(url, data) {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': @json(csrf_token()),
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(data),
+                    });
+                    const result = await response.json().catch(() => null);
+                    if (!response.ok || !result?.success) {
+                        throw new Error(result?.message || 'The payment service is unavailable. Please try again.');
+                    }
+                    return result;
+                }
 
-                fetch(@json(route('expired.razorpay.createOrder')), {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': @json(csrf_token()),
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        amount: amount,
-                        payment_type: 'renewal',
-                        cycles_count: cycles,
-                        cycles_charged: cycles,
-                        new_end_date: newEndDate,
-                        email: emailVal
-                    })
-                })
-                .then(function (r) { return r.json(); })
-                .then(function (res) {
-                    if (!res.success || !res.order) {
-                        alert(res.message || 'Failed to initialize payment.');
-                        renewBtn.disabled = false;
-                        renewBtn.innerText = 'Renew Plan Now (₹' + amount.toFixed(2) + ')';
+                function resetButton() {
+                    renewButton.disabled = false;
+                    buttonLabel.textContent = paymentToVerify ? 'Retry payment verification' : originalLabel;
+                }
+
+                function showError(error) {
+                    paymentMessage.textContent = error.message;
+                    paymentMessage.classList.remove('d-none');
+                    resetButton();
+                }
+
+                async function verifyPayment() {
+                    renewButton.disabled = true;
+                    buttonLabel.textContent = 'Verifying payment…';
+                    paymentMessage.classList.add('d-none');
+                    try {
+                        await post(@json(route('expired.razorpay.verify')), paymentToVerify);
+                        window.location.assign(@json(route('login')));
+                    } catch (error) {
+                        showError(error);
+                    }
+                }
+
+                renewButton.addEventListener('click', async function () {
+                    if (paymentToVerify) {
+                        await verifyPayment();
                         return;
                     }
 
-                    var order = res.order;
-                    var rzp = new Razorpay({
-                        key: order.key || order.key_id,
-                        amount: order.amount,
-                        currency: order.currency || 'INR',
-                        name: order.name || 'Plan Renewal',
-                        description: 'Plan Renewal (' + cycles + ' cycle' + (cycles > 1 ? 's' : '') + ')',
-                        order_id: order.id || order.order_id,
-                        handler: function (payResponse) {
-                            fetch(@json(route('expired.razorpay.verify')), {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': @json(csrf_token()),
-                                    'Accept': 'application/json'
-                                },
-                                body: JSON.stringify({
-                                    razorpay_order_id: payResponse.razorpay_order_id,
-                                    razorpay_payment_id: payResponse.razorpay_payment_id,
-                                    razorpay_signature: payResponse.razorpay_signature,
-                                    payment_type: 'renewal',
-                                    amount: amount,
-                                    billing_cycle: billingCycle,
-                                    cycles_count: cycles,
-                                    cycles_charged: cycles,
-                                    new_end_date: newEndDate,
-                                    email: emailVal
-                                })
-                            })
-                            .then(function (vr) { return vr.json(); })
-                            .then(function (vRes) {
-                                if (vRes.success || vRes.status) {
-                                    var form = document.getElementById('loginForm');
-                                    if (form) {
-                                        form.submit();
-                                    } else {
-                                        window.location.reload();
-                                    }
-                                } else {
-                                    alert(vRes.message || 'Payment verification failed.');
-                                    renewBtn.disabled = false;
-                                }
-                            });
+                    paymentMessage.classList.add('d-none');
+                    renewButton.disabled = true;
+                    buttonLabel.textContent = 'Opening checkout…';
+
+                    try {
+                        if (typeof Razorpay !== 'function') {
+                            throw new Error('Checkout could not load. Refresh this page and try again.');
                         }
-                    });
-                    rzp.open();
-                })
-                .catch(function () {
-                    alert('Unable to connect to payment gateway.');
-                    renewBtn.disabled = false;
+
+                        const { order } = await post(@json(route('expired.razorpay.createOrder')), {});
+                        const checkout = new Razorpay({
+                            key: order.key,
+                            order_id: order.id,
+                            amount: order.amount,
+                            currency: order.currency,
+                            name: order.name || 'Insurance CRM',
+                            description: 'Subscription renewal',
+                            modal: {
+                                ondismiss: function () {
+                                    if (!paymentToVerify) resetButton();
+                                },
+                            },
+                            handler: function (payment) {
+                                paymentToVerify = {
+                                    razorpay_order_id: payment.razorpay_order_id,
+                                    razorpay_payment_id: payment.razorpay_payment_id,
+                                    razorpay_signature: payment.razorpay_signature,
+                                };
+                                verifyPayment();
+                            }
+                        });
+                        checkout.open();
+                    } catch (error) {
+                        showError(error);
+                    }
                 });
             });
-        });
-    </script>
+        </script>
     @endif
 @endsection

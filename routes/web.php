@@ -83,8 +83,8 @@ use App\Http\Controllers\AreaController;
 Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/', [AuthController::class, 'login'])->name('login.root');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/expired-plan/razorpay/create-order', [\App\Http\Controllers\PlanController::class, 'createRazorpayOrder'])->name('expired.razorpay.createOrder');
-Route::post('/expired-plan/razorpay/verify', [\App\Http\Controllers\PlanController::class, 'verifyRazorpayPayment'])->name('expired.razorpay.verify');
+Route::post('/expired-plan/razorpay/create-order', [\App\Http\Controllers\PlanController::class, 'createExpiredRenewalOrder'])->name('expired.razorpay.createOrder');
+Route::post('/expired-plan/razorpay/verify', [\App\Http\Controllers\PlanController::class, 'verifyExpiredRenewalPayment'])->name('expired.razorpay.verify');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Tenant storage routes for isolated client uploads

@@ -26,6 +26,10 @@ class IdentifyTenant
             return $next($request);
         }
 
+        if ($request->routeIs('expired.razorpay.*')) {
+            return $next($request);
+        }
+
         // 1. If an active tenant session, header, or cookie exists, restore and re-validate
         $activeTenantId = null;
         if ($request->hasSession() && $request->session()->has('tenant_id')) {
@@ -164,7 +168,9 @@ class IdentifyTenant
                         }
                     }
                 } catch (TenantResolutionException $e) {
-                    // Non-fatal on public landing/login so user sees the login view
+                    if ($e->reason === 'EXPIRED' && $request->routeIs('login') && $request->hasSession()) {
+                        $request->session()->put('expired_renewal_client_id', $e->context['client_id'] ?? null);
+                    }
                 }
             }
             return $next($request);
@@ -256,6 +262,7 @@ class IdentifyTenant
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
                 $request->session()->put('explicitly_logged_out', true);
+                $request->session()->put('expired_renewal_client_id', $e->context['client_id'] ?? null);
             }
 
             return redirect()->route('login')
