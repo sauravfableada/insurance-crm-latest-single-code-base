@@ -23,7 +23,7 @@ class AuthController extends Controller
             if (Auth::check() && $hasTenant) {
                 return redirect()->to(function_exists('tenant_default_landing_url') ? tenant_default_landing_url() : route('dashboard'));
             }
-            return view('auth.login');
+            return view('auth.login', ['expiredPlanData' => app(PlanController::class)->expiredRenewalQuote(request())]);
         }
 
         if (Auth::check()) {
@@ -63,7 +63,7 @@ class AuthController extends Controller
             }
         }
 
-        return view('auth.login');
+        return view('auth.login', ['expiredPlanData' => app(PlanController::class)->expiredRenewalQuote(request())]);
     }
 
     public function login(Request $request): RedirectResponse|\Illuminate\Http\JsonResponse
@@ -173,7 +173,7 @@ class AuthController extends Controller
         // Authenticate user (session-based)
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
-        $request->session()->forget('explicitly_logged_out');
+        $request->session()->forget(['explicitly_logged_out', 'expired_renewal_client_id', 'expired_renewal_quote']);
 
         $tenancy = app(\App\Services\Tenancy\TenantManager::class);
         if ($tenancy->enabled() && $tenancy->current()) {
@@ -335,35 +335,20 @@ class AuthController extends Controller
             }
         } catch (\App\Exceptions\TenantResolutionException $e) {
             if ($e->reason === 'EXPIRED') {
-                $plan = null;
-                try {
-                    $plan = \App\Models\Plan::latest('id')->first();
-                } catch (\Throwable $ignore) {
-                }
-
-                $schedule = $plan ? app(\App\Services\BillingAnchorService::class)->calculateRenewalSchedule($plan) : null;
-                $expiredData = [
-                    'username' => $loginInput,
-                    'email' => $loginInput,
-                    'plan_name' => $plan?->name ?? 'Subscription Plan',
-                    'end_date' => $plan?->end_date ? \Carbon\Carbon::parse($plan->end_date)->format('d-m-Y') : 'Expired',
-                    'billing_cycle' => $plan?->duration ?? 'Monthly',
-                    'schedule' => $schedule,
-                ];
+                $request->session()->put('expired_renewal_client_id', $e->context['client_id'] ?? null);
 
                 if ($request->expectsJson()) {
                     return response()->json([
                         'status' => false,
                         'plan_expired' => true,
                         'message' => $e->getMessage(),
-                        'expired_plan_data' => $expiredData,
+                        'expired_plan_data' => app(PlanController::class)->expiredRenewalQuote($request),
                     ], 403);
                 }
 
-                return back()
+                return redirect()->route('login')
                     ->withInput($request->only('email', 'username'))
-                    ->withErrors(['email' => $e->getMessage()])
-                    ->with('expired_plan_data', $expiredData);
+                    ->withErrors(['email' => $e->getMessage()]);
             }
 
             return back()->withInput($request->only('email'))->withErrors(['email' => $e->getMessage()]);

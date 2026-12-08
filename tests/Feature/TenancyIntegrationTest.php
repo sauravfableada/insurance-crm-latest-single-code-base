@@ -84,6 +84,59 @@ class TenancyIntegrationTest extends TestCase
         $this->assertTrue($cookies->get('crm_tenant_id')->isCleared());
     }
 
+    public function test_login_page_renders_the_expiry_popup_with_the_admin_quote(): void
+    {
+        Http::fake([
+            '*/expired-renewal/quote' => Http::response(['quote' => [
+                'plan_name' => 'Insurance Monthly',
+                'end_date' => '2026-10-07',
+                'billing_cycle' => 'Monthly',
+                'schedule' => [
+                    'total_cycles' => 3,
+                    'unit_renewal_amount' => 199,
+                    'expected_base_amount' => 597,
+                    'expected_tax_amount' => 0,
+                    'expected_total_amount' => 597,
+                    'suggested_end_date' => '2027-01-07',
+                ],
+            ]]),
+        ]);
+
+        $this->withoutExceptionHandling()->withoutVite()
+            ->withSession(['expired_renewal_client_id' => 42, 'explicitly_logged_out' => true])
+            ->get('http://localhost/')
+            ->assertOk()
+            ->assertSee('Subscription Plan Expired')
+            ->assertSee('Insurance Monthly')
+            ->assertSee('07-10-2026')
+            ->assertSee('07-01-2027')
+            ->assertSee('597.00');
+    }
+
+    public function test_logged_out_checkout_uses_the_server_quote_and_session_client(): void
+    {
+        Http::fake([
+            '*/expired-renewal/order' => Http::response(['success' => true, 'order' => ['id' => 'order_test']]),
+        ]);
+
+        $this->withSession([
+            'expired_renewal_client_id' => 42,
+            'expired_renewal_quote' => ['schedule' => [
+                'expected_total_amount' => 597,
+                'suggested_end_date' => '2027-01-07',
+            ]],
+        ])->postJson(route('expired.razorpay.createOrder'), [
+            'client_id' => 99,
+            'amount' => 1,
+            'new_end_date' => '2030-01-07',
+        ])->assertOk()->assertJsonPath('order.id', 'order_test');
+
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/expired-renewal/order')
+            && $request['client_id'] === 42
+            && $request['quoted_amount_paise'] === 59700
+            && $request['quoted_end_date'] === '2027-01-07');
+    }
+
     protected function tearDown(): void
     {
         // Clean up test tenant storage directory if created

@@ -307,7 +307,15 @@ class PlanController extends Controller
             }
 
             if (!empty($tenant['start_date'])) {
-                $updateData['start_date'] = Carbon::parse($tenant['start_date'])->format('Y-m-d');
+                $endDate = $updateData['end_date'] ?? null;
+                $matchesPaidRenewal = $endDate && $plan?->end_date
+                    && Carbon::parse($plan->end_date)->toDateString() === $endDate
+                    && \Illuminate\Support\Facades\Schema::hasTable('subscription_renewal_payments')
+                    && DB::table('subscription_renewal_payments')->whereDate('end_date', $endDate)->exists();
+
+                if (!$matchesPaidRenewal) {
+                    $updateData['start_date'] = Carbon::parse($tenant['start_date'])->toDateString();
+                }
             }
 
             if (!empty($tenant['billing_cycle'])) {
@@ -844,6 +852,82 @@ class PlanController extends Controller
             'tenant'          => $tenant,
             'available_plans' => $memberships,
         ]);
+    }
+
+    public function expiredRenewalQuote(Request $request): ?array
+    {
+        $clientId = $request->session()->get('expired_renewal_client_id');
+        if (!$clientId) {
+            return null;
+        }
+
+        try {
+            $result = $this->expiredRenewalApi('quote', ['client_id' => $clientId]);
+            if ($result->successful() && is_array($quote = $result->json('quote'))) {
+                $request->session()->put('expired_renewal_quote', $quote);
+                return $quote;
+            }
+            if ($result->status() === 409) {
+                $request->session()->forget(['expired_renewal_client_id', 'expired_renewal_quote']);
+                return null;
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        $request->session()->forget('expired_renewal_quote');
+        return ['schedule' => []];
+    }
+
+    public function createExpiredRenewalOrder(Request $request)
+    {
+        $clientId = $request->session()->get('expired_renewal_client_id');
+        $quote = $request->session()->get('expired_renewal_quote.schedule');
+        abort_unless($clientId && is_array($quote), 409, 'Reload the login page to get a renewal quote.');
+
+        $result = $this->expiredRenewalApi('order', [
+            'client_id' => $clientId,
+            'quoted_amount_paise' => (int) round($quote['expected_total_amount'] * 100),
+            'quoted_end_date' => $quote['suggested_end_date'],
+        ]);
+
+        return $this->expiredRenewalResponse($result);
+    }
+
+    public function verifyExpiredRenewalPayment(Request $request)
+    {
+        $payment = $request->validate([
+            'razorpay_order_id' => 'required|string|max:255',
+            'razorpay_payment_id' => 'required|string|max:255',
+            'razorpay_signature' => 'required|string|size:64',
+        ]);
+        $clientId = $request->session()->get('expired_renewal_client_id');
+        abort_unless($clientId, 409, 'The renewal session expired. Contact support with your payment reference.');
+
+        $result = $this->expiredRenewalApi('verify', $payment + ['client_id' => $clientId]);
+        if ($result->successful() && $result->json('success')) {
+            $request->session()->forget(['expired_renewal_client_id', 'expired_renewal_quote']);
+            $request->session()->put('explicitly_logged_out', true);
+            app(\App\Services\Tenancy\TenantManager::class)->forgetCachedHost($request->getHost());
+        }
+
+        return $this->expiredRenewalResponse($result);
+    }
+
+    private function expiredRenewalApi(string $action, array $payload): \Illuminate\Http\Client\Response
+    {
+        return Http::timeout(15)->acceptJson()
+            ->withHeaders(['X-Tenant-Secret' => config('tenant.secret')])
+            ->post($this->getSuperAdminBase() . '/api/tenant/expired-renewal/' . $action, $payload);
+    }
+
+    private function expiredRenewalResponse(\Illuminate\Http\Client\Response $result)
+    {
+        if ($result->serverError() || !is_array($result->json())) {
+            return response()->json(['success' => false, 'message' => 'Renewal service is temporarily unavailable. Please retry.'], 503);
+        }
+
+        return response()->json($result->json(), $result->status());
     }
 
     /**
