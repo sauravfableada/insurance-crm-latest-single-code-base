@@ -65,6 +65,10 @@ class IdentifyTenant
                     }
                 }
 
+                if ($e->reason === 'EXPIRED' && !$request->expectsJson() && !$request->is('api/*')) {
+                    return $this->deny($request, $e);
+                }
+
                 // If tenant is expired or inactive, cleanly forget session and deny
                 if ($request->hasSession()) {
                     $request->session()->forget(['tenant_id', 'tenant']);
@@ -242,6 +246,21 @@ class IdentifyTenant
                 'message' => $e->getMessage(),
                 'expiry_date' => $e->context['expiry_date'] ?? null,
             ], $status);
+        }
+
+        if ($e->reason === 'EXPIRED') {
+            Auth::guard('web')->logout();
+            Auth::guard('customer')->logout();
+
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                $request->session()->put('explicitly_logged_out', true);
+            }
+
+            return redirect()->route('login')
+                ->withCookie(cookie()->forget('crm_auth_token'))
+                ->withCookie(cookie()->forget('crm_tenant_id'));
         }
 
         return response()->view('errors.tenant', [

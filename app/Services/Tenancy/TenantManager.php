@@ -214,7 +214,9 @@ class TenantManager
             $cache->forget($key);
             $cache->forget($key . ':stale');
             throw new TenantResolutionException(
-                strtoupper((string) ($tenant['status'] ?? 'INACTIVE')),
+                ($tenant['membership_status'] ?? null) === 'Expired'
+                    ? 'EXPIRED'
+                    : strtoupper((string) ($tenant['status'] ?? 'INACTIVE')),
                 'Your account is inactive or expired. Please contact the administrator.',
                 403,
                 $tenant

@@ -57,6 +57,33 @@ class TenancyIntegrationTest extends TestCase
         Config::set('tenant.central_hosts', ['localhost', '127.0.0.1']);
     }
 
+    public function test_expired_tenant_session_is_logged_out_and_redirected_to_login(): void
+    {
+        $tenant = array_replace($this->mockTenantData, ['membership_status' => 'Expired']);
+        Http::fake([
+            '*/list*' => Http::response(['success' => true, 'tenants' => [$tenant]]),
+        ]);
+
+        $request = Request::create('/dashboard?refresh_tenant=1');
+        $session = app('session.store');
+        $session->put(['tenant_id' => $tenant['id'], 'tenant' => $tenant]);
+        $request->setLaravelSession($session);
+        $this->actingAs(new User);
+
+        $response = app(IdentifyTenant::class)->handle($request, function () {
+            $this->fail('An expired tenant reached the protected route.');
+        });
+
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame(route('login'), $response->headers->get('Location'));
+        $this->assertGuest();
+        $this->assertFalse($session->has('tenant_id'));
+        $this->assertTrue($session->get('explicitly_logged_out'));
+        $cookies = collect($response->headers->getCookies())->keyBy(fn ($cookie) => $cookie->getName());
+        $this->assertTrue($cookies->get('crm_auth_token')->isCleared());
+        $this->assertTrue($cookies->get('crm_tenant_id')->isCleared());
+    }
+
     protected function tearDown(): void
     {
         // Clean up test tenant storage directory if created
