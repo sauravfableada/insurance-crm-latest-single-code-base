@@ -1070,7 +1070,6 @@ class PlanController extends Controller
                             ->where('id', $clientId)
                             ->update([
                                 'status'      => 'Active',
-                                'start_date'  => $renewalStartDate,
                                 'expiry_date' => $newEndDate,
                             ]);
                     }

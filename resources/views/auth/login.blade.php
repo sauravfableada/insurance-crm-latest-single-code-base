@@ -195,4 +195,145 @@
             }
         });
     </script>
+
+    @if(session('expired_plan_data'))
+    @php
+        $expData = session('expired_plan_data');
+        $expSchedule = $expData['schedule'] ?? [];
+        $expCycles = (int)($expSchedule['total_cycles'] ?? 1);
+        $expUnit = (float)($expSchedule['unit_renewal_price'] ?? 0);
+        $expTotal = (float)($expSchedule['expected_base_amount'] ?? ($expUnit * $expCycles));
+        $expNewEnd = $expSchedule['suggested_end_date'] ?? '';
+    @endphp
+    <div class="modal fade" id="expiredPlanModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-danger text-white border-0 rounded-top-4">
+                    <h5 class="modal-title fw-bold">Subscription Expired</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-3">Your subscription plan <strong>{{ $expData['plan_name'] ?? 'Plan' }}</strong> expired on <strong>{{ $expData['end_date'] ?? 'N/A' }}</strong>.</p>
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Billing Cycles:</span>
+                            <strong>{{ $expCycles }} {{ $expCycles > 1 ? 'Months' : 'Month' }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Rate per Cycle:</span>
+                            <strong>₹{{ number_format($expUnit, 2) }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                            <span class="fw-bold">Total Renewal Amount:</span>
+                            <strong class="text-success fs-5">₹{{ number_format($expTotal, 2) }}</strong>
+                        </div>
+                    </div>
+                    <button type="button" id="expiredModalRenewBtn" class="btn btn-primary w-100 py-2 fw-bold">
+                        Renew Plan Now (₹{{ number_format($expTotal, 2) }})
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var modalEl = document.getElementById('expiredPlanModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+
+            var renewBtn = document.getElementById('expiredModalRenewBtn');
+            if (!renewBtn) return;
+
+            renewBtn.addEventListener('click', function () {
+                var amount = {{ $expTotal }};
+                var cycles = {{ $expCycles }};
+                var newEndDate = @json($expNewEnd);
+                var billingCycle = @json($expData['billing_cycle'] ?? 'Monthly');
+                var emailVal = @json($expData['email'] ?? '');
+
+                renewBtn.disabled = true;
+                renewBtn.innerText = 'Processing...';
+
+                fetch(@json(route('expired.razorpay.createOrder')), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': @json(csrf_token()),
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        amount: amount,
+                        payment_type: 'renewal',
+                        cycles_count: cycles,
+                        cycles_charged: cycles,
+                        new_end_date: newEndDate,
+                        email: emailVal
+                    })
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res.success || !res.order) {
+                        alert(res.message || 'Failed to initialize payment.');
+                        renewBtn.disabled = false;
+                        renewBtn.innerText = 'Renew Plan Now (₹' + amount.toFixed(2) + ')';
+                        return;
+                    }
+
+                    var order = res.order;
+                    var rzp = new Razorpay({
+                        key: order.key || order.key_id,
+                        amount: order.amount,
+                        currency: order.currency || 'INR',
+                        name: order.name || 'Plan Renewal',
+                        description: 'Plan Renewal (' + cycles + ' cycle' + (cycles > 1 ? 's' : '') + ')',
+                        order_id: order.id || order.order_id,
+                        handler: function (payResponse) {
+                            fetch(@json(route('expired.razorpay.verify')), {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': @json(csrf_token()),
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    razorpay_order_id: payResponse.razorpay_order_id,
+                                    razorpay_payment_id: payResponse.razorpay_payment_id,
+                                    razorpay_signature: payResponse.razorpay_signature,
+                                    payment_type: 'renewal',
+                                    amount: amount,
+                                    billing_cycle: billingCycle,
+                                    cycles_count: cycles,
+                                    cycles_charged: cycles,
+                                    new_end_date: newEndDate,
+                                    email: emailVal
+                                })
+                            })
+                            .then(function (vr) { return vr.json(); })
+                            .then(function (vRes) {
+                                if (vRes.success || vRes.status) {
+                                    var form = document.getElementById('loginForm');
+                                    if (form) {
+                                        form.submit();
+                                    } else {
+                                        window.location.reload();
+                                    }
+                                } else {
+                                    alert(vRes.message || 'Payment verification failed.');
+                                    renewBtn.disabled = false;
+                                }
+                            });
+                        }
+                    });
+                    rzp.open();
+                })
+                .catch(function () {
+                    alert('Unable to connect to payment gateway.');
+                    renewBtn.disabled = false;
+                });
+            });
+        });
+    </script>
+    @endif
 @endsection
