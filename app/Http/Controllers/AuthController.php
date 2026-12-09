@@ -348,6 +348,7 @@ class AuthController extends Controller
 
                 return redirect()->route('login')
                     ->withInput($request->only('email', 'username'))
+                    ->with('expired_plan_data', array_intersect_key($e->context, array_flip(['plan_name', 'end_date', 'billing_cycle'])))
                     ->withErrors(['email' => $e->getMessage()]);
             }
 

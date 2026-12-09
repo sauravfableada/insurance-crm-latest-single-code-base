@@ -48,7 +48,11 @@ class AuthController extends ApiBaseController
                     }
                 }
             } catch (\App\Exceptions\TenantResolutionException $e) {
-                return $this->error($e->getMessage(), in_array($e->status, [401, 403, 404, 409, 503], true) ? $e->status : 403);
+                return $this->error(
+                    $e->getMessage(),
+                    in_array($e->status, [401, 403, 404, 409, 503], true) ? $e->status : 403,
+                    $e->reason === 'EXPIRED' ? ['tenant_error' => $e->reason] : null
+                );
             }
         }
 

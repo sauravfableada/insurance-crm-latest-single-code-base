@@ -63,6 +63,12 @@
 
                 const res = await response.json();
 
+                if (response.status === 403 && (res.tenant_error === 'EXPIRED' || res.errors?.tenant_error === 'EXPIRED')) {
+                    // The web login stores the renewal context in the browser session.
+                    form.submit();
+                    return;
+                }
+
                 if (response.ok && res.success && res.data && res.data.token) {
                     // Store token and user data
                     localStorage.setItem(tokenKey, res.data.token);
