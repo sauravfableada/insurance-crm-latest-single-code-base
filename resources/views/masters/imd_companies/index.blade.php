@@ -20,7 +20,7 @@
             <h6 class="fw-bold mb-0">Active IMD Records</h6>
             <div class="input-group input-group-sm" style="max-width: 300px; width: 100%;">
                 <span class="input-group-text crm-search-icon border-0"><i class="fa-solid fa-search"></i></span>
-                <input type="text" class="form-control crm-search-input border-0" placeholder="Search companies..."
+                <input type="text" class="form-control crm-search-input border-0" placeholder="Search IMD..."
                     id="leadsSearch" value="{{ request('search') }}">
             </div>
         </div>

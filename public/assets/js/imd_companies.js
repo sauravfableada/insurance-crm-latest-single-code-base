@@ -180,7 +180,7 @@
             const addBtn = document.createElement('button');
             addBtn.id = 'btnAddCompanyMaster';
             addBtn.className = 'btn btn-dark-blue';
-            addBtn.innerHTML = '<i class="fa-solid fa-plus me-1"></i>Add Company';
+            addBtn.innerHTML = '<i class="fa-solid fa-plus me-1"></i>Add IMD';
             addBtn.onclick = () => openModalCompanyMaster();
             actionsContainer.appendChild(addBtn);
         }
@@ -214,7 +214,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="companyMasterModalLabel">Add Company</h5>
+                        <h5 class="modal-title" id="companyMasterModalLabel">Add IMD</h5>
                         <button type="button" class="btn-close" onclick="closeModalCompanyMaster()" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -274,7 +274,7 @@
         clearFormErrors();
 
         if (id) {
-            title.textContent = 'Edit Company';
+            title.textContent = 'Edit IMD';
             btnText.textContent = 'Update';
 
             try {
@@ -298,7 +298,7 @@
                 console.error('Load item error:', error);
             }
         } else {
-            title.textContent = 'Add Company';
+            title.textContent = 'Add IMD';
             btnText.textContent = 'Save';
         }
 
@@ -363,7 +363,7 @@
         clearFormErrors();
 
         if (!name) {
-            setFieldError('companyName', 'Company name is required');
+            setFieldError('companyName', 'IMD name is required');
             return;
         }
 
