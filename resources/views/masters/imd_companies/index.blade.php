@@ -1,13 +1,13 @@
 @extends('layouts.masters')
 
-@section('page_title', 'Company Master')
+@section('page_title', 'IMD Master')
 
 @section('masters_content')
     <div class="card-header border-bottom-0 py-3 px-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start mb-4 gap-3">
             <div class="pe-3">
-                <h4 class="fw-bold mb-0">Manage Companies</h4>
-                <p class="text-muted small mb-0">Create and manage company master (IMD) records.</p>
+                <h4 class="fw-bold mb-0">Manage IMD Master</h4>
+                <p class="text-muted small mb-0">Create and manage IMD master records.</p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto">
                 <a href="{{ route('masters.masters.index') }}" class="btn btn-sm btn-dark px-3 master-header-btn">
@@ -17,7 +17,7 @@
             </div>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <h6 class="fw-bold mb-0">Active Companies</h6>
+            <h6 class="fw-bold mb-0">Active IMD Records</h6>
             <div class="input-group input-group-sm" style="max-width: 300px; width: 100%;">
                 <span class="input-group-text crm-search-icon border-0"><i class="fa-solid fa-search"></i></span>
                 <input type="text" class="form-control crm-search-input border-0" placeholder="Search companies..."
