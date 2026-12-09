@@ -307,14 +307,15 @@ class PlanController extends Controller
             }
 
             if (!empty($tenant['start_date'])) {
-                $endDate = $updateData['end_date'] ?? null;
-                $matchesPaidRenewal = $endDate && $plan?->end_date
-                    && Carbon::parse($plan->end_date)->toDateString() === $endDate
-                    && \Illuminate\Support\Facades\Schema::hasTable('subscription_renewal_payments')
-                    && DB::table('subscription_renewal_payments')->whereDate('end_date', $endDate)->exists();
+                $tenantStart = Carbon::parse($tenant['start_date'])->toDateString();
+                $originalStart = !empty($tenant['original_start_date']) ? Carbon::parse($tenant['original_start_date'])->toDateString() : null;
+                $currentStart = $plan?->start_date ? Carbon::parse($plan->start_date)->toDateString() : null;
+                $endDate = $updateData['end_date'] ?? ($plan?->end_date ? Carbon::parse($plan->end_date)->toDateString() : null);
+                $hasRenewedStart = $originalStart && $tenantStart === $originalStart
+                    && $currentStart && $currentStart > $originalStart && (!$endDate || $currentStart < $endDate);
 
-                if (!$matchesPaidRenewal) {
-                    $updateData['start_date'] = Carbon::parse($tenant['start_date'])->toDateString();
+                if ((!$endDate || $tenantStart < $endDate) && !$hasRenewedStart) {
+                    $updateData['start_date'] = $tenantStart;
                 }
             }
 
@@ -924,7 +925,13 @@ class PlanController extends Controller
     private function expiredRenewalResponse(\Illuminate\Http\Client\Response $result)
     {
         if ($result->serverError() || !is_array($result->json())) {
-            return response()->json(['success' => false, 'message' => 'Renewal service is temporarily unavailable. Please retry.'], 503);
+            $message = match ($result->json('code')) {
+                'GATEWAY_UNAVAILABLE' => 'Razorpay is unavailable for the active payment mode. Please contact support.',
+                'GATEWAY_ORDER_FAILED' => 'Razorpay could not create a payment order. Please retry or contact support.',
+                default => 'Renewal service is temporarily unavailable. Please retry.',
+            };
+
+            return response()->json(['success' => false, 'message' => $message], 503);
         }
 
         return response()->json($result->json(), $result->status());
