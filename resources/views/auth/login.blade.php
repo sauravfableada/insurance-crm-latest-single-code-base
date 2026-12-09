@@ -52,7 +52,7 @@
                                 <div class="mb-3 mb-md-3">
                                     <label for="email" class="form-label fw-medium ps-2">Username or Email</label>
                                     <input id="email" type="text" class="form-control form-control-lg" name="email"
-                                        placeholder="Enter username or email" required autofocus>
+                                        value="{{ old('username', old('email')) }}" placeholder="Enter username or email" required autofocus>
                                 </div>
 
                                 <!-- Password -->
@@ -197,9 +197,11 @@
     </script>
 
     @php
-        $expData = $expiredPlanData ?? session('expired_plan_data');
+        $expData = session()->has('expired_plan_data') || isset($expiredPlanData)
+            ? array_replace(session('expired_plan_data', []), $expiredPlanData ?? [])
+            : null;
     @endphp
-    @if($expData)
+    @if($expData !== null)
         @php
             $schedule = $expData['schedule'] ?? [];
             $cycles = (int) ($schedule['total_cycles'] ?? 0);
