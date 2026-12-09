@@ -99,7 +99,7 @@
                 </a>
             </div>
 
-            <!-- Company Master -->
+            <!-- IMD Master -->
             <div class="col-6 col-md-6 col-lg-4 col-xl-3">
                 <a href="{{ route('masters.imd_companies.index') }}" class="text-decoration-none">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
@@ -107,8 +107,8 @@
                             <div class="mb-3">
                                 <i class="bi bi-buildings fs-1 text-primary"></i>
                             </div>
-                            <h6 class="fw-bold text-dark mb-1">Company Master</h6>
-                            <p class="text-muted small mb-0">Manage IMD companies</p>
+                            <h6 class="fw-bold text-dark mb-1">IMD Master</h6>
+                            <p class="text-muted small mb-0">Manage IMD records</p>
                         </div>
                     </div>
                 </a>
