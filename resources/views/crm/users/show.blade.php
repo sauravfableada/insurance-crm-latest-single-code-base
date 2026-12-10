@@ -145,6 +145,20 @@
                                             </span>
                                         </div>
 
+                                        <!-- Bank Detail -->
+                                        <div class="col-md-6 detail-view-row">
+                                            <span class="detail-view-label pe-2"><i class="fas fa-university text-muted me-2"></i>Bank Detail:</span>
+                                            <span class="detail-view-value">
+                                                @if(!empty($user->bank_detail_path))
+                                                    <a href="{{ asset('storage/' . $user->bank_detail_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-file-alt me-1"></i>View Bank Detail
+                                                    </a>
+                                                @else
+                                                    --
+                                                @endif
+                                            </span>
+                                        </div>
+
                                     </div>
                                 </div>
                             </div>
