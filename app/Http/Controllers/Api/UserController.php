@@ -127,6 +127,7 @@ class UserController extends ApiBaseController
         $customService = app(\App\Services\FieldCustomizationService::class);
         $emailRequired = $customService->isFieldRequired('users', 'email');
         $passwordRequired = $customService->isFieldRequired('users', 'password');
+        $phoneRequired = $customService->isFieldRequired('users', 'phone');
         $bankDetailRequired = $customService->isFieldRequired('users', 'bank_detail');
 
         $data = $request->validate([
@@ -134,8 +135,8 @@ class UserController extends ApiBaseController
             'username' => 'nullable|string|max:100|unique:users,username',
             'email' => ($emailRequired ? 'required' : 'nullable') . '|string|email|max:255|unique:users',
             'password' => ($passwordRequired ? 'required' : 'nullable') . '|string|min:8',
-            'country_code' => ['required', 'regex:/^\+[0-9]{1,4}$/'],
-            'phone' => ['required', 'regex:/^[0-9]{4,15}$/'],
+            'country_code' => ['required_with:phone', 'nullable', 'regex:/^\+[0-9]{1,4}$/'],
+            'phone' => [$phoneRequired ? 'required' : 'nullable', 'regex:/^[0-9]{4,15}$/'],
             'whatsapp_country_code' => ['required_with:whatsapp', 'regex:/^\+[0-9]{1,4}$/'],
             'whatsapp' => ['nullable', 'regex:/^[0-9]{4,15}$/'],
             'address' => 'nullable|string',
@@ -183,8 +184,8 @@ class UserController extends ApiBaseController
             'email' => $data['email'] ?? null,
             'type' => 'sub_agents',
             'password' => !empty($data['password']) ? Hash::make($data['password']) : null,
-            'phone' => $data['country_code'] . $data['phone'],
-            'country_code' => $data['country_code'],
+            'phone' => !empty($data['phone']) ? ($data['country_code'] ?? '+91') . $data['phone'] : null,
+            'country_code' => $data['country_code'] ?? '+91',
             'whatsapp' => !empty($data['whatsapp']) ? $data['whatsapp_country_code'] . $data['whatsapp'] : null,
             'whatsapp_country_code' => $data['whatsapp_country_code'] ?? '+91',
             'address' => $data['address'] ?? null,
@@ -256,13 +257,16 @@ class UserController extends ApiBaseController
         ]);
         $allowedPermissions = $this->allowedMatrixPermissionNames();
 
+        $customService = app(\App\Services\FieldCustomizationService::class);
+        $phoneRequired = $customService->isFieldRequired('users', 'phone');
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'username' => ['nullable', 'string', 'max:100', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => $user->email ? ['required', 'string', 'email', Rule::in([$user->email])] : ['nullable', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => 'nullable|string|min:8',
-            'country_code' => ['required', 'regex:/^\+[0-9]{1,4}$/'],
-            'phone' => ['required', 'regex:/^[0-9]{4,15}$/'],
+            'country_code' => ['required_with:phone', 'nullable', 'regex:/^\+[0-9]{1,4}$/'],
+            'phone' => [$phoneRequired ? 'required' : 'nullable', 'regex:/^[0-9]{4,15}$/'],
             'whatsapp_country_code' => ['required_with:whatsapp', 'regex:/^\+[0-9]{1,4}$/'],
             'whatsapp' => ['nullable', 'regex:/^[0-9]{4,15}$/'],
             'address' => 'nullable|string',
