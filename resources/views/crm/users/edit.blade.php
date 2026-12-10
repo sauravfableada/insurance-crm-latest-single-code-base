@@ -94,13 +94,14 @@
                         @endif
 
                         <!-- Password -->
+                        @if($isVisible('password', true))
                         <div class="col-md-6">
                             <label class="form-label d-flex align-items-center gap-2" for="password">
-                                <i class="bi bi-key-fill"></i> Password
+                                <i class="bi bi-key-fill"></i> {{ $fieldLabel('password', 'Password') }}
                                 <small class="text-muted">(Leave blank to keep current)</small>
                             </label>
                             <div class="input-group">
-                                <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Password" autocomplete="new-password">
+                                <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="{{ $fieldLabel('password', 'Password') }}" autocomplete="new-password">
                                 <button class="btn btn-outline-secondary" type="button" id="togglePassword">
                                     <i class="fa fa-eye" id="eyeIcon"></i>
                                 </button>
@@ -109,6 +110,7 @@
                                 <div class="staff-validation">{{ $message }}</div>
                             @enderror
                         </div>
+                        @endif
 
                         <!-- Role -->
                         <input type="hidden" name="role" value="staff">
@@ -172,7 +174,7 @@
 
                         <!-- Image -->
                         @if($isVisible('image', true))
-                        <div class="col-md-12">
+                        <div class="col-md-6">
                             <label class="form-label d-flex align-items-center gap-2" for="image">
                                 <i class="bi bi-person-circle"></i> {{ $fieldLabel('image', 'Profile Image') }} @if($isRequired('image', false))<span class="text-danger">*</span>@endif
                             </label>
@@ -188,6 +190,26 @@
                                     <img src="" alt="Sub-agent preview" class="img-thumbnail" id="staffAvatarPreview" style="max-width: 120px; max-height: 120px; display: none;">
                                 @endif
                             </div>
+                        </div>
+                        @endif
+
+                        <!-- Bank Detail -->
+                        @if($isVisible('bank_detail', true))
+                        <div class="col-md-6">
+                            <label class="form-label d-flex align-items-center gap-2" for="bank_detail">
+                                <i class="bi bi-bank"></i> {{ $fieldLabel('bank_detail', 'Upload Bank Detail') }} @if($isRequired('bank_detail', false) && empty($user->bank_detail_path))<span class="text-danger">*</span>@endif
+                            </label>
+                            <input type="file" id="bank_detail" name="bank_detail" class="form-control @error('bank_detail') is-invalid @enderror" accept=".pdf,.jpg,.jpeg,.png,.webp,.avif" {{ $isRequired('bank_detail', false) && empty($user->bank_detail_path) ? 'required' : '' }}>
+                            @error('bank_detail')
+                                <div class="staff-validation">{{ $message }}</div>
+                            @enderror
+                            @if(!empty($user->bank_detail_path))
+                                <div class="mt-2">
+                                    <a href="{{ asset('storage/' . $user->bank_detail_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-file-earmark-text"></i> View Current Bank Detail
+                                    </a>
+                                </div>
+                            @endif
                         </div>
                         @endif
 

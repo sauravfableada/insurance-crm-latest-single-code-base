@@ -124,18 +124,23 @@ class UserController extends ApiBaseController
             'whatsapp_country_code' => $request->input('whatsapp_country_code', '+91'),
         ]);
         $allowedPermissions = $this->allowedMatrixPermissionNames();
+        $customService = app(\App\Services\FieldCustomizationService::class);
+        $emailRequired = $customService->isFieldRequired('users', 'email');
+        $passwordRequired = $customService->isFieldRequired('users', 'password');
+        $bankDetailRequired = $customService->isFieldRequired('users', 'bank_detail');
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'username' => 'nullable|string|max:100|unique:users,username',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8',
+            'email' => ($emailRequired ? 'required' : 'nullable') . '|string|email|max:255|unique:users',
+            'password' => ($passwordRequired ? 'required' : 'nullable') . '|string|min:8',
             'country_code' => ['required', 'regex:/^\+[0-9]{1,4}$/'],
             'phone' => ['required', 'regex:/^[0-9]{4,15}$/'],
             'whatsapp_country_code' => ['required_with:whatsapp', 'regex:/^\+[0-9]{1,4}$/'],
             'whatsapp' => ['nullable', 'regex:/^[0-9]{4,15}$/'],
             'address' => 'nullable|string',
             'image' => 'nullable|file|mimes:avif,webp,jpg,jpeg,png,gif,bmp,svg|max:2048',
+            'bank_detail' => ($bankDetailRequired ? 'required' : 'nullable') . '|file|mimes:pdf,jpg,jpeg,png,webp,avif|max:4096',
             'role' => 'required|string',
             'permissions' => 'nullable|array',
             'permissions.*' => ['string', Rule::in($allowedPermissions)],
@@ -170,18 +175,21 @@ class UserController extends ApiBaseController
             }
         }
 
+        $bankDetailPath = $request->hasFile('bank_detail') ? $request->file('bank_detail')->store('users/bank_details', 'public') : null;
+
         $user = User::create([
             'name' => $data['name'],
             'username' => $request->filled('username') ? trim((string) $request->input('username')) : null,
-            'email' => $data['email'],
+            'email' => $data['email'] ?? null,
             'type' => 'sub_agents',
-            'password' => Hash::make($data['password']),
+            'password' => !empty($data['password']) ? Hash::make($data['password']) : null,
             'phone' => $data['country_code'] . $data['phone'],
             'country_code' => $data['country_code'],
             'whatsapp' => !empty($data['whatsapp']) ? $data['whatsapp_country_code'] . $data['whatsapp'] : null,
             'whatsapp_country_code' => $data['whatsapp_country_code'] ?? '+91',
             'address' => $data['address'] ?? null,
             'avatar_path' => $avatarPath,
+            'bank_detail_path' => $bankDetailPath,
             'is_active' => true,
         ]);
 
@@ -251,7 +259,7 @@ class UserController extends ApiBaseController
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'username' => ['nullable', 'string', 'max:100', Rule::unique('users', 'username')->ignore($user->id)],
-            'email' => ['required', 'string', 'email', Rule::in([$user->email])],
+            'email' => $user->email ? ['required', 'string', 'email', Rule::in([$user->email])] : ['nullable', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => 'nullable|string|min:8',
             'country_code' => ['required', 'regex:/^\+[0-9]{1,4}$/'],
             'phone' => ['required', 'regex:/^[0-9]{4,15}$/'],
@@ -259,6 +267,7 @@ class UserController extends ApiBaseController
             'whatsapp' => ['nullable', 'regex:/^[0-9]{4,15}$/'],
             'address' => 'nullable|string',
             'image' => 'nullable|file|mimes:avif,webp,jpg,jpeg,png,gif,bmp,svg|max:2048',
+            'bank_detail' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,avif|max:4096',
             'role' => 'required|string',
             'permissions' => 'nullable|array',
             'permissions.*' => ['string', Rule::in($allowedPermissions)],
@@ -278,6 +287,13 @@ class UserController extends ApiBaseController
                 Storage::disk('public')->delete($user->avatar_path);
             }
             $user->avatar_path = $request->file('image')->store('users', 'public');
+        }
+
+        if ($request->hasFile('bank_detail')) {
+            if ($user->bank_detail_path && Storage::disk('public')->exists($user->bank_detail_path)) {
+                Storage::disk('public')->delete($user->bank_detail_path);
+            }
+            $user->bank_detail_path = $request->file('bank_detail')->store('users/bank_details', 'public');
         }
 
         $user->name = $data['name'];

@@ -39,6 +39,7 @@ class User extends Authenticatable
         'city',
         'country',
         'avatar_path',
+        'bank_detail_path',
         'is_active',
         'role',
         'plan_id',
