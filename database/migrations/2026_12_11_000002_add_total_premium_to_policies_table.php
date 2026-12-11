@@ -10,7 +10,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('policies') && !Schema::hasColumn('policies', 'total_premium')) {
             Schema::table('policies', function (Blueprint $table) {
-                $table->decimal('total_premium', 15, 2)->nullable()->after('premium');
+                $table->decimal('total_premium', 15, 2)->nullable();
             });
         }
     }
