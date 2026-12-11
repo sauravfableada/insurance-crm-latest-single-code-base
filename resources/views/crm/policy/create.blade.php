@@ -1490,13 +1490,14 @@
             // Hide all insurance-specific fields first
             $('.insurance-fields').addClass('d-none');
             $('.vehicle-only-field').addClass('d-none');
-            $('.non-vehicle-field').removeClass('d-none');
+            $('.non-vehicle-field').addClass('d-none');
 
             // Show vehicle fields if selected
-            if (selectedText.includes('vehicle')) {
+            if (selectedText.includes('vehicle') || selectedText.includes('motor') || selectedText.includes('2w') || selectedText.includes('4w') || selectedText.includes('saod') || selectedText.includes('two wheeler') || selectedText.includes('four wheeler') || selectedText.includes('private car') || selectedText.includes('gcv') || selectedText.includes('pcv')) {
                 $('#vehicle_fields').removeClass('d-none');
                 $('.vehicle-only-field').removeClass('d-none');
-                $('.non-vehicle-field').addClass('d-none'); // Hide Sum Assured for vehicle
+            } else if (selectedText.includes('health') || selectedText.includes('life') || selectedText.includes('fire') || selectedText.includes('marine')) {
+                $('.non-vehicle-field').removeClass('d-none');
             }
         });
     });

@@ -496,7 +496,7 @@ Route::middleware('auth.api')->group(function () {
     Route::post('/fablead-ai/extract', [\App\Http\Controllers\FableadAiController::class, 'extract'])->name('fablead.ai.extract');
     Route::post('/fablead-ai/save',    [\App\Http\Controllers\FableadAiController::class, 'save'])->name('fablead.ai.save');
     Route::get('/fablead-ai/pdf',      [\App\Http\Controllers\FableadAiController::class, 'servePdf'])->name('fablead.ai.pdf');
-    Route::get('/fablead-ai/extraction/{uploadId}', [\App\Http\Controllers\FableadAiController::class, 'serveExtraction'])->name('fablead.ai.extraction');
+    Route::get('/fablead-ai/extraction/{uploadId}', [\App\Http\Controllers\FableadAiController::class, 'extractionJson'])->name('fablead.ai.extraction');
     Route::post('/fablead-ai/quick-add/{kind}', [\App\Http\Controllers\FableadAiController::class, 'quickAdd'])->name('fablead.ai.quick_add');
     // ===== FABLEAD AI POLICY UPLOAD: END =====
 
