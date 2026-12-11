@@ -2186,7 +2186,7 @@ class PolicyController extends Controller
             return response()->json(['status' => 'error', 'message' => 'KYC not found for this policy.'], 404);
         }
 
-        $multi = ['aadhaar_card', 'pan_card', 'driving_licence', 'addr_aadhaar', 'addr_driving_licence'];
+        $multi = ['aadhaar_card', 'pan_card', 'driving_licence', 'cheque', 'addr_aadhaar', 'addr_driving_licence'];
         $publicPath = env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '';
         $base = base_url($publicPath . 'uploads/kyc') . '/';
         $data = $kyc->toArray();
@@ -2359,7 +2359,7 @@ class PolicyController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Policy ID is required.'], 422);
         }
 
-        $multiFields = ['aadhaar_card', 'pan_card', 'driving_licence', 'addr_aadhaar', 'addr_driving_licence'];
+        $multiFields = ['aadhaar_card', 'pan_card', 'driving_licence', 'cheque', 'addr_aadhaar', 'addr_driving_licence'];
         $singleFields = ['photo', 'signature'];
         $allowedMulti = ['jpg', 'jpeg', 'png', 'pdf', 'gif', 'jfif'];
         $allowedSingle = ['jpg', 'jpeg', 'png', 'gif', 'jfif'];
@@ -2433,6 +2433,34 @@ class PolicyController extends Controller
             $updateData[$field] = $newName;
         }
 
+        if ($request->hasFile('other_kyc_files')) {
+            $labels = $request->input('other_kyc_labels', []);
+            $existingOther = [];
+            if ($existing && !empty($existing->other_documents)) {
+                $decoded = is_string($existing->other_documents) ? json_decode($existing->other_documents, true) : $existing->other_documents;
+                if (is_array($decoded)) {
+                    $existingOther = $decoded;
+                }
+            }
+            foreach ($request->file('other_kyc_files') as $idx => $file) {
+                if (!$file || !$file->isValid()) {
+                    continue;
+                }
+                $ext = strtolower((string) $file->getClientOriginalExtension());
+                if (!in_array($ext, $allowedSingle, true)) {
+                    $errors['other_kyc_files'] = 'Invalid file type.';
+                    continue;
+                }
+                $newName = Str::uuid() . '.' . $ext;
+                $file->move($uploadDir, $newName);
+                $existingOther[] = [
+                    'label' => trim((string) ($labels[$idx] ?? 'Other Document')),
+                    'file'  => $newName,
+                ];
+            }
+            $updateData['other_documents'] = json_encode($existingOther);
+        }
+
         if (!empty($errors)) {
             return response()->json(['status' => 'error', 'message' => 'Validation failed.', 'errors' => $errors], 422);
         }
@@ -2456,6 +2484,7 @@ class PolicyController extends Controller
                 'aadhaar_card'        => 'Aadhaar Card',
                 'pan_card'            => 'PAN Card',
                 'driving_licence'     => 'Driving Licence',
+                'cheque'              => 'Cheque',
                 'addr_aadhaar'        => 'Address Proof (Aadhaar)',
                 'addr_driving_licence'=> 'Address Proof (DL)',
                 'photo'               => 'Passport Photo',

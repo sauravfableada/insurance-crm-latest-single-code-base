@@ -26,6 +26,7 @@
     @endif
     <td class="font_size mobile-hide">{{ $polStart }}</td>
     <td class="font_size mobile-hide">{{ $polEnd }}</td>
+    <td class="font_size mobile-hide">{{ !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--' }}</td>
     <td class="font_size mobile-hide">{{ esc($policy['premium'] ?? '') }}</td>
     @if(!empty($showCreatedByCol))
         <td class="font_size mobile-hide">{{ esc($policy['created_by_name'] ?? '--') }}</td>

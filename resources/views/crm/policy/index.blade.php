@@ -2225,7 +2225,12 @@
 
                             <!-- ================= ID PROOF TAB ================= -->
                             <div class="tab-pane fade show active" id="idproof" role="tabpanel">
-                                <h5 class="mt-2">ID Proof</h5>
+                                <div class="d-flex justify-content-between align-items-center mt-2 mb-2">
+                                    <h5 class="mb-0">ID Proof</h5>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="addMoreKycBtn">
+                                        <i class="fa fa-plus me-1"></i> Add More
+                                    </button>
+                                </div>
 
                                 <div class="row">
 
@@ -2270,7 +2275,13 @@
                                         <input type="file" name="driving_licence[]" class="form-control" multiple>
                                     </div>
 
+                                    <div class="col-md-4 mb-3">
+                                        <label>Cheque</label>
+                                        <input type="file" name="cheque[]" class="form-control" multiple>
+                                    </div>
+
                                 </div>
+                                <div id="otherKycDocsContainer" class="row mt-2"></div>
                             </div>
 
                             <!-- ================= ADDRESS PROOF TAB ================= -->
@@ -2652,6 +2663,30 @@
                         // Driving Licence (can have multiple files)
                         if (data.driving_licence && data.driving_licence.length > 0) {
                             addDocumentIcons('input[name="driving_licence[]"]', data.driving_licence, 'Driving Licence');
+                        }
+
+                        // Cheque (can have multiple files)
+                        if (data.cheque && data.cheque.length > 0) {
+                            addDocumentIcons('input[name="cheque[]"]', data.cheque, 'Cheque');
+                        }
+
+                        // Other custom KYC documents
+                        $('#otherKycDocsContainer').empty();
+                        if (data.other_documents) {
+                            var otherDocs = typeof data.other_documents === 'string' ? JSON.parse(data.other_documents) : data.other_documents;
+                            if (Array.isArray(otherDocs)) {
+                                otherDocs.forEach(function(doc) {
+                                    var docUrl = doc.file ? ('<?= base_url($publicPath . "uploads/kyc") ?>/' + doc.file) : '#';
+                                    $('#otherKycDocsContainer').append(
+                                        '<div class="col-md-6 mb-2">' +
+                                            '<div class="d-flex align-items-center justify-content-between border rounded p-2 bg-light">' +
+                                                '<span class="small fw-semibold">' + (doc.label || 'Document') + '</span>' +
+                                                '<a href="' + docUrl + '" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fa fa-eye me-1"></i>View</a>' +
+                                            '</div>' +
+                                        '</div>'
+                                    );
+                                });
+                            }
                         }
 
                         // Address Aadhaar (can have multiple files)
@@ -3995,6 +4030,30 @@
 
             $('#excelFromDate').val(from);
             $('#excelToDate').val(to);
+        });
+
+        $(document).on('click', '#addMoreKycBtn', function() {
+            $('#otherKycDocsContainer').append(
+                '<div class="col-md-12 mb-2 other-kyc-row">' +
+                    '<div class="row g-2 align-items-end">' +
+                        '<div class="col-md-5">' +
+                            '<label class="form-label small mb-1">Label</label>' +
+                            '<input type="text" name="other_kyc_labels[]" class="form-control form-control-sm" placeholder="e.g. Cancel Cheque, Passport" required>' +
+                        '</div>' +
+                        '<div class="col-md-6">' +
+                            '<label class="form-label small mb-1">Document</label>' +
+                            '<input type="file" name="other_kyc_files[]" class="form-control form-control-sm" required>' +
+                        '</div>' +
+                        '<div class="col-md-1">' +
+                            '<button type="button" class="btn btn-sm btn-outline-danger remove-other-kyc-btn" title="Remove"><i class="fa fa-times"></i></button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>'
+            );
+        });
+
+        $(document).on('click', '.remove-other-kyc-btn', function() {
+            $(this).closest('.other-kyc-row').remove();
         });
     </script>
     @endpush
