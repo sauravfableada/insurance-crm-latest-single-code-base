@@ -364,7 +364,7 @@
                                     $imdCompanies = \App\Models\ImdCompany::where('status', 1)->orderBy('imd')->get();
                                 @endphp
                                 <div class="mb-3 col-lg-6">
-                                    <label class="form-label" for="imd_company_id">Companies <span class="text-muted small">(Optional)</span></label>
+                                    <label class="form-label" for="imd_company_id">IMD <span class="text-muted small">(Optional)</span></label>
                                     <div class="d-flex gap-2">
                                         <div style="flex: 1;">
                                             <select class="form-control" name="imd_company_id" id="imd_company_id">
@@ -3416,7 +3416,7 @@ $(document).ready(function () {
         }
         
         // Subtract 1 day for policy duration
-        endDate.setDate(endDate.getDate());
+        endDate.setDate(endDate.getDate() - 1);
         
         var yyyy = endDate.getFullYear();
         var mm = String(endDate.getMonth() + 1).padStart(2, '0');

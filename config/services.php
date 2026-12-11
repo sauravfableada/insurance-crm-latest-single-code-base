@@ -51,4 +51,8 @@ return [
         'timeout' => (int) env('WHATSAPP_SESSION_TIMEOUT', 15),
     ],
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+    ],
+
 ];

@@ -356,7 +356,7 @@
                                     $selectedImdId = $policy['imd_company_id'] ?? old('imd_company_id');
                                 @endphp
                                 <div class="mb-3 col-lg-6">
-                                    <label class="form-label" for="imd_company_id">Companies <span class="text-muted small">(Optional)</span></label>
+                                    <label class="form-label" for="imd_company_id">IMD <span class="text-muted small">(Optional)</span></label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
                                             <select class="form-control" name="imd_company_id" id="imd_company_id">

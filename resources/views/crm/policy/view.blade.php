@@ -260,7 +260,7 @@
                                     "Policy Sub Type" => ['icon' => 'fa-solid fa-layer-group', 'value' => $readValue($subTypes, 'name')],
                                     "Segment" => ['icon' => 'fa-solid fa-diagram-project', 'value' => $readValue($segments, 'name')],
                                     "Insurance Company" => ['icon' => 'fa-solid fa-building-shield', 'value' => $readValue($companies, 'name')],
-                                    "Company (IMD)" => ['icon' => 'fa-solid fa-building', 'value' => !empty($policy['imd_company_id']) ? (\App\Models\ImdCompany::find($policy['imd_company_id'])->imd ?? '-') : '-'],
+                                    "IMD" => ['icon' => 'fa-solid fa-building', 'value' => !empty($policy['imd_company_id']) ? (\App\Models\ImdCompany::find($policy['imd_company_id'])->imd ?? '-') : '-'],
                                     "Branch" => ['icon' => 'fa-solid fa-code-branch', 'value' => $readValue($branches, 'name')],
                                     "Start Date" => ['icon' => 'fa-solid fa-calendar-day', 'value' => $formatDate($readValue($policy, 'start_date', null))],
                                     "End Date" => ['icon' => 'fa-solid fa-calendar-check', 'value' => $formatDate($readValue($policy, 'end_date', null))],

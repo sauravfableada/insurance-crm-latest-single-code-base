@@ -833,6 +833,7 @@
                                                 <th class="imd_company mobile-hide">Company</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
+                                                    <th class="login-date mobile-hide">Login Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
@@ -860,6 +861,7 @@
                                                 <th class="imd_company mobile-hide">Company</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
+                                                    <th class="login-date mobile-hide">Login Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
@@ -886,6 +888,7 @@
 
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : '--'; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></td>
+                                                            <td class="font_size mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
                                                             <td class="font_size mobile-hide"><?= esc($policy['premium']); ?></td>
                                                             <td class="font_size text-center">
                                                                 <div class="desktop-actions">
@@ -1024,6 +1027,7 @@
                                                 <th class="imd_company mobile-hide">Company</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
+                                                    <th class="login-date mobile-hide">Login Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
@@ -1049,6 +1053,7 @@
                                                             </td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
+                                                            <td class="font_size mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
                                                             <td class="font_size mobile-hide"><?= esc($policy['premium']); ?></td>
                                                             <td class="font_size text-center">
                                                                 <div class="desktop-actions">
@@ -1287,6 +1292,7 @@
                                                     <th class="policy-type mobile-hide">Policy Type</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
+                                                    <th class="login-date mobile-hide">Login Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
@@ -1312,6 +1318,7 @@
                                                     <th class="policy-type mobile-hide">Policy Type</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
+                                                    <th class="login-date mobile-hide">Login Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
@@ -1329,6 +1336,7 @@
                                                             <td class="font_size mobile-hide hover-full"><?= esc($policy['policy_type_name'] ?? ''); ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
+                                                            <td class="font_size mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
                                                             <td class="font_size mobile-hide"><?= esc($policy['premium'] ?? ''); ?></td>
                                                             <td class="font_size text-center">
                                                                 <div class="desktop-actions">
@@ -1465,6 +1473,7 @@
                                                     <th class="policy-type mobile-hide">Policy Type</th>
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
+                                                    <th class="login-date mobile-hide">Login Date</th>
                                                     <th class="premium mobile-hide">Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
@@ -1482,6 +1491,7 @@
                                                             <td class="font_size mobile-hide hover-full"><?= esc($policy['policy_type_name'] ?? ''); ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
+                                                            <td class="font_size mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
                                                             <td class="font_size mobile-hide"><?= esc($policy['premium'] ?? ''); ?></td>
                                                             <td class="font_size text-center">
                                                                 <div class="desktop-actions">
@@ -1689,6 +1699,7 @@
                                             <th class="policy-type mobile-hide">Policy Type</th>
                                             <th class="start-date mobile-hide">Start Date</th>
                                             <th class="end-date mobile-hide">End Date</th>
+                                            <th class="login-date mobile-hide">Login Date</th>
                                             <th class="premium mobile-hide">Premium</th>
                                             <th class="created-by mobile-hide">Created By</th>
                                             <th class="action text-center">Action</th>
@@ -1721,6 +1732,7 @@
                                             <th class="policy-type mobile-hide">Policy Type</th>
                                             <th class="start-date mobile-hide">Start Date</th>
                                             <th class="end-date mobile-hide">End Date</th>
+                                            <th class="login-date mobile-hide">Login Date</th>
                                             <th class="premium mobile-hide">Premium</th>
                                             <th class="created-by mobile-hide">Created By</th>
                                             <th class="action text-center">Action</th>
@@ -1739,6 +1751,7 @@
                                                     <td class="mobile-hide"><?= esc($policy['policy_type_name'] ?? ''); ?></td>
                                                     <td class="mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                     <td class="mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
+                                                    <td class="mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
                                                     <td class="mobile-hide"><?= esc($policy['premium'] ?? ''); ?></td>
                                                     <td class="mobile-hide"><?= esc($policy['created_by_name'] ?? '--'); ?></td>
                                                     <td class="text-center">
@@ -1871,6 +1884,7 @@
                                             <th class="policy-type mobile-hide">Policy Type</th>
                                             <th class="start-date mobile-hide">Start Date</th>
                                             <th class="end-date mobile-hide">End Date</th>
+                                            <th class="login-date mobile-hide">Login Date</th>
                                             <th class="premium mobile-hide">Premium</th>
                                             <th class="created-by mobile-hide">Created By</th>
                                             <th class="action text-center">Action</th>
@@ -1889,6 +1903,7 @@
                                                     <td class="mobile-hide"><?= esc($policy['policy_type_name'] ?? ''); ?></td>
                                                     <td class="mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                     <td class="mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
+                                                    <td class="mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
                                                     <td class="mobile-hide"><?= esc($policy['premium'] ?? ''); ?></td>
                                                     <td class="mobile-hide"><?= esc($policy['created_by_name'] ?? '--'); ?></td>
                                                     <td class="text-center">
