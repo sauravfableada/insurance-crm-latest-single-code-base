@@ -2676,7 +2676,7 @@
                             var otherDocs = typeof data.other_documents === 'string' ? JSON.parse(data.other_documents) : data.other_documents;
                             if (Array.isArray(otherDocs)) {
                                 otherDocs.forEach(function(doc) {
-                                    var docUrl = doc.file ? ('<?= base_url($publicPath . "uploads/kyc") ?>/' + doc.file) : '#';
+                                    var docUrl = doc.file ? ('<?= base_url("uploads/kyc") ?>/' + doc.file) : '#';
                                     $('#otherKycDocsContainer').append(
                                         '<div class="col-md-6 mb-2">' +
                                             '<div class="d-flex align-items-center justify-content-between border rounded p-2 bg-light">' +
