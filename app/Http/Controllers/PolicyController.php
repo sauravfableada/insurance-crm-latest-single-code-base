@@ -313,6 +313,7 @@ class PolicyController extends Controller
             'nominee_contact'    => $request->input('nominee_contact'),
             'vehicle_idv'        => $request->input('vehicle_idv'),
             'sum_assured'        => $request->input('sum_assured'),
+            'total_premium'      => $request->input('total_premium'),
             'premium_amount'     => $request->input('premium'),
             'tax_amount'         => $request->input('tax_amount'),
             'payment_date'       => $request->input('payment_date'),
@@ -347,6 +348,10 @@ class PolicyController extends Controller
             $policyTableColumns = Schema::getColumnListing('policies');
             $insertData = array_intersect_key($data, array_flip($policyTableColumns));
             $policy = Policy::create($insertData);
+            if ($request->filled('login_date')) {
+                $policy->created_at = \Carbon\Carbon::parse($request->input('login_date'))->format('Y-m-d H:i:s');
+                $policy->save();
+            }
             $this->syncVehicleDetails($policy, $request);
 
             // Handle commission calculation if policy is booked by or assigned to an agent/staff
@@ -792,6 +797,7 @@ class PolicyController extends Controller
             'nominee_contact'    => $request->input('nominee_contact'),
             'vehicle_idv'        => $request->input('vehicle_idv'),
             'sum_assured'        => $request->input('sum_assured'),
+            'total_premium'      => $request->input('total_premium'),
             'premium_amount'     => $request->input('premium'),
             'tax_amount'         => $request->input('tax_amount'),
             'payment_date'       => $request->input('payment_date'),
@@ -820,6 +826,9 @@ class PolicyController extends Controller
 
         $policyTableColumns = Schema::getColumnListing('policies');
         $updateData = array_intersect_key($data, array_flip($policyTableColumns));
+        if ($request->filled('login_date')) {
+            $updateData['created_at'] = \Carbon\Carbon::parse($request->input('login_date'))->format('Y-m-d H:i:s');
+        }
 
         if ($policy->update($updateData)) {
             $this->syncVehicleDetails($policy, $request);

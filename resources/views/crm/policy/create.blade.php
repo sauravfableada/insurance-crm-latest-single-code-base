@@ -359,6 +359,12 @@
                                 </div>
                                 @endif
 
+                                <!-- Login Date -->
+                                <div class="mb-3 col-lg-6">
+                                    <label class="form-label" for="login_date">Login Date <span class="text-muted small">(Optional)</span></label>
+                                    <input type="date" class="form-control" name="login_date" id="login_date" data-allow-past-date="true">
+                                </div>
+
                                 <!-- Companies (IMD) -->
                                 @php
                                     $imdCompanies = \App\Models\ImdCompany::where('status', 1)->orderBy('imd')->get();
@@ -575,6 +581,11 @@
                                     <span id="premium_err" class="text-danger"></span>
                                 </div>
                                 @endif
+
+                                <div class="mb-3 col-lg-3">
+                                    <label class="form-label" for="total_premium">Total Premium Amount <span class="text-muted small">(Optional)</span></label>
+                                    <input type="number" step="0.01" class="form-control" name="total_premium" id="total_premium">
+                                </div>
 
                                 <div class="mb-3 col-lg-3">
                                     <label class="form-label" for="premium_own_damage">OD (On damage) <span class="text-muted small">(Optional)</span></label>
@@ -1330,17 +1341,8 @@
 
 
             if (step === 2) {
-                // Sum Assured (only for non-vehicle insurance)
-                if (!$('.non-vehicle-field').hasClass('d-none')) {
-                    if (!$('#sum_assured').val()) {
-                        $('#sum_assured').addClass('is-invalid');
-                        $('#sum_assured_err').text('Please enter sum assured.');
-                        isValid = false;
-                    } else {
-                        $('#sum_assured').removeClass('is-invalid');
-                        $('#sum_assured_err').text('');
-                    }
-                }
+                $('#sum_assured').removeClass('is-invalid');
+                $('#sum_assured_err').text('');
 
                 // Vehicle IDV (only for vehicle insurance)
                 if (!$('.vehicle-only-field').hasClass('d-none')) {

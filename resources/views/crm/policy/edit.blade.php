@@ -350,6 +350,12 @@
                                 </div>
                                 @endif
 
+                                <!-- Login Date -->
+                                <div class="mb-3 col-lg-6">
+                                    <label class="form-label" for="login_date">Login Date <span class="text-muted small">(Optional)</span></label>
+                                    <input type="date" class="form-control" name="login_date" id="login_date" value="{{ !empty($policy['created_at']) ? date('Y-m-d', strtotime($policy['created_at'])) : '' }}" data-allow-past-date="true">
+                                </div>
+
                                 <!-- Companies (IMD) -->
                                 @php
                                     $imdCompanies = \App\Models\ImdCompany::where('status', 1)->orderBy('imd')->get();
@@ -572,6 +578,11 @@
                                     <span id="premium_err" class="text-danger"></span>
                                 </div>
                                 @endif
+
+                                <div class="mb-3 col-lg-3">
+                                    <label class="form-label" for="total_premium">Total Premium Amount <span class="text-muted small">(Optional)</span></label>
+                                    <input type="number" step="0.01" class="form-control" name="total_premium" id="total_premium" value="<?= esc($policy['total_premium'] ?? ''); ?>">
+                                </div>
 
                                 <div class="mb-3 col-lg-3">
                                     <label class="form-label" for="premium_own_damage">OD (On damage) <span class="text-muted small">(Optional)</span></label>
@@ -1065,9 +1076,7 @@ $(document).ready(function() {
             }
         }
         if (step === 2) {
-            if (!$('.non-vehicle-field').hasClass('d-none') && !$('#sum_assured').val()) {
-                $('#sum_assured').addClass('is-invalid'); $('#sum_assured_err').text('Please enter sum assured.'); isValid = false;
-            } else { $('#sum_assured').removeClass('is-invalid'); $('#sum_assured_err').text(''); }
+            $('#sum_assured').removeClass('is-invalid'); $('#sum_assured_err').text('');
             if (!$('.vehicle-only-field').hasClass('d-none') && !$('#vehicle_idv').val()) {
                 $('#vehicle_idv').addClass('is-invalid'); $('#vehicle_idv_err').text('Please enter vehicle IDV.'); isValid = false;
             } else { $('#vehicle_idv').removeClass('is-invalid'); $('#vehicle_idv_err').text(''); }
