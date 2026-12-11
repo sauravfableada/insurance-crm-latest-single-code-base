@@ -202,39 +202,68 @@ class FableadAiController extends Controller
         }
 
         if (strlen(trim($rawText)) < 50 || $unreadablePages) {
-            $geminiKey = config('services.gemini.key', env('GEMINI_API_KEY'));
-            if ($geminiKey && file_exists($path)) {
-                try {
-                    $base64Pdf = base64_encode(file_get_contents($path));
-                    $client = new GuzzleClient(['timeout' => 90, 'http_errors' => false]);
-                    $resp = $client->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . $geminiKey, [
-                        'headers' => ['Content-Type' => 'application/json'],
-                        'json' => [
-                            'contents' => [
-                                ['role' => 'user', 'parts' => [
-                                    ['text' => 'Extract and return all the raw text from this document. Do not summarize or format, just return the text exactly as it appears.'],
-                                    ['inline_data' => ['mime_type' => 'application/pdf', 'data' => $base64Pdf]]
-                                ]]
-                            ]
-                        ]
-                    ]);
-                    $body = json_decode($resp->getBody()->getContents(), true);
-                    $extractedText = $body['candidates'][0]['content']['parts'][0]['text'] ?? '';
-                    if (strlen(trim($extractedText)) > 50) {
-                        $rawText = $extractedText;
+            // Fallback 1: Try pdftotext CLI if available on server
+            if (function_exists('exec')) {
+                $pdfToTextOut = [];
+                $pdfToTextRet = 1;
+                @exec('pdftotext ' . escapeshellarg($path) . ' - 2>&1', $pdfToTextOut, $pdfToTextRet);
+                if ($pdfToTextRet === 0) {
+                    $cliText = trim(implode("\n", $pdfToTextOut));
+                    if (mb_strlen($cliText) >= 50) {
+                        $rawText = $cliText;
                         $unreadablePages = [];
                     }
-                } catch (\Throwable $e) {
-                    Log::error('FableadAI Gemini OCR fallback failed: ' . $e->getMessage());
                 }
+            }
+        }
+
+        $ocrDebugReason = '';
+        if (strlen(trim($rawText)) < 50 || $unreadablePages) {
+            $geminiKey = config('services.gemini.key') ?: env('GEMINI_API_KEY');
+            if ($geminiKey && file_exists($path)) {
+                $base64Pdf = base64_encode(file_get_contents($path));
+                $client = new GuzzleClient(['timeout' => 90, 'http_errors' => false]);
+                foreach (['gemini-3.5-flash-lite', 'gemini-3.8-flash'] as $geminiModel) {
+                    try {
+                        $resp = $client->post("https://generativelanguage.googleapis.com/v1beta/models/{$geminiModel}:generateContent?key=" . $geminiKey, [
+                            'headers' => ['Content-Type' => 'application/json'],
+                            'json' => [
+                                'contents' => [
+                                    ['role' => 'user', 'parts' => [
+                                        ['text' => 'Extract and return all the raw text from this document. Do not summarize or format, just return the text exactly as it appears.'],
+                                        ['inline_data' => ['mime_type' => 'application/pdf', 'data' => $base64Pdf]]
+                                    ]]
+                                ]
+                            ]
+                        ]);
+                        $statusCode = $resp->getStatusCode();
+                        $body = json_decode($resp->getBody()->getContents(), true);
+                        $extractedText = $body['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                        if ($statusCode === 200 && strlen(trim($extractedText)) > 50) {
+                            $rawText = $extractedText;
+                            $unreadablePages = [];
+                            break;
+                        }
+                        $errMsg = $body['error']['message'] ?? "HTTP {$statusCode}";
+                        $ocrDebugReason = "{$geminiModel}: {$errMsg}";
+                        Log::warning("FableadAI Gemini OCR ({$geminiModel}) returned status {$statusCode}", ['error' => $body['error'] ?? null]);
+                    } catch (\Throwable $e) {
+                        $ocrDebugReason = "{$geminiModel}: " . $e->getMessage();
+                        Log::error("FableadAI Gemini OCR ({$geminiModel}) failed: " . $e->getMessage());
+                    }
+                }
+            } else {
+                $ocrDebugReason = 'GEMINI_API_KEY is not configured in .env or config/services.php.';
+                Log::warning('FableadAI: Gemini OCR key is not configured.');
             }
         }
 
         if (mb_strlen(trim(preg_replace('/--- PAGE \d+ ---/', '', $rawText))) < 50) {
             return response()->json([
-                'status'  => false,
-                'message' => 'Unable to read sufficient PDF text. Please upload a clearer PDF or configure the Gemini OCR key for scanned documents.',
-                'code'    => 'UNREADABLE_PDF',
+                'status'       => false,
+                'message'      => 'Unable to read sufficient PDF text. Please upload a clearer PDF or configure the Gemini OCR key for scanned documents.',
+                'code'         => 'UNREADABLE_PDF',
+                'debug_reason' => $ocrDebugReason,
             ]);
         }
 
