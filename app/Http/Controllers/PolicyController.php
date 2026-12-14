@@ -1126,6 +1126,9 @@ class PolicyController extends Controller
 
     private function syncVehicleDetails(Policy $policy, Request $request): void
     {
+        if (!Schema::hasTable('vehicle_policies')) {
+            return;
+        }
         $vehicleData = [
             'vehicle_reg_no' => $request->input('vehicle_reg_no'),
             'vehicle_model' => $request->input('vehicle_model'),
