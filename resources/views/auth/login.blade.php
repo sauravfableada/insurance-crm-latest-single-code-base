@@ -94,6 +94,21 @@
                                 </div>
                             </form>
 
+                            @php
+                                $loginHelpline = helpline_settings();
+                            @endphp
+                            @if($loginHelpline['is_active'] ?? true)
+                                <div class="helpline-login-strip">
+                                    <span><i class="fas fa-headset me-1"></i><strong>Helpline Support</strong>
+                                        <small class="d-block mt-1">Mon–Fri: {{ $loginHelpline['schedule']['mon_fri']['time_text'] ?? '10:00 AM – 6:00 PM' }} |
+                                            Sat: {{ $loginHelpline['schedule']['saturday']['time_text'] ?? '10:00 AM – 1:00 PM' }}</small>
+                                    </span>
+                                    <a href="tel:{{ $loginHelpline['phone_href'] ?? '+919824734531' }}">
+                                        <i class="fas fa-phone-alt me-1"></i>{{ $loginHelpline['phone'] ?? '+91 9824734531' }}
+                                    </a>
+                                </div>
+                            @endif
+
                             <footer class="mt-3 mt-md-3 text-center text-muted login-footer">
                                 &copy; {{ date('Y') }} Copyright - <a href="https://www.fableadtechnolabs.com/"
                                     target="_blank" rel="noopener noreferrer" class="text-muted">Fablead Developers
