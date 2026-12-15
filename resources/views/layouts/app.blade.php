@@ -478,6 +478,18 @@
                                                 href="{{ route('settings.index') }}"><i
                                                     class="bi bi-gear-fill"></i><span>Settings</span></a></li>
                                     @endif
+                                    @php
+                                        $profileHelpline = helpline_settings();
+                                    @endphp
+                                    @if($profileHelpline['is_active'] ?? true)
+                                        <li>
+                                            <button type="button" class="dropdown-item d-flex align-items-center justify-content-between"
+                                                data-bs-toggle="modal" data-bs-target="#helplineSupportModal">
+                                                <span><i class="fas fa-headset me-2 text-warning"></i>Helpline Support</span>
+                                                <span class="helpline-sidebar-status">Online</span>
+                                            </button>
+                                        </li>
+                                    @endif
                                     <li>
                                         <a class="dropdown-item" href="{{ $isCustomerUser ? route('customer.portal.logout') : route('logout') }}"
                                             onclick="event.preventDefault(); document.getElementById('{{ $isCustomerUser ? 'customer-logout-form' : 'logout-form' }}').submit();">
@@ -592,6 +604,8 @@
             </main>
         @endif
     </div>
+
+    @include('partials.helpline')
 
     @auth
     <div class="modal fade" id="subscriptionPlanModal" tabindex="-1" aria-labelledby="subscriptionPlanModalLabel" aria-hidden="true">

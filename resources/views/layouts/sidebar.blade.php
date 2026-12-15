@@ -506,6 +506,24 @@
         @endif
 
     </nav>
+
+    @php
+        $sidebarHelpline = helpline_settings();
+        $sidebarHelplineActive = (bool) ($sidebarHelpline['is_active'] ?? true);
+    @endphp
+    @if($sidebarHelplineActive)
+        <div class="helpline-sidebar-card" role="button" tabindex="0" data-bs-toggle="modal"
+            data-bs-target="#helplineSupportModal" title="Customer Helpline &amp; Support">
+            <div class="helpline-sidebar-top">
+                <span class="helpline-sidebar-title"><i class="fas fa-headset"></i>Helpline</span>
+                <span class="helpline-sidebar-status">Online</span>
+            </div>
+            <div class="helpline-sidebar-times">
+                <span>Mon–Fri: <strong>{{ $sidebarHelpline['schedule']['mon_fri']['short_time'] ?? '10 AM–6 PM' }}</strong></span>
+                <span>Sat: <strong>{{ $sidebarHelpline['schedule']['saturday']['short_time'] ?? '10 AM–1 PM' }}</strong></span>
+            </div>
+        </div>
+    @endif
 </aside>
 <div class="crm-sidebar-backdrop" id="crmSidebarBackdrop"></div>
 @endif

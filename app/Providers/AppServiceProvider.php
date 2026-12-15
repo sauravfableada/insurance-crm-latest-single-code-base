@@ -35,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
         if (file_exists($fieldCustomizationHelper)) {
             require_once $fieldCustomizationHelper;
         }
+
+        $helplineHelper = app_path('Helpers/HelplineHelper.php');
+        if (file_exists($helplineHelper)) {
+            require_once $helplineHelper;
+        }
     }
 
     /**

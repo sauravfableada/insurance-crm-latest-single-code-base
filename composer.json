@@ -41,7 +41,8 @@
             "app/Helpers/NotificationHelper.php",
             "app/Helpers/tenant_helpers.php",
             "app/Helpers/tenant_helpers.php",
-            "app/Helpers/FieldCustomizationHelper.php"
+            "app/Helpers/FieldCustomizationHelper.php",
+            "app/Helpers/HelplineHelper.php"
         ]
     },
     "autoload-dev": {
