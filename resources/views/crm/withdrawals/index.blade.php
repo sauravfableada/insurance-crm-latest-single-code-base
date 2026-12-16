@@ -159,8 +159,8 @@
             <p class="text-muted small mb-0">Review Pay-In, Pay-Out, and Sub-Agent balance withdrawal applications</p>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 fs-6">
-                <i class="fas fa-bell me-1"></i> <span id="badgePendingCount">{{ $totalPendingCount }}</span> Pending Requests
+            <span class="btn bg-warning-subtle text-warning-emphasis border border-warning-subtle shadow-sm px-3 d-inline-flex align-items-center gap-1" style="border-radius: 8px; font-weight: 600; cursor: default;">
+                <i class="fas fa-bell me-1"></i> <span><span id="badgePendingCount">{{ $totalPendingCount }}</span> Pending Requests</span>
             </span>
             <button type="button" class="btn btn-dark shadow-sm px-3 d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#createPayoutModal" style="background-color: #0f172a; border-radius: 8px;">
                 <i class="fas fa-plus text-warning me-1"></i> Request Payout
@@ -184,7 +184,7 @@
 
     <!-- Metric Overview Cards -->
     <div class="row g-2 g-md-3 mb-4">
-        <div class="col-6 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -199,7 +199,7 @@
             </div>
         </div>
 
-        <div class="col-6 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -214,7 +214,7 @@
             </div>
         </div>
 
-        <div class="col-6 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -229,7 +229,7 @@
             </div>
         </div>
 
-        <div class="col-6 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-3 p-md-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -260,7 +260,7 @@
                 <small class="text-muted">Verify payout details and approve or reject submissions</small>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center justify-content-center justify-content-md-end gap-2 w-100 w-md-auto">
                 <!-- 3 Filter Pills: All | Pay-In | Pay-Out -->
                 <div class="commission-type-pills">
                     <button type="button" class="filter-type-btn {{ ($type ?? 'all') === 'all' ? 'active' : '' }}" data-type="all">All</button>
@@ -345,7 +345,7 @@
             <form id="createPayoutForm">
                 @csrf
                 <div class="modal-header py-3 px-4 text-white" style="background-color: #0f172a;">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-end gap-2 w-100 w-md-auto">
                         <i class="fas fa-hand-holding-dollar fs-4 text-warning"></i>
                         <div>
                             <h5 class="modal-title fw-bold mb-0 text-white" id="createPayoutModalLabel">Request / Issue Payout</h5>
@@ -461,7 +461,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
             <div class="modal-header py-3 px-4 text-white" style="background-color: #0f172a;">
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center justify-content-center justify-content-md-end gap-2 w-100 w-md-auto">
                     <i class="fa-solid fa-circle-info fs-4 text-info"></i>
                     <div>
                         <h5 class="modal-title fw-bold mb-0 text-white" id="viewPayoutModalLabel">Payout &amp; Commission Details</h5>
@@ -561,7 +561,7 @@
                 <input type="hidden" name="kind" id="edit_payout_kind">
 
                 <div class="modal-header py-3 px-4 text-white" style="background-color: #0f172a;">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-end gap-2 w-100 w-md-auto">
                         <i class="fa-solid fa-pen-to-square fs-5 text-warning"></i>
                         <div>
                             <h5 class="modal-title fw-bold mb-0 text-white" id="editPayoutModalLabel">Edit Payout Application</h5>
