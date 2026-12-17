@@ -736,6 +736,7 @@ class PolicyController extends Controller
         $commissionCalculationMethod = Setting::query()->where('key', 'commission_calculation_method')->value('value') ?? 'company_wise';
 
         return view('crm.policy.edit', [
+            'hasPolicyPdf' => $this->currentPolicyPdfPath($policy) !== null,
             'policy' => $policy,
             'users' => $users,
             'staffs' => $staffs,
@@ -1624,10 +1625,8 @@ class PolicyController extends Controller
         }
     }
 
-    public function viewPolicyDocument($id)
+    private function currentPolicyPdfPath(Policy $policy): ?string
     {
-        $policy = Policy::findOrFail($id);
-
         $realPath = $this->resolvePolicyPdfPath($policy->policy_pdf, $policy->id);
         if (!$realPath || !file_exists($realPath)) {
             $latestHist = PolicyPdfHistory::where('policy_id', $policy->id)->latest()->first();
@@ -1636,7 +1635,15 @@ class PolicyController extends Controller
             }
         }
 
-        if (!$realPath || !file_exists($realPath) || is_dir($realPath)) {
+        return $realPath && is_file($realPath) ? $realPath : null;
+    }
+
+    public function viewPolicyDocument($id)
+    {
+        $policy = Policy::findOrFail($id);
+
+        $realPath = $this->currentPolicyPdfPath($policy);
+        if (!$realPath) {
             abort(404, 'Policy document file not found on server.');
         }
 

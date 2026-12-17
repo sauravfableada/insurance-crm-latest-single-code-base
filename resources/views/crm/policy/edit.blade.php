@@ -699,9 +699,35 @@
 
                             <div class="row">
                                 <div class="mb-3 col-lg-12">
-                                    <label class="form-label" for="policy_pdf">Upload Main Policy PDF <span class="text-muted small">(Optional)</span></label>
-                                    <input type="file" class="form-control" name="policy_pdf" id="policy_pdf" accept="application/pdf,.pdf">
-                                    <small class="text-muted">This updates the current main Policy PDF and keeps all earlier PDFs in history.</small>
+                                    @if($hasPolicyPdf)
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                            <span class="fw-semibold me-2"><i class="fa-solid fa-file-pdf text-danger me-2"></i>Main Policy PDF</span>
+                                            <a class="btn btn-sm btn-dark-blue" href="{{ route('policies.legacy.documents.view', $policy->id) }}" target="_blank" rel="noopener noreferrer">
+                                                <i class="fa-solid fa-eye me-1"></i>View PDF
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" id="togglePolicyPdf"
+                                                    aria-controls="policyPdfUpload" aria-expanded="false">Replace PDF</button>
+                                        </div>
+                                        <small class="text-muted">Your PDF is already saved. No need to upload it again.</small>
+                                    @endif
+                                    <div id="policyPdfUpload" @if($hasPolicyPdf) hidden @endif>
+                                        <label class="form-label" for="policy_pdf">{{ $hasPolicyPdf ? 'Choose a replacement PDF' : 'Upload Main Policy PDF' }} <span class="text-muted small">(Optional)</span></label>
+                                        <input type="file" class="form-control" name="policy_pdf" id="policy_pdf" accept="application/pdf,.pdf">
+                                        <small class="text-muted">Earlier PDFs are kept in policy history.</small>
+                                    </div>
+                                    @if($hasPolicyPdf)
+                                        <script>
+                                            document.getElementById('togglePolicyPdf').addEventListener('click', function () {
+                                                const upload = document.getElementById('policyPdfUpload');
+                                                const input = document.getElementById('policy_pdf');
+                                                upload.hidden = !upload.hidden;
+                                                this.setAttribute('aria-expanded', String(!upload.hidden));
+                                                this.textContent = upload.hidden ? 'Replace PDF' : 'Cancel replacement';
+                                                if (upload.hidden) input.value = '';
+                                                else input.focus();
+                                            });
+                                        </script>
+                                    @endif
                                 </div>
                             </div>
 
