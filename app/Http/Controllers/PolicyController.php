@@ -250,6 +250,7 @@ class PolicyController extends Controller
 
     public function store(Request $request)
     {
+        $this->validateHolderKyc($request);
         $request->validate([
             'tax_amount' => ['nullable', 'numeric', 'min:0'],
         ], [
@@ -601,6 +602,7 @@ class PolicyController extends Controller
                 }
             }
 
+            $this->attachHolderKyc($request, $policy);
             DB::commit();
 
             // Dispatch notification to staff/sub-agent
@@ -754,6 +756,7 @@ class PolicyController extends Controller
 
     public function update(Request $request, $id = null)
     {
+        $this->validateHolderKyc($request);
         $id = $id ?? $request->input('id');
         $policy = Policy::findOrFail($id);
 
@@ -832,6 +835,7 @@ class PolicyController extends Controller
         }
 
         if ($policy->update($updateData)) {
+            $this->attachHolderKyc($request, $policy);
             $this->syncVehicleDetails($policy, $request);
             if ($request->hasFile('policy_pdf') && $request->file('policy_pdf')->isValid()) {
                 $this->storePolicyPdf($policy, $request->file('policy_pdf'), 'policy', 'Updated Policy PDF');
@@ -2368,6 +2372,43 @@ class PolicyController extends Controller
             if (file_exists($fullPath)) {
                 @unlink($fullPath);
             }
+        }
+    }
+
+    private function validateHolderKyc(Request $request): void
+    {
+        if (!$request->has('kyc_holder_id')) {
+            return;
+        }
+
+        abort_unless($request->user()->hasMatrixPermission('edit_policies'), 403);
+        $rules = [
+            'kyc_holder_id' => 'required|integer|same:user_id|exists:customers,id',
+            'other_kyc_labels' => 'sometimes|array',
+            'other_kyc_labels.*' => 'required|string|max:120',
+        ];
+        foreach (['aadhaar_card', 'pan_card', 'driving_licence', 'cheque', 'addr_aadhaar', 'addr_driving_licence', 'photo', 'signature', 'other_kyc_files'] as $field) {
+            $single = in_array($field, ['photo', 'signature'], true);
+            $imageOnly = $single || $field === 'other_kyc_files';
+            $extensions = 'jpg,jpeg,jfif,png,gif' . ($imageOnly ? '' : ',pdf');
+            $rules[$field] = $single ? 'sometimes|array|max:1' : 'sometimes|array';
+            $rules[$field . '.*'] = ['required', 'file', 'mimes:' . $extensions, 'extensions:' . $extensions];
+        }
+        $request->validate($rules);
+    }
+
+    private function attachHolderKyc(Request $request, Policy $policy): void
+    {
+        if (!$request->has('kyc_holder_id')) {
+            return;
+        }
+
+        // Always use the policy just saved, never a policy ID supplied by the modal.
+        $kyc = $request->duplicate();
+        $kyc->merge(['policy_id' => $policy->id]);
+        $result = $this->saveKycDocuments($kyc, false);
+        if (!$result->isSuccessful()) {
+            throw new \Illuminate\Http\Exceptions\HttpResponseException($result);
         }
     }
 

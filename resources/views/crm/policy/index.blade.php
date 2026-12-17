@@ -2680,7 +2680,7 @@
                                     $('#otherKycDocsContainer').append(
                                         '<div class="col-md-6 mb-2">' +
                                             '<div class="d-flex align-items-center justify-content-between border rounded p-2 bg-light">' +
-                                                '<span class="small fw-semibold">' + (doc.label || 'Document') + '</span>' +
+                                                '<span class="small fw-semibold">' + $('<span>').text(doc.label || 'Document').html() + '</span>' +
                                                 '<a href="' + docUrl + '" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fa fa-eye me-1"></i>View</a>' +
                                             '</div>' +
                                         '</div>'
