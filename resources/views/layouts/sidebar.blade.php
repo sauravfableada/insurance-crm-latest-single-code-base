@@ -505,6 +505,28 @@
         </li>
         @endif
 
+        <li class="nav-item mt-2 sidebar-module">
+            <a class="nav-link @if(request()->routeIs('legal_policies.show') && request()->route('type') === 'terms-and-conditions') active @endif"
+                href="{{ route('legal_policies.show', 'terms-and-conditions') }}">
+                <i class="fa-solid fa-file-contract me-2"></i>
+                <span>Terms &amp; Conditions</span>
+            </a>
+        </li>
+        <li class="nav-item sidebar-module">
+            <a class="nav-link @if(request()->routeIs('legal_policies.show') && request()->route('type') === 'privacy-policy') active @endif"
+                href="{{ route('legal_policies.show', 'privacy-policy') }}">
+                <i class="fa-solid fa-user-shield me-2"></i>
+                <span>Privacy Policy</span>
+            </a>
+        </li>
+        <li class="nav-item sidebar-module">
+            <a class="nav-link d-flex align-items-center @if(request()->routeIs('legal_policies.show') && request()->route('type') === 'refund-cancellation-policy') active @endif"
+                href="{{ route('legal_policies.show', 'refund-cancellation-policy') }}">
+                <i class="fa-solid fa-rotate-left me-2"></i>
+                <span style="white-space: normal !important; overflow: visible !important; text-overflow: unset !important;">Refund &amp; Cancellation Policy</span>
+            </a>
+        </li>
+
     </nav>
 
     @php
