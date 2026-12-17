@@ -696,6 +696,7 @@
                                     <input type="hidden" name="own_commission_amount" id="own_commission_amount" value="0.00">
                                 </div>
                             </div>
+                            @include('crm.policy.commission-after-tds')
                             @endif
 
                             <div class="row">
@@ -1076,6 +1077,13 @@
             $('#company_commission_amt_text').text(companyAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
             $('#agent_commission_amt_text').text(agentAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
             $('#own_commission_amt_text').text(ownAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+
+            $('[data-commission-role]').each(function () {
+                const gross = Number($('#' + this.dataset.commissionRole + '_commission_amount').val());
+                const grossPaise = Math.round(gross * 100);
+                const netPaise = Math.round(grossPaise * (100 - Number(this.dataset.tds)) / 100);
+                this.value = '\u20B9' + (netPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            });
         }
 
         $(document).on('input change keyup', '#premium, #premium_own_damage, #premium_liability, #commissionable_on, #company_commission_percentage, #agent_commission_percentage', function() {
