@@ -432,12 +432,13 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">POLICY HOLDER NAME <span class="text-danger">*</span></div>
-                                        <select class="form-control select2-ai" name="user_id" id="user_id" required>
+                                        <select class="form-control select2-ai" name="user_id" id="user_id" aria-describedby="holderMatchNotice" required>
                                             <option value="">-- Select Holder --</option>
                                             <?php foreach ($customers as $c): ?>
-                                                <option value="<?= $c['id'] ?>"><?= $c['name'] ?></option>
+                                                <option value="<?= $c['id'] ?>">{{ $c['name'] }} - #{{ $c['id'] }}</option>
                                             <?php endforeach; ?>
                                         </select>
+                                        <div id="holderMatchNotice" class="small text-warning-emphasis mt-1" role="status" hidden></div>
                                     </div>
                                 </div>
                                 @if($isVisible('customer_email'))
@@ -1480,19 +1481,18 @@ function fillForm(data) {
         showConfBadge('payment_mode', f.payment_mode.confidence, f.payment_mode.source_text);
     }
 
-    // Show the resolved or newly created customer immediately in the preview.
-    if (r.user_id) {
-        var holderName = r.customer_name || (f.holder_name ? f.holder_name.value : '') || 'Scanned Customer';
-        if ($('#user_id option[value="' + r.user_id + '"]').length === 0) {
-            $('#user_id').append(new Option(holderName, r.user_id, true, true));
-        }
-        $('#user_id').val(r.user_id).trigger('change.select2');
+    const holder = document.getElementById('user_id');
+    const notice = document.getElementById('holderMatchNotice');
+    holder.dataset.suggestedName = r.customer_name || '';
+    if (r.user_id && !Array.from(holder.options).some(option => option.value === String(r.user_id))) {
+        holder.add(new Option(r.customer_name + ' - #' + r.user_id, r.user_id));
     }
-
-    // A matched Family Group may be shown, but it is never required.
-    if (r.family_group_id) {
-        $('#family_group_id').val(r.family_group_id).trigger('change.select2');
-    }
+    $(holder).val(r.user_id || '').trigger('change.select2');
+    $('#family_group_id').val(r.family_group_id || '').trigger('change.select2');
+    notice.hidden = !r.holder_notice;
+    notice.textContent = r.holder_notice
+        ? (r.customer_name ? 'PDF holder: ' + r.customer_name + '. ' : '') + r.holder_notice
+        : '';
 
     // Resolved dropdown: company
     if (r.company_id) {
@@ -1755,6 +1755,9 @@ function showError(msg, code) {
 }
 
 function resetToUpload() {
+    $('#user_id, #family_group_id').val('').trigger('change.select2');
+    document.getElementById('user_id').dataset.suggestedName = '';
+    document.getElementById('holderMatchNotice').hidden = true;
     selectedFiles = [];
     currentUploadId = null;
     extractedData = null;
@@ -1767,6 +1770,10 @@ function resetToUpload() {
 
 // ── SAVE ──────────────────────────────────────────────────────────────────
 document.getElementById('btn_save_policy').addEventListener('click', function() {
+    if (!$('#user_id').val()) {
+        $('#user_id').select2('open');
+        return;
+    }
     if (window.prepareAiRenewal) { window.prepareAiRenewal(); return; }
     var modal = new bootstrap.Modal(document.getElementById('confirmSaveModal'));
     modal.show();

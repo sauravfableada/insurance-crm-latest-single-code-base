@@ -49,25 +49,25 @@
                             $number = $policy->policy_number_no ?: '#' . $policy->id;
                         @endphp
                         <tr>
-                            <td class="text-nowrap">{{ $policy->earned_on ? date('d M Y', strtotime($policy->earned_on)) : '?' }}</td>
+                            <td class="text-nowrap">{{ $policy->earned_on ? date('d M Y', strtotime($policy->earned_on)) : '-' }}</td>
                             <td>
                                 @if($canOpenPolicy)
                                     <a class="fw-semibold" href="{{ route('policies.legacy.view', $policy->id) }}">{{ $number }}</a>
                                 @else
                                     <strong>{{ $number }}</strong>
                                 @endif
-                                <small class="d-block text-muted">{{ $policy->company?->name ?? '?' }}</small>
+                                <small class="d-block text-muted">{{ $policy->company?->name ?? '-' }}</small>
                                 @if($policy->start_date && $policy->end_date)
-                                    <small class="text-nowrap text-muted">{{ date('d M Y', strtotime($policy->start_date)) }} ? {{ date('d M Y', strtotime($policy->end_date)) }}</small>
+                                    <small class="text-nowrap text-muted">{{ date('d M Y', strtotime($policy->start_date)) }} &ndash; {{ date('d M Y', strtotime($policy->end_date)) }}</small>
                                 @endif
                             </td>
-                            <td>{{ $policy->holder?->name ?? '?' }}</td>
+                            <td>{{ $policy->holder?->name ?? '-' }}</td>
                             <td class="text-end">&#8377;{{ number_format($policy->commissionable_premium ?? $policy->premium_amount, 2) }}
                                 <small class="d-block text-muted">{{ $policy->commissionable_on }}</small>
                             </td>
-                            <td class="text-end">{{ $policy->agent_commission_percentage !== null ? number_format($policy->agent_commission_percentage, 2) . '%' : '?' }}</td>
+                            <td class="text-end">{{ $policy->agent_commission_percentage !== null ? number_format($policy->agent_commission_percentage, 2) . '%' : '-' }}</td>
                             <td class="text-end">&#8377;{{ number_format($policy->gross_paise / 100, 2) }}</td>
-                            <td class="text-end">@if($included) &#8377;{{ number_format(($policy->gross_paise - $policy->net_paise) / 100, 2) }} @else ? @endif</td>
+                            <td class="text-end">@if($included) &#8377;{{ number_format(($policy->gross_paise - $policy->net_paise) / 100, 2) }} @else &mdash; @endif</td>
                             <td class="text-end text-success fw-bold">&#8377;{{ number_format($policy->net_paise / 100, 2) }}</td>
                             <td><span class="badge rounded-pill {{ !$included ? 'bg-secondary' : ($policy->earning_status === 'pending' ? 'bg-warning text-dark' : 'bg-success') }}">{{ ucfirst($policy->earning_status) }}</span></td>
                         </tr>
