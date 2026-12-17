@@ -1308,6 +1308,9 @@ $(document).ready(function() {
                             <input type="text" class="form-control" name="address" placeholder="Address">
                         </div>
                     </div>
+                    @if(auth()->user()->hasMatrixPermission('edit_policies'))
+                        @include('crm.policy.holder-kyc')
+                    @endif
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -1634,8 +1637,9 @@ $(document).ready(function () {
     // ════════════════════════════════════════════════════════════════════════
     handleModalSubmit('#formPolicyHolder', 'save-customer', function (res) {
         var label = res.name || $('[name="name"]', '#formPolicyHolder').val();
+        document.getElementById('formPolicyHolder').dispatchEvent(new CustomEvent('holder-saved', { detail: res.id }));
         appendAndSelect('#user_id', res.id, label);
-        //$('#modalPolicyHolder').modal('hide');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPolicyHolder')).hide();
         $('#formPolicyHolder')[0].reset();
     });
 

@@ -19,6 +19,7 @@ class KycDocumentsModel extends Model
         'passbook',
         'account_number',
         'cheque',
+        'other_documents',
         'cheque_number',
         'driving_licence',
         'addr_aadhaar',
