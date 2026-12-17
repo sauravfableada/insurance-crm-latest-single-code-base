@@ -265,11 +265,18 @@
                                     "Branch" => ['icon' => 'fa-solid fa-code-branch', 'value' => $readValue($branches, 'name')],
                                     "Start Date" => ['icon' => 'fa-solid fa-calendar-day', 'value' => $formatDate($readValue($policy, 'start_date', null))],
                                     "End Date" => ['icon' => 'fa-solid fa-calendar-check', 'value' => $formatDate($readValue($policy, 'end_date', null))],
+                                    ($isVehicle ? "Vehicle IDV" : "Sum Assured") => [
+                                        'width' => 4,
+                                        'icon' => $isVehicle ? 'fa-solid fa-car-side' : 'fa-solid fa-sack-dollar',
+                                        'value' => $readValue($policy, $isVehicle ? ['vehicle_idv', 'vehicle_IDV'] : 'sum_assured'),
+                                    ],
+                                    "Total Premium" => ['width' => 4, 'icon' => 'fa-solid fa-money-bill-wave', 'value' => $readValue($policy, 'total_premium')],
+                                    "Net Premium Amount" => ['width' => 4, 'icon' => 'fa-solid fa-money-bill-wave', 'value' => $readValue($policy, ['premium_amount', 'premium'])],
+                                    "OD (On damage)" => ['width' => 3, 'icon' => 'fa-solid fa-indian-rupee-sign', 'value' => $readValue($policy, 'premium_own_damage')],
+                                    "TP (third party)" => ['width' => 3, 'icon' => 'fa-solid fa-indian-rupee-sign', 'value' => $readValue($policy, 'premium_liability')],
+                                    "Tax / GST Amount" => ['width' => 3, 'icon' => 'fa-solid fa-receipt', 'value' => $readValue($policy, 'tax_amount')],
+                                    "Payment Date" => ['width' => 3, 'icon' => 'fa-solid fa-calendar-days', 'value' => $formatDate($readValue($policy, 'payment_date', null))],
                                     "Policy Mode" => ['icon' => 'fa-solid fa-repeat', 'value' => $readValue($policy, 'policy_mode')],
-                                    "Premium Amount" => ['icon' => 'fa-solid fa-money-bill-wave', 'value' => $readValue($policy, ['premium_amount', 'premium'])],
-                                    "Total Premium Amount" => ['icon' => 'fa-solid fa-money-bill-wave', 'value' => $readValue($policy, ['total_premium'])],
-                                    "Tax Amount" => ['icon' => 'fa-solid fa-receipt', 'value' => $readValue($policy, 'tax_amount')],
-                                    "Payment Date" => ['icon' => 'fa-solid fa-calendar-days', 'value' => $formatDate($readValue($policy, 'payment_date', null))],
                                     "Payment Mode" => ['icon' => 'fa-solid fa-credit-card', 'value' => $readValue($policy, ['payment_type', 'payment_mode'])],
                                     "Nominee Name" => ['icon' => 'fa-solid fa-user-check', 'value' => $readValue($policy, 'nominee_name')],
                                     "Nominee Contact Number" => ['icon' => 'fa-solid fa-phone', 'value' => $readValue($policy, 'nominee_contact')],
@@ -278,10 +285,7 @@
                                 ];
 
                                 if ($isVehicle) {
-                                    $policyFields["Vehicle IDV"] = ['icon' => 'fa-solid fa-car-side', 'value' => $readValue($policy, ['vehicle_idv', 'vehicle_IDV'])];
                                     $policyFields["CNG/LPG Unit"] = ['icon' => 'fa-solid fa-gas-pump', 'value' => $readValue($policy, ['cng_lpg_unit', 'CNG_LPG'])];
-                                } else {
-                                    $policyFields["Sum Assured"] = ['icon' => 'fa-solid fa-sack-dollar', 'value' => $readValue($policy, 'sum_assured')];
                                 }
 
                                 if ($readValue($policy, 'kyc_id_type', null) !== null) {
@@ -303,7 +307,7 @@
                                     $value = is_array($field) ? $field['value'] : $field;
                                     $icon = is_array($field) ? $field['icon'] : 'fa-solid fa-circle-info';
                                 ?>
-                                    <div class="col-md-6 d-flex justify-content-between align-items-center border-bottom py-2">
+                                    <div class="<?= isset($field['width']) ? 'col-lg-' . $field['width'] . ' flex-column' : 'col-md-6 justify-content-between align-items-center' ?> d-flex border-bottom py-2">
                                         <span class="policy-field-label"><i class="<?= htmlspecialchars($icon) ?> text-muted"></i><?= $label ?>:</span>
                                         <strong class="text-wrap"><?= htmlspecialchars($value) ?></strong>
                                     </div>
