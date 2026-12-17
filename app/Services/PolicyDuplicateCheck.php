@@ -13,8 +13,8 @@ class PolicyDuplicateCheck
         return Policy::query()->whereNull('deleted_at')
             ->where('company_id', $data['company_id'])
             ->whereRaw("LOWER(REPLACE(TRIM(COALESCE(NULLIF(policy_number_no, ''), policy_number)), ' ', '')) = ?", [$number])
-            ->whereDate('start_date', $data['start_date'])
-            ->whereDate('end_date', $data['end_date'])
+            ->when($data['start_date'] ?? null, fn ($query, $date) => $query->whereDate('start_date', $date), fn ($query) => $query->whereNull('start_date'))
+            ->when($data['end_date'] ?? null, fn ($query, $date) => $query->whereDate('end_date', $date), fn ($query) => $query->whereNull('end_date'))
             ->orderBy('id')->first();
     }
 }

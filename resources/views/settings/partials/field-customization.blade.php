@@ -74,6 +74,7 @@
                         <tr>
                             <th style="width: 220px;">Default Label</th>
                             <th style="min-width: 260px;">Custom Label</th>
+                            <th id="policyVisibleHeading" class="text-center" hidden>Visible</th>
                             <th style="width: 130px;" class="text-center">Required</th>
                             <th style="min-width: 280px;">Validation Error Message</th>
                         </tr>

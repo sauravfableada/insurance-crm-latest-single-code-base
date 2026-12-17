@@ -220,9 +220,9 @@
                             <div class="row g-3">
                                 <?php
                                 $customService = app(\App\Services\FieldCustomizationService::class);
-                                $fieldLabel = function(string $field, string $default) use ($customService) {
-                                    return $customService->getFieldLabel('policies', $field, $default);
-                                };
+                                $policyConfig = $customService->getModuleFields('policies')->keyBy('field_name');
+                                $isVisible = fn(string $field) => $policyConfig[$field]['is_visible'] ?? true;
+                                $fieldLabel = fn(string $field, string $default) => ($policyConfig[$field]['custom_label'] ?? '') ?: $default;
                                 $readValue = function ($source, $keys, $default = "--") {
                                     foreach ((array) $keys as $key) {
                                         $value = null;
@@ -253,69 +253,80 @@
                                 $isVehicle = stripos((string) $policyTypeName, 'vehicle') !== false;
 
                                 $policyFields = [
-                                    "Sub Agent" => ['icon' => 'fa-solid fa-user-tie', 'value' => $readValue($assignedStaff ?? null, 'name')],
-                                    "Family Group" => ['icon' => 'fa-solid fa-people-group', 'value' => $readValue($familyGroup ?? null, 'name')],
-                                    "Policy Holder" => ['icon' => 'fa-solid fa-user', 'value' => $readValue($policy_holder ?? null, 'name')],
-                                    "Policy Type" => ['icon' => 'fa-solid fa-shield-halved', 'value' => $policyTypeName],
-                                    "Policy Sub Type" => ['icon' => 'fa-solid fa-layer-group', 'value' => $readValue($subTypes, 'name')],
-                                    "Segment" => ['icon' => 'fa-solid fa-diagram-project', 'value' => $readValue($segments, 'name')],
-                                    "Insurance Company" => ['icon' => 'fa-solid fa-building-shield', 'value' => $readValue($companies, 'name')],
-                                    "IMD" => ['icon' => 'fa-solid fa-building', 'value' => !empty($policy['imd_company_id']) ? (\App\Models\ImdCompany::find($policy['imd_company_id'])->imd ?? '-') : '-'],
-                                    "Login Date" => ['icon' => 'fa-solid fa-calendar-day', 'value' => !empty($policy['created_at']) ? date('d-m-Y', strtotime($policy['created_at'])) : '-'],
-                                    "Branch" => ['icon' => 'fa-solid fa-code-branch', 'value' => $readValue($branches, 'name')],
-                                    "Start Date" => ['icon' => 'fa-solid fa-calendar-day', 'value' => $formatDate($readValue($policy, 'start_date', null))],
-                                    "End Date" => ['icon' => 'fa-solid fa-calendar-check', 'value' => $formatDate($readValue($policy, 'end_date', null))],
+                                    "Sub Agent" => ['key' => 'staff_id', 'icon' => 'fa-solid fa-user-tie', 'value' => $readValue($assignedStaff ?? null, 'name')],
+                                    "Family Group" => ['key' => 'family_group_id', 'icon' => 'fa-solid fa-people-group', 'value' => $readValue($familyGroup ?? null, 'name')],
+                                    "Policy Holder" => ['key' => 'user_id', 'icon' => 'fa-solid fa-user', 'value' => $readValue($policy_holder ?? null, 'name')],
+                                    "Policy Type" => ['key' => 'policy_type_id', 'icon' => 'fa-solid fa-shield-halved', 'value' => $policyTypeName],
+                                    "Policy Sub Type" => ['key' => 'sub_type_id', 'icon' => 'fa-solid fa-layer-group', 'value' => $readValue($subTypes, 'name')],
+                                    "Segment" => ['key' => 'segment_id', 'icon' => 'fa-solid fa-diagram-project', 'value' => $readValue($segments, 'name')],
+                                    "Insurance Company" => ['key' => 'company_id', 'icon' => 'fa-solid fa-building-shield', 'value' => $readValue($companies, 'name')],
+                                    "IMD" => ['key' => 'imd_company_id', 'icon' => 'fa-solid fa-building', 'value' => !empty($policy['imd_company_id']) ? (\App\Models\ImdCompany::find($policy['imd_company_id'])->imd ?? '-') : '-'],
+                                    "Login Date" => ['key' => 'login_date', 'icon' => 'fa-solid fa-calendar-day', 'value' => !empty($policy['created_at']) ? date('d-m-Y', strtotime($policy['created_at'])) : '-'],
+                                    "Branch" => ['key' => 'branch_id', 'icon' => 'fa-solid fa-code-branch', 'value' => $readValue($branches, 'name')],
+                                    "Start Date" => ['key' => 'start_date', 'icon' => 'fa-solid fa-calendar-day', 'value' => $formatDate($readValue($policy, 'start_date', null))],
+                                    "End Date" => ['key' => 'end_date', 'icon' => 'fa-solid fa-calendar-check', 'value' => $formatDate($readValue($policy, 'end_date', null))],
                                     ($isVehicle ? "Vehicle IDV" : "Sum Assured") => [
+                                        'key' => $isVehicle ? 'vehicle_idv' : 'sum_assured',
                                         'width' => 4,
                                         'icon' => $isVehicle ? 'fa-solid fa-car-side' : 'fa-solid fa-sack-dollar',
                                         'value' => $readValue($policy, $isVehicle ? ['vehicle_idv', 'vehicle_IDV'] : 'sum_assured'),
                                     ],
-                                    "Total Premium" => ['width' => 4, 'icon' => 'fa-solid fa-money-bill-wave', 'value' => $readValue($policy, 'total_premium')],
-                                    "Net Premium Amount" => ['width' => 4, 'icon' => 'fa-solid fa-money-bill-wave', 'value' => $readValue($policy, ['premium_amount', 'premium'])],
-                                    "OD (On damage)" => ['width' => 3, 'icon' => 'fa-solid fa-indian-rupee-sign', 'value' => $readValue($policy, 'premium_own_damage')],
-                                    "TP (third party)" => ['width' => 3, 'icon' => 'fa-solid fa-indian-rupee-sign', 'value' => $readValue($policy, 'premium_liability')],
-                                    "Tax / GST Amount" => ['width' => 3, 'icon' => 'fa-solid fa-receipt', 'value' => $readValue($policy, 'tax_amount')],
-                                    "Payment Date" => ['width' => 3, 'icon' => 'fa-solid fa-calendar-days', 'value' => $formatDate($readValue($policy, 'payment_date', null))],
-                                    "Policy Mode" => ['icon' => 'fa-solid fa-repeat', 'value' => $readValue($policy, 'policy_mode')],
-                                    "Payment Mode" => ['icon' => 'fa-solid fa-credit-card', 'value' => $readValue($policy, ['payment_type', 'payment_mode'])],
-                                    "Nominee Name" => ['icon' => 'fa-solid fa-user-check', 'value' => $readValue($policy, 'nominee_name')],
-                                    "Nominee Contact Number" => ['icon' => 'fa-solid fa-phone', 'value' => $readValue($policy, 'nominee_contact')],
-                                    "Payment Amount" => ['icon' => 'fa-solid fa-indian-rupee-sign', 'value' => $readValue($policy, ['payment_amount', 'amount'])],
-                                    $fieldLabel('agent_commission', 'Agent Commission') => ['icon' => 'fa-solid fa-hand-holding-dollar', 'value' => $readValue($policy, 'agent_commission')],
+                                    "Total Premium" => ['key' => 'total_premium', 'width' => 4, 'icon' => 'fa-solid fa-money-bill-wave', 'value' => $readValue($policy, 'total_premium')],
+                                    "Net Premium Amount" => ['key' => 'premium', 'width' => 4, 'icon' => 'fa-solid fa-money-bill-wave', 'value' => $readValue($policy, ['premium_amount', 'premium'])],
+                                    "OD (On damage)" => ['key' => 'premium_own_damage', 'width' => 3, 'icon' => 'fa-solid fa-indian-rupee-sign', 'value' => $readValue($policy, 'premium_own_damage')],
+                                    "TP (third party)" => ['key' => 'premium_liability', 'width' => 3, 'icon' => 'fa-solid fa-indian-rupee-sign', 'value' => $readValue($policy, 'premium_liability')],
+                                    "Tax / GST Amount" => ['key' => 'tax_amount', 'width' => 3, 'icon' => 'fa-solid fa-receipt', 'value' => $readValue($policy, 'tax_amount')],
+                                    "Payment Date" => ['key' => 'payment_date', 'width' => 3, 'icon' => 'fa-solid fa-calendar-days', 'value' => $formatDate($readValue($policy, 'payment_date', null))],
+                                    "Policy Mode" => ['key' => 'policy_mode', 'icon' => 'fa-solid fa-repeat', 'value' => $readValue($policy, 'policy_mode')],
+                                    "Payment Mode" => ['key' => 'payment_mode', 'icon' => 'fa-solid fa-credit-card', 'value' => $readValue($policy, ['payment_type', 'payment_mode'])],
+                                    "Nominee Name" => ['key' => 'nominee_name', 'icon' => 'fa-solid fa-user-check', 'value' => $readValue($policy, 'nominee_name')],
+                                    "Nominee Contact Number" => ['key' => 'nominee_contact', 'icon' => 'fa-solid fa-phone', 'value' => $readValue($policy, 'nominee_contact')],
+                                    "Payment Amount" => ['key' => 'amount', 'icon' => 'fa-solid fa-indian-rupee-sign', 'value' => $readValue($policy, ['payment_amount', 'amount'])],
+                                    "Agent Commission" => ['key' => 'agent_commission', 'icon' => 'fa-solid fa-hand-holding-dollar', 'value' => $readValue($policy, 'agent_commission')],
                                 ];
 
                                 if ($isVehicle) {
-                                    $policyFields["CNG/LPG Unit"] = ['icon' => 'fa-solid fa-gas-pump', 'value' => $readValue($policy, ['cng_lpg_unit', 'CNG_LPG'])];
+                                    $policyFields["CNG/LPG Unit"] = ['key' => 'cng_lpg_unit', 'icon' => 'fa-solid fa-gas-pump', 'value' => $readValue($policy, ['cng_lpg_unit', 'CNG_LPG'])];
                                 }
 
                                 if ($readValue($policy, 'kyc_id_type', null) !== null) {
-                                    $policyFields["KYC ID Type"] = ['icon' => 'fa-solid fa-id-card', 'value' => $readValue($policy, 'kyc_id_type')];
+                                    $policyFields["KYC ID Type"] = ['key' => 'kyc_details', 'icon' => 'fa-solid fa-id-card', 'value' => $readValue($policy, 'kyc_id_type')];
                                 }
                                 if ($readValue($policy, 'kyc_id_number', null) !== null) {
-                                    $policyFields["KYC ID Number"] = ['icon' => 'fa-solid fa-fingerprint', 'value' => $readValue($policy, 'kyc_id_number')];
+                                    $policyFields["KYC ID Number"] = ['key' => 'kyc_details', 'icon' => 'fa-solid fa-fingerprint', 'value' => $readValue($policy, 'kyc_id_number')];
                                 }
                                 if ($readValue($policy, 'kyc_notes', null) !== null) {
-                                    $policyFields["KYC Notes"] = ['icon' => 'fa-solid fa-note-sticky', 'value' => $readValue($policy, 'kyc_notes')];
+                                    $policyFields["KYC Notes"] = ['key' => 'kyc_details', 'icon' => 'fa-solid fa-note-sticky', 'value' => $readValue($policy, 'kyc_notes')];
                                 }
 
                                 if ($readValue($policy, 'remarks', null) !== null) {
-                                    $policyFields["Remarks"] = ['icon' => 'fa-solid fa-comment-dots', 'value' => $readValue($policy, 'remarks')];
+                                    $policyFields["Remarks"] = ['key' => 'remarks', 'icon' => 'fa-solid fa-comment-dots', 'value' => $readValue($policy, 'remarks')];
                                 }
 
-                                // Render fields
+                                // Keep premium and tax rows separate from the two-column details.
+                                $previousWidth = null;
                                 foreach ($policyFields as $label => $field):
+                                    if (isset($field['key']) && !$isVisible($field['key'])) continue;
+                                    $width = $field['width'] ?? 6;
+                                    if ($previousWidth !== null && $width !== $previousWidth): ?>
+                                        </div><div class="row g-3 mt-0">
+                                    <?php endif;
+                                    $previousWidth = $width;
                                     $value = is_array($field) ? $field['value'] : $field;
                                     $icon = is_array($field) ? $field['icon'] : 'fa-solid fa-circle-info';
                                 ?>
-                                    <div class="<?= isset($field['width']) ? 'col-lg-' . $field['width'] . ' flex-column' : 'col-md-6 justify-content-between align-items-center' ?> d-flex border-bottom py-2">
-                                        <span class="policy-field-label"><i class="<?= htmlspecialchars($icon) ?> text-muted"></i><?= $label ?>:</span>
+                                    <div class="<?= isset($field['width']) ? 'col-lg-' . $field['width'] . ' flex-column' : 'col-md-6 justify-content-between align-items-center' ?> flex-grow-1 d-flex border-bottom py-2">
+                                        <span class="policy-field-label"><i class="<?= htmlspecialchars($icon) ?> text-muted"></i><?= htmlspecialchars(isset($field['key']) ? $fieldLabel($field['key'], $label) : $label) ?>:</span>
                                         <strong class="text-wrap"><?= htmlspecialchars($value) ?></strong>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
-                            @include('crm.policy.commission-after-tds')
+                            @if($isVisible('commission_after_tds') && ($isVisible('company_commission') || $isVisible('agent_commission') || $isVisible('own_commission')))
+                                @include('crm.policy.commission-after-tds')
+                            @endif
                         </div>
 
+                        @if($isVisible('covered_members'))
                         {{-- Insured Members / Family Members Details --}}
                         @php
                             $allMembers = collect();
@@ -391,6 +402,9 @@
                             @endif
                         </div>
 
+                        @endif
+
+                        @if($isVisible('policy_pdf'))
                         {{-- Policy PDF Sections (Categorized into Original & Renewal) --}}
                         @php
                             $pdfCollection = $policyDocuments ?? collect();
@@ -430,14 +444,14 @@
                                                         by {{ $document->uploader->name }}
                                                     @endif
                                                 </div>
-                                                @if($document->policy?->policy_number_no || $document->policy?->policy_number || $document->policy?->start_date || $document->policy?->end_date)
+                                                @if($document->policy?->policy_number_no || $document->policy?->policy_number || ($isVisible('start_date') && $document->policy?->start_date) || ($isVisible('end_date') && $document->policy?->end_date))
                                                     <div class="small text-muted">
                                                         @if($document->policy?->policy_number_no || $document->policy?->policy_number)
                                                             Policy #{{ $document->policy?->policy_number_no ?: $document->policy?->policy_number }}
                                                         @endif
-                                                        @if($document->policy?->start_date || $document->policy?->end_date)
-                                                            &middot; {{ $document->policy?->start_date ? date('j M Y', strtotime($document->policy->start_date)) : '--' }}
-                                                            to {{ $document->policy?->end_date ? date('j M Y', strtotime($document->policy->end_date)) : '--' }}
+                                                        @if(($isVisible('start_date') && $document->policy?->start_date) || ($isVisible('end_date') && $document->policy?->end_date))
+                                                            &middot; {{ ($isVisible('start_date') && $document->policy?->start_date) ? date('j M Y', strtotime($document->policy->start_date)) : '--' }}
+                                                            to {{ ($isVisible('end_date') && $document->policy?->end_date) ? date('j M Y', strtotime($document->policy->end_date)) : '--' }}
                                                         @endif
                                                     </div>
                                                 @endif
@@ -487,14 +501,14 @@
                                                         by {{ $document->uploader->name }}
                                                     @endif
                                                 </div>
-                                                @if($document->policy?->policy_number_no || $document->policy?->policy_number || $document->policy?->start_date || $document->policy?->end_date)
+                                                @if($document->policy?->policy_number_no || $document->policy?->policy_number || ($isVisible('start_date') && $document->policy?->start_date) || ($isVisible('end_date') && $document->policy?->end_date))
                                                     <div class="small text-muted">
                                                         @if($document->policy?->policy_number_no || $document->policy?->policy_number)
                                                             Policy #{{ $document->policy?->policy_number_no ?: $document->policy?->policy_number }}
                                                         @endif
-                                                        @if($document->policy?->start_date || $document->policy?->end_date)
-                                                            &middot; {{ $document->policy?->start_date ? date('j M Y', strtotime($document->policy->start_date)) : '--' }}
-                                                            to {{ $document->policy?->end_date ? date('j M Y', strtotime($document->policy->end_date)) : '--' }}
+                                                        @if(($isVisible('start_date') && $document->policy?->start_date) || ($isVisible('end_date') && $document->policy?->end_date))
+                                                            &middot; {{ ($isVisible('start_date') && $document->policy?->start_date) ? date('j M Y', strtotime($document->policy->start_date)) : '--' }}
+                                                            to {{ ($isVisible('end_date') && $document->policy?->end_date) ? date('j M Y', strtotime($document->policy->end_date)) : '--' }}
                                                         @endif
                                                     </div>
                                                 @endif
@@ -527,29 +541,32 @@
                         </div>
 
 
-                        <?php if ($isVehicle): ?>
+                        @endif
+
+                        <?php if ($isVehicle && array_filter(['vehicle_model', 'vehicle_reg_no', 'engine_no', 'chassis_no', 'fuel_type', 'cc', 'gvw', 'ncb', 'year_of_manufacture'], $isVisible)): ?>
                             <div class="bg-light p-3 rounded mb-3 shadow-sm">
                                 <h5 class="text-dark mb-3">Vehicle Details</h5>
                                 <div class="row g-3">
                                     <?php
                                     $vehicleFields = [
-                                        "Vehicle Model" => ['icon' => 'fa-solid fa-car', 'value' => $readValue($vehicleDetails, 'vehicle_model', $readValue($policy, 'vehicle_model'))],
-                                        "Registration No" => ['icon' => 'fa-solid fa-id-badge', 'value' => $readValue($vehicleDetails, 'vehicle_reg_no', $readValue($policy, 'vehicle_registration_number'))],
-                                        "Engine No" => ['icon' => 'fa-solid fa-gears', 'value' => $readValue($vehicleDetails, 'engine_no', $readValue($policy, 'engine_number'))],
-                                        "Chassis No" => ['icon' => 'fa-solid fa-barcode', 'value' => $readValue($vehicleDetails, 'chassis_no', $readValue($policy, 'chassis_number'))],
-                                        "Fuel Type" => ['icon' => 'fa-solid fa-gas-pump', 'value' => $readValue($vehicleDetails, 'fuel_type', $readValue($policy, 'fuel_type'))],
-                                        "Engine Capacity (CC)" => ['icon' => 'fa-solid fa-gauge-high', 'value' => $readValue($vehicleDetails, 'cc', $readValue($policy, 'engine_capacity'))],
-                                        "Gross Vehicle Weight (GVW)" => ['icon' => 'fa-solid fa-weight-hanging', 'value' => $readValue($vehicleDetails, 'gvw', $readValue($policy, 'gross_vehicle_weight'))],
-                                        "No Claim Bonus (NCB)" => ['icon' => 'fa-solid fa-award', 'value' => $readValue($vehicleDetails, 'ncb', $readValue($policy, 'no_claim_bonus'))],
-                                        "Year of Manufacture" => ['icon' => 'fa-solid fa-calendar', 'value' => $readValue($vehicleDetails, 'year_of_manufacture', $readValue($policy, 'year_of_manufacture'))],
+                                        "Vehicle Model" => ['key' => 'vehicle_model', 'icon' => 'fa-solid fa-car', 'value' => $readValue($vehicleDetails, 'vehicle_model', $readValue($policy, 'vehicle_model'))],
+                                        "Registration No" => ['key' => 'vehicle_reg_no', 'icon' => 'fa-solid fa-id-badge', 'value' => $readValue($vehicleDetails, 'vehicle_reg_no', $readValue($policy, 'vehicle_registration_number'))],
+                                        "Engine No" => ['key' => 'engine_no', 'icon' => 'fa-solid fa-gears', 'value' => $readValue($vehicleDetails, 'engine_no', $readValue($policy, 'engine_number'))],
+                                        "Chassis No" => ['key' => 'chassis_no', 'icon' => 'fa-solid fa-barcode', 'value' => $readValue($vehicleDetails, 'chassis_no', $readValue($policy, 'chassis_number'))],
+                                        "Fuel Type" => ['key' => 'fuel_type', 'icon' => 'fa-solid fa-gas-pump', 'value' => $readValue($vehicleDetails, 'fuel_type', $readValue($policy, 'fuel_type'))],
+                                        "Engine Capacity (CC)" => ['key' => 'cc', 'icon' => 'fa-solid fa-gauge-high', 'value' => $readValue($vehicleDetails, 'cc', $readValue($policy, 'engine_capacity'))],
+                                        "Gross Vehicle Weight (GVW)" => ['key' => 'gvw', 'icon' => 'fa-solid fa-weight-hanging', 'value' => $readValue($vehicleDetails, 'gvw', $readValue($policy, 'gross_vehicle_weight'))],
+                                        "No Claim Bonus (NCB)" => ['key' => 'ncb', 'icon' => 'fa-solid fa-award', 'value' => $readValue($vehicleDetails, 'ncb', $readValue($policy, 'no_claim_bonus'))],
+                                        "Year of Manufacture" => ['key' => 'year_of_manufacture', 'icon' => 'fa-solid fa-calendar', 'value' => $readValue($vehicleDetails, 'year_of_manufacture', $readValue($policy, 'year_of_manufacture'))],
                                     ];
 
                                     foreach ($vehicleFields as $label => $field):
+                                        if (isset($field['key']) && !$isVisible($field['key'])) continue;
                                         $value = $field['value'];
                                         $icon = $field['icon'];
                                     ?>
-                                        <div class="col-md-6 d-flex justify-content-between align-items-center border-bottom py-2">
-                                            <span class="policy-field-label"><i class="<?= htmlspecialchars($icon) ?> text-muted"></i><?= $label ?>:</span>
+                                        <div class="col-md-6 flex-grow-1 d-flex justify-content-between align-items-center border-bottom py-2">
+                                            <span class="policy-field-label"><i class="<?= htmlspecialchars($icon) ?> text-muted"></i><?= htmlspecialchars(isset($field['key']) ? $fieldLabel($field['key'], $label) : $label) ?>:</span>
                                             <strong><?= htmlspecialchars($value) ?></strong>
                                         </div>
                                     <?php endforeach; ?>

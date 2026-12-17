@@ -28,11 +28,9 @@
         </div>
     </td>
 
-    <!-- Hidden Visible Flag -->
-    <input type="hidden" name="fields[{{ $fname }}][is_visible]" value="{{ !empty($field['is_visible']) ? '1' : '0' }}">
-
     <!-- Required Toggle -->
     <td class="text-center">
+        <input type="hidden" name="fields[{{ $fname }}][is_visible]" value="{{ !empty($field['is_visible']) ? '1' : '0' }}">
         <div class="position-relative d-inline-flex align-items-center justify-content-center">
             @if($isSystem)
                 <input type="hidden" name="fields[{{ $fname }}][is_required]" value="1">
