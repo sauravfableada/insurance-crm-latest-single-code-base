@@ -94,6 +94,21 @@
                                 </div>
                             </form>
 
+                            <div class="d-flex justify-content-center justify-content-sm-between align-items-center flex-wrap flex-sm-nowrap gap-2 mt-3 mb-2 px-1 login-policy-strip" style="font-size: 0.74rem;">
+                                <a href="javascript:void(0)" class="text-decoration-none text-muted login-policy-link" data-policy-key="refund_cancellation_policy" data-policy-title="No Refund &amp; Cancellation Policy">
+                                    No Refund &amp; Cancellation Policy
+                                </a>
+                                <div class="d-flex align-items-center gap-1 text-muted">
+                                    <a href="javascript:void(0)" class="text-decoration-none text-muted login-policy-link" data-policy-key="terms_and_conditions" data-policy-title="Terms &amp; Conditions">
+                                        Terms &amp; Conditions
+                                    </a>
+                                    <span>|</span>
+                                    <a href="javascript:void(0)" class="text-decoration-none text-muted login-policy-link" data-policy-key="privacy_policy" data-policy-title="Privacy Policy">
+                                        Privacy Policy
+                                    </a>
+                                </div>
+                            </div>
+
                             @php
                                 $loginHelpline = helpline_settings();
                             @endphp
@@ -461,4 +476,106 @@
             });
         </script>
     @endif
+
+    <!-- Legal Policy Modal -->
+    <div class="modal fade" id="legalPolicyModal" tabindex="-1" aria-labelledby="legalPolicyModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-bold text-dark" id="legalPolicyModalTitle">Policy</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body px-4 py-3 login-policy-modal-body legal-policy-content" id="legalPolicyModalBody" style="font-size: 0.94rem; line-height: 1.65; color: #334155;">
+                </div>
+            </div>
+        </div>
+    </div>
+    <style>
+        .login-policy-link:hover {
+            color: #182244 !important;
+            text-decoration: underline !important;
+        }
+        @media (min-width: 576px) {
+            .login-policy-strip {
+                white-space: nowrap;
+            }
+        }
+        @media (max-width: 575.98px) {
+            .helpline-login-strip {
+                flex-direction: column !important;
+                align-items: center !important;
+                text-align: center !important;
+                gap: 6px !important;
+                padding: 10px 12px !important;
+            }
+        }
+        .legal-policy-content h1,
+        .legal-policy-content h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-top: 1.1rem;
+            margin-bottom: 0.6rem;
+        }
+        .legal-policy-content h3,
+        .legal-policy-content h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .legal-policy-content p {
+            color: #475569;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+        .legal-policy-content ol,
+        .legal-policy-content ul {
+            padding-left: 1.5rem;
+            margin-bottom: 1.25rem;
+            color: #334155;
+        }
+        .legal-policy-content li {
+            margin-bottom: 0.65rem;
+            line-height: 1.65;
+        }
+        .legal-policy-content .contact {
+            margin-top: 1.5rem;
+            padding: 1rem 1.25rem;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+        }
+        .legal-policy-content .contact p {
+            margin-bottom: 0.25rem;
+        }
+        .legal-policy-content .note {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 1rem;
+            margin-bottom: 0;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let cachedPolicies = @json(app(\App\Http\Controllers\LegalPolicyController::class)->getPoliciesData());
+            const policyModalEl = document.getElementById('legalPolicyModal');
+            const policyModalTitle = document.getElementById('legalPolicyModalTitle');
+            const policyModalBody = document.getElementById('legalPolicyModalBody');
+
+            document.querySelectorAll('.login-policy-link').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    const key = this.getAttribute('data-policy-key');
+                    const title = this.getAttribute('data-policy-title');
+                    policyModalTitle.textContent = title;
+                    const html = cachedPolicies && cachedPolicies[key] ? cachedPolicies[key] : '';
+                    policyModalBody.innerHTML = html || '<p class="text-muted mb-0">Unable to load policy at the moment. Please try again later.</p>';
+
+                    const modal = bootstrap.Modal.getOrCreateInstance(policyModalEl);
+                    modal.show();
+                });
+            });
+        });
+    </script>
 @endsection

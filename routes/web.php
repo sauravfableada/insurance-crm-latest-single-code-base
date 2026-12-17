@@ -922,6 +922,13 @@ Route::prefix('customer')->name('customer.portal.')->group(function () {
     });
 });
 
+// Legal Policies
+Route::get('/legal-policies-json', [\App\Http\Controllers\LegalPolicyController::class, 'json'])->name('legal_policies.json');
+Route::get('/legal-policies/{type}', [\App\Http\Controllers\LegalPolicyController::class, 'show'])
+    ->where('type', 'terms-and-conditions|privacy-policy|refund-cancellation-policy')
+    ->middleware('auth.api')
+    ->name('legal_policies.show');
+
 // Legacy redirects if accessed via old /portal/customer
 Route::match(['get', 'post'], '/portal/customer/logout', [\App\Http\Controllers\CustomerPortalController::class, 'logout']);
 Route::redirect('/portal/customer/dashboard', '/customer/dashboard');
