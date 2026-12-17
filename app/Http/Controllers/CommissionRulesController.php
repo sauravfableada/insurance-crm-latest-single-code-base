@@ -11,6 +11,7 @@ use App\Models\InsurancePolicyType;
 use App\Models\Agent;
 use App\Models\Policy;
 use App\Models\User;
+use App\Services\PolicyEarnings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -122,14 +123,24 @@ class CommissionRulesController extends Controller
             ]);
         }
 
-        // Load all Sub-Agents and Staff members (or all system users excluding Super Admin id=1)
+        // Include the signed-in administrator when a policy was assigned to their own account.
         $agentsQuery = User::query()
             ->where(function ($q) {
                 $q->whereIn('type', ['sub_agents', 'staff'])
                   ->orWhereNull('type')
                   ->orWhereNotIn('type', ['customer', 'client']);
             })
-            ->where('id', '!=', 1)
+            ->where(function ($query) {
+                $query->where('id', '!=', 1);
+                if ((int) auth()->id() === 1) {
+                    $query->orWhereExists(function ($policies) {
+                        $policies->selectRaw('1')->from('policies')
+                            ->whereColumn('policies.user_id', 'users.id')
+                            ->whereNull('policies.deleted_at')
+                            ->whereRaw('COALESCE(agent_commission_amount, agent_commission, 0) > 0');
+                    });
+                }
+            })
             ->orderBy('name');
 
         if ($request->filled('member_type')) {
@@ -143,9 +154,13 @@ class CommissionRulesController extends Controller
             }
         }
 
+        if (!auth()->user()->isAdmin()) {
+            $agentsQuery->whereKey(auth()->id());
+        }
         $agentsList = $agentsQuery->get();
+        $earnings = app(PolicyEarnings::class)->totals($agentsList->modelKeys());
 
-        $agentsWithCommission = $agentsList->map(function ($ag) {
+        $agentsWithCommission = $agentsList->map(function ($ag) use ($earnings) {
             $rule = CommissionRule::where('agent_id', $ag->id)
                 ->whereNull('policy_id')
                 ->whereNull('policy_type_id')
@@ -153,9 +168,7 @@ class CommissionRulesController extends Controller
                 ->latest('id')
                 ->first();
 
-            $policiesCount = \App\Models\Policy::where(function ($q) use ($ag) {
-                $q->where('user_id', $ag->id)->orWhere('created_by', $ag->id);
-            })->count();
+            $summary = $earnings->get($ag->id);
 
             // Total commission earned
             $totalEarned = (float) \App\Models\CommissionEntry::where(function ($cq) use ($ag) {
@@ -187,8 +200,9 @@ class CommissionRulesController extends Controller
                 'email' => $ag->email,
                 'phone' => $ag->phone ?? '—',
                 'type' => $ag->type ?: 'staff',
-                'type_label' => ($ag->type === 'sub_agents') ? 'Sub Agent' : 'Team Member / Staff',
-                'policies_count' => $policiesCount,
+                'type_label' => $ag->type === 'sub_agents' ? 'Sub Agent' : (in_array($ag->type, ['admin', 'super_admin', 'super-admin'], true) || $ag->id === 1 ? 'Administrator' : 'Team Member / Staff'),
+                'policies_count' => $summary->policy_count ?? 0,
+                'net_earnings' => ($summary->net ?? 0) / 100,
                 'total_earned' => $totalEarned,
                 'withdrawn_approved' => $withdrawnApproved,
                 'pending_withdrawal' => $pendingWithdrawal,
@@ -264,6 +278,21 @@ class CommissionRulesController extends Controller
             'agentsList',
             'allMembers'
         ));
+    }
+
+    public function earnings(Request $request, int $member, PolicyEarnings $earnings)
+    {
+        $viewer = $request->user();
+        $canViewTeam = !in_array($viewer->type, ['staff', 'sub_agents'], true) && $viewer->isAdmin();
+        abort_unless((int) $viewer->id === $member || ($canViewTeam && $member !== 1), 403);
+
+        $person = User::whereKey($member)
+            ->where(fn ($query) => $query->whereNull('type')->orWhereNotIn('type', ['customer', 'client']))
+            ->firstOrFail();
+        $summary = $earnings->totals([$member])->get($member);
+        $history = $earnings->history($member);
+
+        return view('commission.earnings', compact('person', 'summary', 'history', 'canViewTeam'));
     }
 
     /**
@@ -774,7 +803,12 @@ class CommissionRulesController extends Controller
         $lastPayoutDetails = $latestWithdrawal?->payout_details;
         $lastPayoutMethod = $latestWithdrawal?->payout_method ?? 'bank_transfer';
 
+        $policyNetEarned = $isSubAgent
+            ? (app(PolicyEarnings::class)->totals([$userId])->get($userId)?->net ?? 0) / 100
+            : 0;
+
         return view('commission.entries.index', compact(
+            'policyNetEarned',
             'commissionEntries',
             'totalEarned',
             'pendingCommission',

@@ -668,6 +668,8 @@ Route::middleware('auth.api')->group(function () {
     // Commission Rules web routes
     Route::group(['middleware' => ['matrix_permission:view_commission_rules']], function () {
         Route::get('/commission-rules',              [CommissionRulesController::class, 'index'])  ->name('commission-rules.index');
+        Route::get('/commission-rules/members/{member}/earnings', [CommissionRulesController::class, 'earnings'])
+            ->whereNumber('member')->name('commission-rules.earnings');
         Route::get('/commission-rules/create',       [CommissionRulesController::class, 'create']) ->name('commission-rules.create');
         Route::post('/commission-rules',             [CommissionRulesController::class, 'store'])  ->name('commission-rules.store');
         Route::get('/commission-rules/{id}/edit',    [CommissionRulesController::class, 'edit'])   ->name('commission-rules.edit');
