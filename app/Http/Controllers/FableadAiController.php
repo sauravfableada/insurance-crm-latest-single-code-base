@@ -967,7 +967,8 @@ STRICT RULES:
 4. Never calculate or derive values not present in the text.
 5. Return ONLY valid JSON matching the schema below.
 6. Read every line of the supplied text, including schedules, insured-person tables, endorsements and appendices. Extract every covered person and add-on, not just the first row.
-7. Distinguish the insurer from the broker/intermediary and the policyholder from the agent. Prefer the current policy schedule over previous-policy references. Flag contradictory values in conflicts with source evidence.
+7. For holder_name use the explicitly named policyholder, then the proposer, then the primary insured. Include the label and full name in source_text. Never use a nominee, dependent, agent, broker, intermediary or contact person as the holder. Use only the holder's own phone and email for customer_phone and customer_email.
+   Distinguish the insurer from the broker/intermediary and the policyholder from the agent. Prefer the current policy schedule over previous-policy references. Flag contradictory values in conflicts with source evidence.
 8. Preserve any factual information not represented by a schema field in additional_fields as objects with label, value and source_text. Never replace masked contact details with invented digits.
 9. policy_type is the main category (Health, Life, Motor, etc.). Family Floater, Individual and plan variants belong in policy_sub_type, not policy_type. agent_code includes Intermediary Code or Advisor Code when explicitly labelled.
 10. For important fields with multiple plausible values, put EVERY candidate with verbatim evidence in field_candidates. Do not silently discard uncertain alternatives. Sum assured must come from selected policy coverage; ignore generic lists of available sums insured in brochures.
@@ -1096,44 +1097,41 @@ PROMPT;
             $data['resolved']['branch_name'] = $branch?->name ?? $branchName;
         }
 
-        // Resolve or create the scanned policy holder before showing the preview.
-        // Family Group is intentionally not involved in customer resolution.
-        $holderName = trim((string) ($fields['holder_name']['value'] ?? ''));
-        $customerEmail = trim((string) ($fields['customer_email']['value'] ?? ''));
-        $customerPhone = trim((string) ($fields['customer_phone']['value'] ?? ''));
-        $customerAddress = trim((string) ($fields['customer_address']['value'] ?? ''));
-
-        if ($resolveCustomer && $holderName !== '') {
-            $customer = null;
-
-            if ($customerEmail !== '' && filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
-                $customer = Customer::whereRaw('LOWER(email) = ?', [strtolower($customerEmail)])->first();
+        // Only a verified name can select a customer. Never trust a model-supplied CRM ID.
+        unset($data['resolved']['user_id'], $data['resolved']['customer_name'], $data['resolved']['customer_created']);
+        if ($resolveCustomer) {
+            $match = app(\App\Services\PolicyHolderMatcher::class)->resolve(
+                $fields, $source, Customer::select('id', 'name', 'email', 'phone')->cursor()
+            );
+            foreach ($match['ignore'] as $contact) {
+                unset($data['fields'][$contact], $data['suggestions'][$contact]);
             }
-            if (!$customer && $customerPhone !== '') {
-                $customer = Customer::where('phone', $customerPhone)->first();
+            if ($match['name'] !== '' && $match['name'] !== ($fields['holder_name']['value'] ?? null)) {
+                $data['fields']['holder_name'] = [
+                    'value' => $match['name'], 'confidence' => 95,
+                    'source_text' => $match['name'], 'extraction_method' => 'policy_holder_label',
+                ];
             }
-            if (!$customer) {
-                $customer = Customer::whereRaw('LOWER(name) = ?', [strtolower($holderName)])->first();
-            }
-
-            if (!$customer) {
-                $ownerId = Auth::id();
+            if ($match['create']) {
+                $email = trim((string) ($fields['customer_email']['value'] ?? ''));
+                $phone = trim((string) ($fields['customer_phone']['value'] ?? ''));
                 $customer = Customer::create([
-                    'name'       => $holderName,
-                    'email'      => filter_var($customerEmail, FILTER_VALIDATE_EMAIL) ? $customerEmail : null,
-                    'phone'      => $customerPhone !== '' ? $customerPhone : null,
-                    'address'    => $customerAddress !== '' ? $customerAddress : null,
-                    'type'       => 'Individual',
-                    'is_active'  => true,
-                    'user_id'    => $ownerId,
-                    'created_by' => $ownerId,
-                    'updated_by' => $ownerId,
+                    'name' => $match['name'],
+                    'email' => !str_contains($email, '*') && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null,
+                    'phone' => preg_match('/^[0-9+()\s-]{7,20}$/', $phone) ? $phone : null,
+                    'address' => $fields['customer_address']['value'] ?? null,
+                    'type' => 'Individual', 'is_active' => true,
+                    'user_id' => Auth::id(), 'created_by' => Auth::id(), 'updated_by' => Auth::id(),
                 ]);
+                $match['id'] = $customer->id;
                 $data['resolved']['customer_created'] = true;
             }
-
-            $data['resolved']['user_id'] = $customer->id;
-            $data['resolved']['customer_name'] = $customer->name;
+            $data['resolved']['user_id'] = $match['id'];
+            $data['resolved']['customer_name'] = $match['name'];
+            $data['resolved']['holder_notice'] = $match['notice'];
+            if (!$match['id']) {
+                $data['needs_review_fields'] = array_values(array_unique([...$data['needs_review_fields'], 'holder_name']));
+            }
         }
 
         return $data;
