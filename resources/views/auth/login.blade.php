@@ -94,7 +94,7 @@
                                 </div>
                             </form>
 
-                            <div class="d-flex justify-content-center justify-content-sm-between align-items-center flex-wrap flex-sm-nowrap gap-2 mt-3 mb-2 px-1 login-policy-strip" style="font-size: 0.74rem;">
+                            <div class="d-flex justify-content-center justify-content-sm-between align-items-center flex-wrap flex-sm-nowrap gap-2 mt-2 mb-1 px-1 login-policy-strip" style="font-size: 0.74rem;">
                                 <a href="javascript:void(0)" class="text-decoration-none text-muted login-policy-link" data-policy-key="refund_cancellation_policy" data-policy-title="No Refund &amp; Cancellation Policy">
                                     No Refund &amp; Cancellation Policy
                                 </a>
@@ -113,18 +113,18 @@
                                 $loginHelpline = helpline_settings();
                             @endphp
                             @if($loginHelpline['is_active'] ?? true)
-                                <div class="helpline-login-strip">
+                                <div class="helpline-login-strip" style="gap: 8px;">
                                     <span><i class="fas fa-headset me-1"></i><strong>Helpline Support</strong>
-                                        <small class="d-block mt-1">Mon–Fri: {{ $loginHelpline['schedule']['mon_fri']['time_text'] ?? '10:00 AM – 6:00 PM' }} |
+                                        <small class="d-block mt-1" style="white-space: nowrap; font-size: 0.64rem;">Mon–Fri: {{ $loginHelpline['schedule']['mon_fri']['time_text'] ?? '10:00 AM – 6:00 PM' }} |
                                             Sat: {{ $loginHelpline['schedule']['saturday']['time_text'] ?? '10:00 AM – 1:00 PM' }}</small>
                                     </span>
-                                    <a href="tel:{{ $loginHelpline['phone_href'] ?? '+919824734531' }}">
+                                    <a href="tel:{{ $loginHelpline['phone_href'] ?? '+919824734531' }}" style="white-space: nowrap; font-size: 0.78rem;">
                                         <i class="fas fa-phone-alt me-1"></i>{{ $loginHelpline['phone'] ?? '+91 9824734531' }}
                                     </a>
                                 </div>
                             @endif
 
-                            <footer class="mt-3 mt-md-3 text-center text-muted login-footer">
+                            <footer class="mt-2 text-center text-muted login-footer">
                                 &copy; {{ date('Y') }} Copyright - <a href="https://www.fableadtechnolabs.com/"
                                     target="_blank" rel="noopener noreferrer" class="text-muted">Fablead Developers
                                     Technolab</a>
@@ -146,15 +146,19 @@
             max-width: 450px;
         }
 
+        .login-card .card-body {
+            padding: 1.25rem 1.75rem !important;
+        }
+
         .form-control {
-            border-radius: 12px;
+            border-radius: 10px;
             border: 2px solid #e2e8f0;
-            padding: 10px 14px;
+            padding: 8px 14px;
         }
 
         @media (min-width: 768px) {
             .form-control {
-                padding: 10px 18px;
+                padding: 8px 16px;
             }
         }
 
@@ -164,7 +168,7 @@
         }
 
         .logo-img {
-            max-height: 55px;
+            max-height: 46px;
             height: auto;
         }
 
