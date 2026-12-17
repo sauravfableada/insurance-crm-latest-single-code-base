@@ -313,6 +313,7 @@
                                     </div>
                                 <?php endforeach; ?>
                             </div>
+                            @include('crm.policy.commission-after-tds')
                         </div>
 
                         {{-- Insured Members / Family Members Details --}}
