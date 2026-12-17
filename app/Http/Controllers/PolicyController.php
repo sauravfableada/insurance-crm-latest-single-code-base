@@ -250,6 +250,8 @@ class PolicyController extends Controller
 
     public function store(Request $request)
     {
+        $fields = app(\App\Services\FieldCustomizationService::class);
+        $fields->omitHiddenPolicyInputs($request);
         $this->validateHolderKyc($request);
         $request->validate([
             'tax_amount' => ['nullable', 'numeric', 'min:0'],
@@ -315,7 +317,7 @@ class PolicyController extends Controller
             'vehicle_idv'        => $request->input('vehicle_idv'),
             'sum_assured'        => $request->input('sum_assured'),
             'total_premium'      => $request->input('total_premium'),
-            'premium_amount'     => $request->input('premium'),
+            'premium_amount'     => $request->input('premium', 0),
             'tax_amount'         => $request->input('tax_amount'),
             'payment_date'       => $request->input('payment_date'),
             'cng_lpg_unit'       => $request->input('cng_lpg_unit'),
@@ -595,7 +597,7 @@ class PolicyController extends Controller
             }
 
             // Handle Policy PDF upload
-            if ($request->hasFile('policy_pdf')) {
+            if ($fields->isFieldVisible('policies', 'policy_pdf') && $request->hasFile('policy_pdf')) {
                 $file = $request->file('policy_pdf');
                 if ($file->isValid()) {
                     $this->storePolicyPdf($policy, $file, 'policy', 'Original Policy PDF');
@@ -756,6 +758,8 @@ class PolicyController extends Controller
 
     public function update(Request $request, $id = null)
     {
+        $fields = app(\App\Services\FieldCustomizationService::class);
+        $fields->omitHiddenPolicyInputs($request);
         $this->validateHolderKyc($request);
         $id = $id ?? $request->input('id');
         $policy = Policy::findOrFail($id);
@@ -829,7 +833,7 @@ class PolicyController extends Controller
         ];
 
         $policyTableColumns = Schema::getColumnListing('policies');
-        $updateData = array_intersect_key($data, array_flip($policyTableColumns));
+        $updateData = array_intersect_key($fields->visiblePolicyUpdates($data), array_flip($policyTableColumns));
         if ($request->filled('login_date')) {
             $updateData['created_at'] = \Carbon\Carbon::parse($request->input('login_date'))->format('Y-m-d H:i:s');
         }
@@ -837,7 +841,7 @@ class PolicyController extends Controller
         if ($policy->update($updateData)) {
             $this->attachHolderKyc($request, $policy);
             $this->syncVehicleDetails($policy, $request);
-            if ($request->hasFile('policy_pdf') && $request->file('policy_pdf')->isValid()) {
+            if ($fields->isFieldVisible('policies', 'policy_pdf') && $request->hasFile('policy_pdf') && $request->file('policy_pdf')->isValid()) {
                 $this->storePolicyPdf($policy, $request->file('policy_pdf'), 'policy', 'Updated Policy PDF');
             }
 
@@ -1147,6 +1151,7 @@ class PolicyController extends Controller
             'year_of_manufacture' => $request->input('year_of_manufacture'),
         ];
 
+        $vehicleData = app(\App\Services\FieldCustomizationService::class)->visiblePolicyUpdates($vehicleData);
         if (collect($vehicleData)->contains(fn ($value) => $value !== null && $value !== '')) {
             VehiclePolicyModel::updateOrCreate(
                 ['policy_id' => $policy->id],

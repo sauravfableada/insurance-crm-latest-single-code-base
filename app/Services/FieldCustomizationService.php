@@ -1434,7 +1434,93 @@ class FieldCustomizationService
             ],
         ];
 
+        if ($module === 'policies') {
+            $additional = [
+                'agent_name' => 'Agent', 'login_date' => 'Login Date', 'imd_company_id' => 'IMD',
+                'total_premium' => 'Total Premium', 'premium_own_damage' => 'OD (Own Damage)',
+                'premium_liability' => 'TP (Third Party)', 'cng_lpg_unit' => 'CNG/LPG Unit',
+                'payment_mode' => 'Payment Type', 'amount' => 'Payment Amount',
+                'commissionable_on' => 'Commissionable On', 'commissionable_premium' => 'Commissionable Premium',
+                'company_commission' => 'Company Commission', 'own_commission' => 'Own Commission',
+                'commission_after_tds' => 'Commission Distribution After TDS', 'kyc_details' => 'KYC Details',
+                'policy_pdf' => 'Main Policy PDF', 'covered_members' => 'Covered Members',
+                'customer_email' => 'Customer Email', 'customer_phone' => 'Customer Phone',
+                'customer_address' => 'Customer Address', 'product_name' => 'Product Name',
+                'reference' => 'Reference', 'business_type' => 'Business Type',
+                'commission_percentage' => 'Commission Percentage', 'broker_id' => 'Broker',
+                'agent_code' => 'Agent Code', 'agent_id' => 'Agent ID', 'broker_contact' => 'Broker Contact',
+                'insurer_claim_email' => 'Insurer Claim Email', 'vehicle_make' => 'Vehicle Make',
+                'variant' => 'Variant', 'vehicle_class' => 'Vehicle Class', 'seating_capacity' => 'Seating Capacity',
+                'vehicle_color' => 'Vehicle Color', 'coverage_type' => 'Coverage Type',
+                'tp_end_date' => 'TP End Date', 'financier_name' => 'Financier Name',
+                'financier_branch' => 'Financier Branch', 'agreement_number' => 'Agreement Number',
+                'waiting_period' => 'Waiting Period', 'room_rent_limit' => 'Room Rent Limit',
+                'deductible' => 'Deductible', 'maturity_date' => 'Maturity Date',
+                'addons_premium' => 'Add-ons Premium', 'addon_covers' => 'Add-on Covers',
+            ];
+            foreach ($additional as $key => $label) {
+                $registry['policies'][$key] = [
+                    'field_name' => $key, 'default_label' => $label, 'type' => 'text',
+                    'default_required' => false, 'system_required' => false, 'default_visible' => true,
+                    'default_order' => (count($registry['policies']) + 1) * 10,
+                ];
+            }
+        }
+
         return $registry[$module] ?? [];
+    }
+
+    public function hiddenPolicyFields(): array
+    {
+        return $this->getModuleFields('policies')->where('is_visible', false)->pluck('field_name')->all();
+    }
+
+    // In the AI form "premium" means gross premium. Manual forms use it for net premium.
+    public function policyInputNames(string $field, bool $ai = false): array
+    {
+        return match ($field) {
+            'premium' => [$ai ? 'net_premium' : 'premium'],
+            'total_premium' => $ai ? ['premium', 'amount'] : ['total_premium'],
+            'agent_commission' => ['agent_commission', 'agent_commission_percentage', 'agent_commission_amount'],
+            'company_commission' => ['company_commission_percentage', 'company_commission_amount'],
+            'own_commission' => ['own_commission_percentage', 'own_commission_amount'],
+            'kyc_details' => ['kyc_holder_id'],
+            default => [$field],
+        };
+    }
+
+    public function omitHiddenPolicyInputs(\Illuminate\Http\Request $request, bool $ai = false): array
+    {
+        $omitted = [];
+        foreach ($this->hiddenPolicyFields() as $field) {
+            foreach ($this->policyInputNames($field, $ai) as $input) {
+                $request->request->remove($input);
+                $request->query->remove($input);
+                $request->files->remove($input);
+                if ($request->isJson()) {
+                    $request->json()->remove($input);
+                }
+                $omitted[] = $input;
+            }
+        }
+        return $omitted;
+    }
+
+    public function visiblePolicyUpdates(array $data): array
+    {
+        $aliases = [
+            'staff_id' => ['user_id', 'staff_name'], 'sub_type_id' => ['policy_sub_type_id'],
+            'vehicle_reg_no' => ['vehicle_registration_number'], 'engine_no' => ['engine_number'],
+            'chassis_no' => ['chassis_number'], 'cc' => ['engine_capacity'],
+            'gvw' => ['gross_vehicle_weight'], 'ncb' => ['no_claim_bonus'],
+            'premium' => ['premium_amount'], 'payment_mode' => ['payment_type'], 'amount' => ['payment_amount'],
+        ];
+        foreach ($this->hiddenPolicyFields() as $field) {
+            foreach (array_merge($this->policyInputNames($field), $aliases[$field] ?? []) as $key) {
+                unset($data[$key]);
+            }
+        }
+        return $data;
     }
 
     /**
@@ -1459,7 +1545,10 @@ class FieldCustomizationService
             $order = $custom?->display_order ?? $defaultDef['default_order'];
 
             $isVisible = $isSystemRequired ? true : ($custom ? (bool) $custom->is_visible : (bool) $defaultDef['default_visible']);
-            $isRequired = $isSystemRequired ? true : ($custom ? (bool) $custom->is_required : (bool) $defaultDef['default_required']);
+            $isRequired = $isSystemRequired || ($custom ? (bool) $custom->is_required : (bool) $defaultDef['default_required']);
+            if ($module === 'policies' && !$isVisible) {
+                $isRequired = false;
+            }
             $activeLabel = filled($customLabel) ? $customLabel : $defaultDef['default_label'];
 
             $merged->put($fieldName, [

@@ -2,6 +2,11 @@
 @extends('layouts.masters')
 @section('page_title', 'Fablead AI — Upload Policy')
 @section('masters_content')
+@php
+    // Renewals have a separate comparison and mandatory term validation.
+    $hiddenPolicyFields = $renewalPolicy ? [] : app(\App\Services\FieldCustomizationService::class)->hiddenPolicyFields();
+    $isVisible = fn(string $field) => !in_array($field, $hiddenPolicyFields, true);
+@endphp
 @if($renewalPolicy)
 @php
     $renewalSourceValues = [
@@ -126,6 +131,9 @@ html[data-theme="dark"] .btn-ai-renew { background: linear-gradient(135deg, #1e4
 .ai-section-title:first-child { margin-top: 0; }
 
 /* Field confidence indicator */
+#policy_ai_form .row > [class*="col-md-"] { flex-grow: 1; min-width: 0; }
+#policy_ai_form .ai-section-title:has(+ .row):not(:has(+ .row > div)),
+#policy_ai_form .row:not(:has(> div)) { display: none !important; }
 .ai-field-wrap       { position: relative; margin-bottom: 14px; }
 .ai-field-label      { font-size: .78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
 .ai-conf-badge       { font-size: .7rem; font-weight: 700; border-radius: 10px; padding: 1px 7px; cursor: pointer; }
@@ -328,13 +336,19 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
             {{-- Stats bar --}}
             <div class="ai-form-panel mb-3">
                 <div class="ai-stats-bar">
+                    @if($isVisible('policy_type_id'))
                     <div class="ai-stat"><div class="ai-stat-label">Policy Type</div><div class="ai-stat-value" id="stat_type">—</div></div>
+                    @endif
+                    @if($isVisible('company_id'))
                     <div class="ai-stat"><div class="ai-stat-label">Insurance Co.</div><div class="ai-stat-value" id="stat_company">—</div></div>
+                    @endif
                     <div class="ai-stat"><div class="ai-stat-label">Fields Extracted</div><div class="ai-stat-value green" id="stat_extracted">0</div></div>
                     <div class="ai-stat"><div class="ai-stat-label">High Confidence</div><div class="ai-stat-value green" id="stat_high">0</div></div>
                     <div class="ai-stat"><div class="ai-stat-label">Needs Review</div><div class="ai-stat-value amber" id="stat_mid">0</div></div>
                     <div class="ai-stat"><div class="ai-stat-label">Missing</div><div class="ai-stat-value red" id="stat_missing">0</div></div>
+                    @if($isVisible('total_premium'))
                     <div class="ai-stat"><div class="ai-stat-label">Total Premium</div><div class="ai-stat-value" id="stat_premium">—</div></div>
+                    @endif
                 </div>
             </div>
 
@@ -379,6 +393,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                             <div class="ai-section-title">Policy Details</div>
                             <div class="row g-3">
 
+                                @if($isVisible('staff_id'))
                                 <div class="col-md-6">
                                     <?php $s = session(); ?>
                                     <div class="ai-field-wrap">
@@ -391,6 +406,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
@@ -399,6 +415,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                     </div>
                                 </div>
 
+                                @if($isVisible('family_group_id'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">FAMILY GROUP <span class="text-muted">(Optional)</span></div>
@@ -410,6 +427,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
@@ -422,25 +440,32 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @if($isVisible('customer_email'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">CUSTOMER EMAIL <span class="ai-conf-badge ai-conf-none" id="conf_customer_email"></span></div>
                                         <input type="email" class="form-control" name="customer_email" id="customer_email">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('customer_phone'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">CUSTOMER PHONE <span class="ai-conf-badge ai-conf-none" id="conf_customer_phone"></span></div>
                                         <input type="text" class="form-control" name="customer_phone" id="customer_phone">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('customer_address'))
                                 <div class="col-md-12">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">ADDRESS <span class="ai-conf-badge ai-conf-none" id="conf_customer_address"></span></div>
                                         <input type="text" class="form-control" name="customer_address" id="customer_address">
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('policy_type_id'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_policy_type_id">
                                         <div class="ai-field-label">POLICY TYPE <span class="text-danger">*</span> <span class="ai-conf-badge ai-conf-none" id="conf_policy_type"></span></div>
@@ -452,7 +477,9 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('sub_type_id'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">POLICY SUB TYPE <span class="text-muted">(Optional)</span></div>
@@ -464,21 +491,27 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('product_name'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">PRODUCT NAME <span class="ai-conf-badge ai-conf-none" id="conf_product_name"></span></div>
                                         <input type="text" class="form-control" name="product_name" id="product_name">
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('reference'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">REFERENCE <span class="ai-conf-badge ai-conf-none" id="conf_reference"></span></div>
                                         <input type="text" class="form-control" name="reference" id="reference" placeholder="Who referred this — pick or type">
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('business_type'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">BUSINESS <span class="ai-conf-badge ai-conf-none" id="conf_business_type"></span></div>
@@ -491,14 +524,18 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('commission_percentage'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">COMMISSION (%) <span class="ai-conf-badge ai-conf-none" id="conf_commission_percentage"></span></div>
                                         <input type="number" step="0.01" class="form-control" name="commission_percentage" id="commission_percentage" placeholder="e.g. 10">
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('segment_id'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">SEGMENT</div>
@@ -510,7 +547,9 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('company_id'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_company_id">
                                         <div class="ai-field-label">INSURANCE COMPANY <span class="text-danger">*</span> <span class="ai-conf-badge ai-conf-none" id="conf_company"></span></div>
@@ -522,7 +561,9 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('imd_company_id'))
                                 <div class="col-md-6">
                                     @php
                                         $imdCompanies = \App\Models\ImdCompany::where('status', 1)->orderBy('imd')->get();
@@ -537,7 +578,9 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
+                                @if($isVisible('branch_id'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">BRANCH</div>
@@ -549,12 +592,14 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
 
                             </div>
 
                             {{-- BROKER / AGENT DETAILS --}}
                             <div class="ai-section-title mt-4">Broker / Agent Details</div>
                             <div class="row g-3">
+                                @if($isVisible('broker_id'))
                                 <div class="col-md-12">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">MAP TO A SAVED BROKER</div>
@@ -566,104 +611,134 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('agent_name'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">BROKER / AGENT NAME <span class="ai-conf-badge ai-conf-none" id="conf_broker_name"></span></div>
                                         <input type="text" class="form-control" name="agent_name" id="agent_name">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('agent_code'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">AGENT CODE <span class="ai-conf-badge ai-conf-none" id="conf_agent_code"></span></div>
                                         <input type="text" class="form-control" name="agent_code" id="agent_code">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('agent_id'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">AGENT ID <span class="ai-conf-badge ai-conf-none" id="conf_agent_id"></span></div>
                                         <input type="text" class="form-control" name="agent_id" id="agent_id">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('broker_contact'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">BROKER CONTACT <span class="ai-conf-badge ai-conf-none" id="conf_broker_contact"></span></div>
                                         <input type="text" class="form-control" name="broker_contact" id="broker_contact">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('insurer_claim_email'))
                                 <div class="col-md-12">
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">INSURER CLAIM EMAIL <span class="ai-conf-badge ai-conf-none" id="conf_insurer_claim_email"></span></div>
                                         <input type="email" class="form-control" name="insurer_claim_email" id="insurer_claim_email">
                                     </div>
                                 </div>
+                                @endif
                             </div>
 
                             {{-- POLICY DATES --}}
                             <div class="ai-section-title">Policy Dates</div>
                             <div class="row g-3">
+                                @if($isVisible('start_date'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_start_date">
                                         <div class="ai-field-label">START DATE <span class="ai-conf-badge ai-conf-none" id="conf_start_date"></span></div>
                                         <input type="date" class="form-control" name="start_date" id="start_date">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('end_date'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_end_date">
                                         <div class="ai-field-label">END DATE <span class="ai-conf-badge ai-conf-none" id="conf_end_date"></span></div>
                                         <input type="date" class="form-control" name="end_date" id="end_date">
                                     </div>
                                 </div>
+                                @endif
                             </div>
 
                             {{-- VEHICLE DETAILS --}}
                             <div id="vehicle_section" style="display:none">
                                 <div class="ai-section-title">Vehicle Details</div>
                                 <div class="row g-3">
+                                    @if($isVisible('vehicle_reg_no'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_vehicle_reg_no">
                                             <div class="ai-field-label">REGISTRATION NUMBER <span class="text-danger">*</span> <span class="ai-conf-badge ai-conf-none" id="conf_vehicle_reg_no"></span></div>
                                             <input type="text" class="form-control" name="vehicle_reg_no" id="vehicle_reg_no">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('chassis_no'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_chassis_no">
                                             <div class="ai-field-label">CHASSIS NUMBER <span class="text-danger">*</span> <span class="ai-conf-badge ai-conf-none" id="conf_chassis_no"></span></div>
                                             <input type="text" class="form-control" name="chassis_no" id="chassis_no">
                                         </div>
                                     </div>
+                                    @endif
                                     
+                                    @if($isVisible('engine_no'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_engine_no">
                                             <div class="ai-field-label">ENGINE NUMBER <span class="ai-conf-badge ai-conf-none" id="conf_engine_no"></span></div>
                                             <input type="text" class="form-control" name="engine_no" id="engine_no">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('vehicle_make'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_vehicle_make">
                                             <div class="ai-field-label">MAKE <span class="ai-conf-badge ai-conf-none" id="conf_vehicle_make"></span></div>
                                             <input type="text" class="form-control" name="vehicle_make" id="vehicle_make">
                                         </div>
                                     </div>
+                                    @endif
                                     
+                                    @if($isVisible('vehicle_model'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_vehicle_model">
                                             <div class="ai-field-label">MODEL <span class="ai-conf-badge ai-conf-none" id="conf_vehicle_model"></span></div>
                                             <input type="text" class="form-control" name="vehicle_model" id="vehicle_model">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('variant'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_variant">
                                             <div class="ai-field-label">VARIANT <span class="ai-conf-badge ai-conf-none" id="conf_variant"></span></div>
                                             <input type="text" class="form-control" name="variant" id="variant">
                                         </div>
                                     </div>
+                                    @endif
 
+                                    @if($isVisible('year_of_manufacture'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_year_of_manufacture">
                                             <div class="ai-field-label">YEAR OF MANUFACTURE <span class="ai-conf-badge ai-conf-none" id="conf_year_of_manufacture"></span></div>
                                             <input type="number" class="form-control" name="year_of_manufacture" id="year_of_manufacture">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('fuel_type'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_fuel_type">
                                             <div class="ai-field-label">FUEL TYPE <span class="ai-conf-badge ai-conf-none" id="conf_fuel_type"></span></div>
@@ -675,42 +750,54 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                             </select>
                                         </div>
                                     </div>
+                                    @endif
 
+                                    @if($isVisible('vehicle_class'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_vehicle_class">
                                             <div class="ai-field-label">VEHICLE CLASS <span class="ai-conf-badge ai-conf-none" id="conf_vehicle_class"></span></div>
                                             <input type="text" class="form-control" name="vehicle_class" id="vehicle_class" placeholder="Enter vehicle class">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('seating_capacity'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_seating_capacity">
                                             <div class="ai-field-label">SEATING CAPACITY <span class="ai-conf-badge ai-conf-none" id="conf_seating_capacity"></span></div>
                                             <input type="number" class="form-control" name="seating_capacity" id="seating_capacity">
                                         </div>
                                     </div>
+                                    @endif
                                     
+                                    @if($isVisible('vehicle_color'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_vehicle_color">
                                             <div class="ai-field-label">COLOR <span class="ai-conf-badge ai-conf-none" id="conf_vehicle_color"></span></div>
                                             <input type="text" class="form-control" name="vehicle_color" id="vehicle_color" placeholder="Enter color">
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
 
                                 <div class="ai-section-title mt-4">Coverage Details</div>
                                 <div class="row g-3">
+                                    @if($isVisible('vehicle_idv'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_vehicle_idv">
                                             <div class="ai-field-label">IDV (INSURED DECLARED VALUE ₹) <span class="ai-conf-badge ai-conf-none" id="conf_vehicle_idv"></span></div>
                                             <input type="number" step="0.01" class="form-control" name="vehicle_idv" id="vehicle_idv">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('ncb'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_ncb">
                                             <div class="ai-field-label">NCB % <span class="ai-conf-badge ai-conf-none" id="conf_ncb"></span></div>
                                             <input type="text" class="form-control" name="ncb" id="ncb">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('coverage_type'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_coverage_type">
                                             <div class="ai-field-label">COVERAGE TYPE <span class="ai-conf-badge ai-conf-none" id="conf_coverage_type"></span></div>
@@ -722,34 +809,43 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                             </select>
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('tp_end_date'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_tp_end_date">
                                             <div class="ai-field-label">TP END DATE <span class="ai-conf-badge ai-conf-none" id="conf_tp_end_date"></span></div>
                                             <input type="date" class="form-control" name="tp_end_date" id="tp_end_date">
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
 
                                 <div class="ai-section-title mt-4">Hypothecation (If Financed)</div>
                                 <div class="row g-3">
+                                    @if($isVisible('financier_name'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_financier_name">
                                             <div class="ai-field-label">FINANCIER NAME <span class="ai-conf-badge ai-conf-none" id="conf_financier_name"></span></div>
                                             <input type="text" class="form-control" name="financier_name" id="financier_name" placeholder="NA">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('financier_branch'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_financier_branch">
                                             <div class="ai-field-label">BRANCH <span class="ai-conf-badge ai-conf-none" id="conf_financier_branch"></span></div>
                                             <input type="text" class="form-control" name="financier_branch" id="financier_branch" placeholder="Enter branch">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('agreement_number'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_agreement_number">
                                             <div class="ai-field-label">AGREEMENT NUMBER <span class="ai-conf-badge ai-conf-none" id="conf_agreement_number"></span></div>
                                             <input type="text" class="form-control" name="agreement_number" id="agreement_number" placeholder="Enter agreement number">
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
                             </div>
 
@@ -757,38 +853,49 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                             <div id="health_section" style="display:none">
                                 <div class="ai-section-title">Health / Policy Details</div>
                                 <div class="row g-3">
+                                    @if($isVisible('sum_assured'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_sum_assured">
                                             <div class="ai-field-label">SUM ASSURED <span class="ai-conf-badge ai-conf-none" id="conf_sum_assured"></span></div>
                                             <input type="number" step="0.01" class="form-control" name="sum_assured" id="sum_assured">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('waiting_period'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_waiting_period">
                                             <div class="ai-field-label">WAITING PERIOD <span class="ai-conf-badge ai-conf-none" id="conf_waiting_period"></span></div>
                                             <input type="text" class="form-control" name="waiting_period" id="waiting_period">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('room_rent_limit'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_room_rent_limit">
                                             <div class="ai-field-label">ROOM RENT LIMIT <span class="ai-conf-badge ai-conf-none" id="conf_room_rent_limit"></span></div>
                                             <input type="text" class="form-control" name="room_rent_limit" id="room_rent_limit">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('deductible'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_deductible">
                                             <div class="ai-field-label">DEDUCTIBLE / CO-PAYMENT <span class="ai-conf-badge ai-conf-none" id="conf_deductible"></span></div>
                                             <input type="text" class="form-control" name="deductible" id="deductible">
                                         </div>
                                     </div>
+                                    @endif
+                                    @if($isVisible('maturity_date'))
                                     <div class="col-md-6">
                                         <div class="ai-field-wrap" id="wrap_maturity_date">
                                             <div class="ai-field-label">MATURITY DATE <span class="ai-conf-badge ai-conf-none" id="conf_maturity_date"></span></div>
                                             <input type="date" class="form-control" name="maturity_date" id="maturity_date">
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
 
+                                @if($isVisible('covered_members'))
                                 <div class="ai-section-title mt-4 d-flex justify-content-between align-items-center">
                                     <span>Covered Members</span>
                                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addCoveredMember()">
@@ -800,17 +907,21 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                 </div>
                                 <p class="small text-muted"><i class="bi bi-people me-1" aria-hidden="true"></i>When family members are covered, saving creates or reuses this customer's family group and adds these reviewed members. Existing family details are preserved. For multiple groups, select the correct family group above.</p>
                                 <input type="hidden" name="covered_members" id="covered_members_input">
+                                @endif
                             </div>
 
                             {{-- PREMIUM BREAKDOWN --}}
                             <div class="ai-section-title">Premium Breakdown</div>
                             <div class="row g-3 mb-4">
+                                @if($isVisible('premium_own_damage'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_premium_own_damage">
                                         <div class="ai-field-label">TOTAL OWN DAMAGE (A) <span class="ai-conf-badge ai-conf-none" id="conf_premium_own_damage"></span> <span id="note_premium_own_damage" style="font-size: 11px; float: right; font-weight: normal;"></span></div>
                                         <input type="number" step="0.01" class="form-control" name="premium_own_damage" id="premium_own_damage">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('premium_liability'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_premium_liability">
                                         <div class="ai-field-label">TOTAL LIABILITY (B) <span class="ai-conf-badge ai-conf-none" id="conf_premium_liability"></span> <span id="note_premium_liability" style="font-size: 11px; float: right; font-weight: normal;"></span></div>
@@ -818,24 +929,32 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         <a href="#" class="small text-muted text-decoration-none mt-1 d-block" onclick="addCoveredAddon({cover_name: 'PA (Personal Accident) cover'}); return false;">+ Add PA (Personal Accident) cover</a>
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('addons_premium'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_addons_premium">
                                         <div class="ai-field-label">ADD-ONS (WITHIN OD) <span class="ai-conf-badge ai-conf-none" id="conf_addons_premium"></span> <span id="note_addons_premium" style="font-size: 11px; float: right; font-weight: normal;"></span></div>
                                         <input type="number" step="0.01" class="form-control" name="addons_premium" id="addons_premium">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('premium'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_net_premium">
                                         <div class="ai-field-label">NET PREMIUM (A + B) <span class="ai-conf-badge ai-conf-none" id="conf_net_premium"></span> <span id="note_net_premium" style="font-size: 11px; float: right; font-weight: normal;"></span></div>
                                         <input type="number" step="0.01" class="form-control" name="net_premium" id="net_premium">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('tax_amount'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_tax_amount">
                                         <div class="ai-field-label">GST / TAX <span class="text-muted">(Optional)</span> <span class="ai-conf-badge ai-conf-none" id="conf_tax_amount"></span> <span id="note_tax_amount" style="font-size: 11px; float: right; font-weight: normal;"></span></div>
                                         <input type="number" step="0.01" min="0" class="form-control" name="tax_amount" id="tax_amount">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('total_premium'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_premium">
                                         <div class="ai-field-label">TOTAL (INCL. GST) <span class="text-danger">*</span> <span class="ai-conf-badge ai-conf-none" id="conf_premium"></span> <span id="note_premium" style="font-size: 11px; float: right; font-weight: normal;"></span></div>
@@ -843,9 +962,11 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                     </div>
                                     <input type="hidden" name="amount" id="amount"> <!-- Kept for backward compatibility if needed by js -->
                                 </div>
+                                @endif
                             </div>
 
                             {{-- ADD-ON COVERS --}}
+                            @if($isVisible('addon_covers'))
                             <div id="addon_covers_section" style="display:none">
                                 <div class="ai-section-title mt-4 d-flex justify-content-between align-items-center">
                                     <span>Add-on Covers</span>
@@ -857,11 +978,13 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                     <!-- Dynamic addons added here -->
                                 </div>
                                 <input type="hidden" name="addon_covers" id="addon_covers_input">
+                            @endif
                             </div>
 
                             {{-- PAYMENT & OTHERS --}}
                             <div class="ai-section-title mt-4">Payment &amp; Others</div>
                             <div class="row g-3">
+                                @if($isVisible('payment_mode'))
                                 <div class="col-md-4">
                                     <div class="ai-field-wrap" id="wrap_payment_mode">
                                         <div class="ai-field-label">PAYMENT TYPE <span class="ai-conf-badge ai-conf-none" id="conf_payment_mode"></span></div>
@@ -872,12 +995,16 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('payment_date'))
                                 <div class="col-md-4">
                                     <div class="ai-field-wrap" id="wrap_payment_date">
                                         <div class="ai-field-label">PAYMENT DATE <span class="ai-conf-badge ai-conf-none" id="conf_payment_date"></span></div>
                                         <input type="date" class="form-control" name="payment_date" id="payment_date">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('commissionable_on'))
                                 <div class="col-md-4">
                                     <div class="ai-field-wrap" id="wrap_commissionable_on">
                                         <div class="ai-field-label">COMMISSIONABLE ON</div>
@@ -888,29 +1015,36 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         </select>
                                     </div>
                                 </div>
+                                @endif
                             </div>
 
                             {{-- NOMINEE --}}
                             <div class="ai-section-title">Nominee</div>
                             <div class="row g-3">
+                                @if($isVisible('nominee_name'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_nominee_name">
                                         <div class="ai-field-label">NOMINEE NAME <span class="ai-conf-badge ai-conf-none" id="conf_nominee_name"></span></div>
                                         <input type="text" class="form-control" name="nominee_name" id="nominee_name">
                                     </div>
                                 </div>
+                                @endif
+                                @if($isVisible('nominee_contact'))
                                 <div class="col-md-6">
                                     <div class="ai-field-wrap" id="wrap_nominee_contact">
                                         <div class="ai-field-label">NOMINEE CONTACT <span class="ai-conf-badge ai-conf-none" id="conf_nominee_contact"></span></div>
                                         <input type="text" class="form-control" name="nominee_contact" id="nominee_contact">
                                     </div>
                                 </div>
+                                @endif
                             </div>
 
+                            @if($isVisible('remarks'))
                             <div class="ai-section-title">Remarks</div>
                             <div class="ai-field-wrap">
                                 <textarea class="form-control" name="remarks" id="remarks" rows="2" placeholder="Additional notes or AI remarks…"></textarea>
                             </div>
+                            @endif
 
                         </div>{{-- /form-body --}}
                     </form>
@@ -954,10 +1088,14 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                 <div class="bg-white border rounded p-3 text-start mb-4" style="max-width:320px;margin:0 auto">
                     <div class="small text-muted">Policy Number</div>
                     <div class="fw-bold" id="success_policy_number">—</div>
+                    @if($isVisible('company_id'))
                     <div class="small text-muted mt-2">Insurance Company</div>
                     <div class="fw-bold" id="success_company">—</div>
+                    @endif
+                    @if($isVisible('policy_type_id'))
                     <div class="small text-muted mt-2">Policy Type</div>
                     <div class="fw-bold" id="success_type">—</div>
+                    @endif
                 </div>
                 <div class="d-flex gap-3 justify-content-center flex-wrap">
                     <a id="aiSuccessJson" class="btn-ai-outline btn" target="_blank" rel="noopener" hidden><i class="bi bi-braces me-1" aria-hidden="true"></i>View extraction JSON</a>
@@ -1383,11 +1521,11 @@ function fillForm(data) {
     var type = (data.policy_type_detected || '').toLowerCase();
     if (type === 'motor') {
         document.getElementById('vehicle_section').style.display = '';
-        document.getElementById('addon_covers_section').style.display = '';
+        $('#addon_covers_section').show();
         document.getElementById('health_section').style.display = 'none';
     } else if (['health','fire','marine','burglary','life','travel','personal accident'].includes(type)) {
         document.getElementById('vehicle_section').style.display = 'none';
-        document.getElementById('addon_covers_section').style.display = 'none';
+        $('#addon_covers_section').hide();
         document.getElementById('health_section').style.display = '';
     }
 
@@ -1430,15 +1568,15 @@ function updateStats(data) {
         }
     });
 
-    document.getElementById('stat_type').textContent = data.policy_type_detected || '—';
-    document.getElementById('stat_company').textContent = r.company_name || (f.insurance_company ? f.insurance_company.value : null) || '—';
+    $('#stat_type').text( data.policy_type_detected || '—');
+    $('#stat_company').text( r.company_name || (f.insurance_company ? f.insurance_company.value : null) || '—');
     document.getElementById('stat_extracted').textContent = extracted;
     document.getElementById('stat_high').textContent = high;
     document.getElementById('stat_mid').textContent = mid;
     document.getElementById('stat_missing').textContent = missing;
 
     var total = f.total_premium ? f.total_premium.value : null;
-    document.getElementById('stat_premium').textContent = total ? '₹' + parseFloat(total).toLocaleString('en-IN') : '—';
+    $('#stat_premium').text( total ? '₹' + parseFloat(total).toLocaleString('en-IN') : '—');
 
     var overallConf = data.confidence_overall || 0;
     var badge = document.getElementById('overall_conf_badge');
@@ -1470,7 +1608,8 @@ function runValidations(data) {
 
         // Net Premium Check
         var calculatedNet = od + tp + addons;
-        if (Math.abs(calculatedNet - net) > 2 && net > 0) {
+        const hasBreakdown = $('#premium_own_damage, #premium_liability, #addons_premium').length === 3;
+        if (hasBreakdown && Math.abs(calculatedNet - net) > 2 && net > 0) {
             // Check if maybe Addons are already inside OD
             if (Math.abs((od + tp) - net) <= 2) {
                 $('#note_net_premium').text('OD + Liability = ₹' + net).addClass('text-muted');
@@ -1479,16 +1618,16 @@ function runValidations(data) {
                 errors.push(`OD (₹${od}) + TP (₹${tp}) + Add-ons (₹${addons}) = ₹${calculatedNet}, but net premium extracted as ₹${net} — please verify the premium schedule.`);
                 $('#net_premium').addClass('is-invalid border-danger');
             }
-        } else if (net > 0) {
+        } else if (hasBreakdown && net > 0) {
             $('#note_net_premium').text('✓ looks right').addClass('text-success');
         }
 
         // Total Premium Check
         var calculatedTotal = net + gst;
-        if (Math.abs(calculatedTotal - total) > 2 && total > 0 && net > 0) {
+        if ($('#tax_amount').length && Math.abs(calculatedTotal - total) > 2 && total > 0 && net > 0) {
             errors.push(`Net Premium (₹${net}) + GST (₹${gst}) = ₹${calculatedTotal}, but Total Premium extracted as ₹${total}.`);
             $('#premium').addClass('is-invalid border-danger');
-        } else if (total > 0 && net > 0) {
+        } else if ($('#tax_amount').length && total > 0 && net > 0) {
             $('#note_premium').text('✓ looks right').addClass('text-success');
         }
     }
@@ -1513,6 +1652,7 @@ function runValidations(data) {
     var requiredMotorFields = ['vehicle_reg_no', 'chassis_no'];
     if (isMotor) {
         requiredMotorFields.forEach(function(fieldId) {
+            if (!document.getElementById(fieldId)) return;
             var val = $('#' + fieldId).val();
             if (!val || val.trim() === '') {
                 var $label = $('#wrap_' + fieldId + ' .ai-field-label');
@@ -1670,14 +1810,16 @@ document.getElementById('btn_confirm_save').addEventListener('click', function()
             return;
         }
         if (res.status) {
+            @if($isVisible('family_group_id'))
             var familySummary = document.getElementById('success_family_group');
             familySummary.hidden = !res.family_group_id;
             familySummary.textContent = res.family_group_id ? 'Covered members saved to ' + res.family_group_name + '.' : '';
             var familyButton = document.getElementById('btn_view_family_group');
             if (familyButton) familyButton.style.display = res.family_group_id ? '' : 'none';
+            @endif
             document.getElementById('success_policy_number').textContent = res.policy_number || '—';
-            document.getElementById('success_company').textContent = $('#company_id option:selected').text() || '—';
-            document.getElementById('success_type').textContent = $('#policy_type_id option:selected').text() || '—';
+            $('#success_company').text( $('#company_id option:selected').text() || '—');
+            $('#success_type').text( $('#policy_type_id option:selected').text() || '—');
             var viewUrl = BASE_URL.replace(/\/+$/, '') + '/view-policy/' + res.policy_id;
             document.getElementById('btn_view_policy').href = viewUrl;
             showState('success');

@@ -139,7 +139,7 @@
                             <div class="row">
                                 <!-- Policy Holder -->
                                 @if($isVisible('policy_number', true))
-                                <div class="mb-3 col-lg-4">
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label for="policy_number" class="form-label">{{ $fieldLabel('policy_number', 'Policy Number') }} @if($isRequired('policy_number', true))<span class="text-danger">*</span>@endif</label>
                                     <input type="text" class="form-control" name="policy_number" id="policy_number" value="<?= $policy['policy_number_no'] ?? '' ?>" placeholder="{{ $fieldLabel('policy_number', 'Enter policy number') }}">
                                     <div class="invalid-feedback" id="policy_number_err"></div>
@@ -147,7 +147,8 @@
                                 @endif
 
                                 <!-- Agent Field with Dropdown from Profile & Edit Pencil Button -->
-                                <div class="mb-3 col-lg-4">
+                                @if($isVisible('agent_name'))
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="agent_name">Agent <span class="text-muted small">(Optional)</span></label>
                                     <div class="d-flex gap-2">
                                         <div style="flex: 1;">
@@ -177,12 +178,14 @@
                                     </div>
                                     <div class="invalid-feedback" id="agent_name_err"></div>
                                 </div>
+                                @endif
 
                                 <?php
                                 $session = session();
 
                                 if ($session->get("user_role") == 3) {  ?>
-                                    <div class="mb-3 col-lg-4">
+                                    @if($isVisible('staff_id'))
+                                    <div class="mb-3 flex-grow-1 col-lg-4">
                                         <label class="form-label" for="staff_id">{{ $fieldLabel('staff_id', 'Staff / Sub-Agent Name') }} @if($isRequired('staff_id', false))<span class="text-danger">*</span>@endif</label>
                                         <select class="form-control" name="staff_id" id="staff_id">
                                             <!-- <option value="">-- Select Staff --</option> -->
@@ -196,10 +199,12 @@
                                         </select>
                                         <div class="invalid-feedback" id="staff_id_err"></div>
                                     </div>
+                                    @endif
                                 <?php } ?>
                                 <?php if ($session->get("user_role") == 1): ?>
                                     <?php $currentUserId = $session->get('id'); ?>
-                                    <div class="mb-3 col-lg-4">
+                                    @if($isVisible('staff_id'))
+                                    <div class="mb-3 flex-grow-1 col-lg-4">
                                         <label class="form-label" for="staff_id">{{ $fieldLabel('staff_id', 'Staff / Sub-Agent Name') }} @if($isRequired('staff_id', false))<span class="text-danger">*</span>@endif</label>
                                         <select class="form-control" name="staff_id" id="staff_id">
                                             <?php foreach ($staffs as $staff): ?>
@@ -212,10 +217,11 @@
                                         </select>
                                         <div class="invalid-feedback" id="staff_id_err"></div>
                                     </div>
+                                    @endif
                                 <?php endif; ?>
 
                                 @if($isVisible('family_group_id', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="family_group_id">{{ $fieldLabel('family_group_id', 'Family Group') }} @if($isRequired('family_group_id', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -237,7 +243,7 @@
                                 @endif
 
                                 @if($isVisible('user_id', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="user_id">{{ $fieldLabel('user_id', 'Policy Holder Name') }} @if($isRequired('user_id', true))<span class="text-danger">*</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -257,7 +263,7 @@
                                 @endif
 
                                 @if($isVisible('policy_type_id', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="policy_type_id">{{ $fieldLabel('policy_type_id', 'Policy Type') }} @if($isRequired('policy_type_id', true))<span class="text-danger">*</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -277,7 +283,7 @@
                                 @endif
 
                                 @if($isVisible('sub_type_id', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="sub_type_id">{{ $fieldLabel('sub_type_id', 'Policy Sub Type') }} @if($isRequired('sub_type_id', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -298,7 +304,7 @@
 
                                 <!-- Segment -->
                                 @if($isVisible('segment_id', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="segment_id">{{ $fieldLabel('segment_id', 'Segment') }} @if($isRequired('segment_id', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -319,7 +325,7 @@
 
                                 <!-- Company -->
                                 @if($isVisible('company_id', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="company_id">{{ $fieldLabel('company_id', 'Insurance Company') }} @if($isRequired('company_id', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -343,25 +349,30 @@
                                             }
                                         }
                                     @endphp
+                                    @if($isVisible('company_commission'))
                                     <div id="company_comm_badge_wrap" class="mt-1 small fw-semibold text-primary" style="{{ !empty($selectedCompanyComm) ? '' : 'display: none;' }}">
                                         <i class="fa-solid fa-percent me-1"></i>Company Commission: <span id="company_comm_badge_val" class="badge bg-primary text-white">{{ $selectedCompanyComm }}%</span>
                                     </div>
+                                    @endif
                                     <div class="invalid-feedback d-block text-danger small mt-1" id="company_err"></div>
                                 </div>
                                 @endif
 
                                 <!-- Login Date -->
-                                <div class="mb-3 col-lg-6">
+                                @if($isVisible('login_date'))
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="login_date">Login Date <span class="text-muted small">(Optional)</span></label>
                                     <input type="date" class="form-control" name="login_date" id="login_date" value="{{ !empty($policy['created_at']) ? date('Y-m-d', strtotime($policy['created_at'])) : '' }}" data-allow-past-date="true">
                                 </div>
+                                @endif
 
                                 <!-- Companies (IMD) -->
                                 @php
                                     $imdCompanies = \App\Models\ImdCompany::where('status', 1)->orderBy('imd')->get();
                                     $selectedImdId = $policy['imd_company_id'] ?? old('imd_company_id');
                                 @endphp
-                                <div class="mb-3 col-lg-6">
+                                @if($isVisible('imd_company_id'))
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="imd_company_id">IMD <span class="text-muted small">(Optional)</span></label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -376,9 +387,10 @@
                                     </div>
                                     <div class="invalid-feedback d-block text-danger small mt-1" id="imd_company_err"></div>
                                 </div>
+                                @endif
 
                                 @if($isVisible('branch_id', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="branch_id">{{ $fieldLabel('branch_id', 'Branch') }} @if($isRequired('branch_id', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -407,10 +419,6 @@
 
                             </div>
 
-                            <div class="row">
-
-                                
-                        </div>
 
                         <!-- Step 2: Policy Dates & Nominee -->
                         <div class="step step-2 d-none">
@@ -420,7 +428,7 @@
                             <div id="vehicle_fields" class="insurance-fields <?= $isVehiclePolicy ? '' : 'd-none' ?>">
                                 <div class="row">
                                     @if($isVisible('vehicle_reg_no', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="vehicle_reg_no" class="form-label">{{ $fieldLabel('vehicle_reg_no', 'Vehicle Registration Number') }} @if($isRequired('vehicle_reg_no', true))<span class="text-danger">*</span>@endif</label>
                                         <input type="text" class="form-control" name="vehicle_reg_no" id="vehicle_reg_no" value="<?= esc($vehicle['vehicle_reg_no'] ?? '') ?>">
                                         <div class="invalid-feedback" id="vehicle_reg_no_err"></div>
@@ -428,7 +436,7 @@
                                     @endif
 
                                     @if($isVisible('vehicle_model', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="vehicle_model" class="form-label">{{ $fieldLabel('vehicle_model', 'Vehicle Model') }} @if($isRequired('vehicle_model', true))<span class="text-danger">*</span>@endif</label>
                                         <input type="text" class="form-control" name="vehicle_model" id="vehicle_model" value="<?= esc($vehicle['vehicle_model'] ?? '') ?>">
                                         <div class="invalid-feedback" id="vehicle_model_err"></div>
@@ -436,7 +444,7 @@
                                     @endif
 
                                     @if($isVisible('engine_no', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="engine_no" class="form-label">{{ $fieldLabel('engine_no', 'Engine Number') }} @if($isRequired('engine_no', true))<span class="text-danger">*</span>@endif</label>
                                         <input type="text" class="form-control" name="engine_no" id="engine_no" value="<?= esc($vehicle['engine_no'] ?? '') ?>">
                                         <div class="invalid-feedback" id="engine_no_err"></div>
@@ -444,7 +452,7 @@
                                     @endif
 
                                     @if($isVisible('chassis_no', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="chassis_no" class="form-label">{{ $fieldLabel('chassis_no', 'Chassis Number') }} @if($isRequired('chassis_no', true))<span class="text-danger">*</span>@endif</label>
                                         <input type="text" class="form-control" name="chassis_no" id="chassis_no" value="<?= esc($vehicle['chassis_no'] ?? '') ?>">
                                         <div class="invalid-feedback" id="chassis_no_err"></div>
@@ -452,7 +460,7 @@
                                     @endif
 
                                     @if($isVisible('fuel_type', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="fuel_type" class="form-label">{{ $fieldLabel('fuel_type', 'Fuel Type') }} @if($isRequired('fuel_type', true))<span class="text-danger">*</span>@endif</label>
                                         <select class="form-control" name="fuel_type" id="fuel_type">
                                             <option value="">-- {{ $fieldLabel('fuel_type', 'Select Fuel Type') }} --</option>
@@ -465,7 +473,7 @@
                                     @endif
 
                                     @if($isVisible('cc', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="cc" class="form-label">{{ $fieldLabel('cc', 'Engine Capacity (CC)') }} @if($isRequired('cc', false))<span class="text-danger">*</span>@endif</label>
                                         <input type="number" class="form-control" name="cc" id="cc" value="<?= esc($vehicle['cc'] ?? '') ?>">
                                         <div class="invalid-feedback" id="cc_err"></div>
@@ -473,7 +481,7 @@
                                     @endif
 
                                     @if($isVisible('gvw', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="gvw" class="form-label">{{ $fieldLabel('gvw', 'Gross Vehicle Weight (GVW)') }} @if($isRequired('gvw', false))<span class="text-danger">*</span>@endif</label>
                                         <input type="number" class="form-control" name="gvw" id="gvw" value="<?= esc($vehicle['gvw'] ?? '') ?>">
                                         <div class="invalid-feedback" id="gvw_err"></div>
@@ -481,7 +489,7 @@
                                     @endif
 
                                     @if($isVisible('ncb', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="ncb" class="form-label">{{ $fieldLabel('ncb', 'No Claim Bonus') }} @if($isRequired('ncb', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                         <input type="text" class="form-control" name="ncb" id="ncb" value="<?= esc($vehicle['ncb'] ?? '') ?>">
                                         <div class="invalid-feedback" id="ncb_err"></div>
@@ -489,7 +497,7 @@
                                     @endif
 
                                     @if($isVisible('year_of_manufacture', true))
-                                    <div class="mb-3 col-lg-6">
+                                    <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="year_of_manufacture" class="form-label">{{ $fieldLabel('year_of_manufacture', 'Year of Manufacture') }} @if($isRequired('year_of_manufacture', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                         <input type="number" class="form-control" name="year_of_manufacture" id="year_of_manufacture" value="<?= esc($vehicle['year_of_manufacture'] ?? '') ?>">
                                         <div class="invalid-feedback" id="year_of_manufacture_err"></div>
@@ -501,7 +509,7 @@
                             <!-- Policy Mode, Start/End Dates -->
                             <div class="row">
                                 @if($isVisible('policy_mode', true))
-                                <div class="mb-3 col-lg-4">
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="policy_mode">{{ $fieldLabel('policy_mode', 'Payment Mode') }} @if($isRequired('policy_mode', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <select class="form-control" name="policy_mode" id="policy_mode">
                                         <?php $modes = ['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly']; ?>
@@ -513,7 +521,7 @@
                                 @endif
 
                                 @if($isVisible('start_date', true))
-                                <div class="mb-3 col-lg-4">
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="start_date">{{ $fieldLabel('start_date', 'Start Date') }} @if($isRequired('start_date', false))<span class="text-danger">*</span>@endif</label>
                                     <input type="date" class="form-control" name="start_date" id="start_date" value="<?= $policy['start_date']; ?>" data-allow-past-date="true">
                                     <span id="start_date_err" class="text-danger"></span>
@@ -521,7 +529,7 @@
                                 @endif
 
                                 @if($isVisible('end_date', true))
-                                <div class="mb-3 col-lg-4">
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="end_date">{{ $fieldLabel('end_date', 'End Date') }} @if($isRequired('end_date', false))<span class="text-danger">*</span>@endif</label>
                                     <input type="date" class="form-control" name="end_date" id="end_date" value="<?= $policy['end_date']; ?>" data-allow-past-date="true">
                                     <span id="end_date_err" class="text-danger"></span>
@@ -532,7 +540,7 @@
                             <!-- Nominee Details -->
                             <div class="row">
                                 @if($isVisible('nominee_name', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="nominee_name">{{ $fieldLabel('nominee_name', 'Nominee Name') }} @if($isRequired('nominee_name', false))<span class="text-danger">*</span>@endif</label>
                                     <input type="text" class="form-control" name="nominee_name" id="nominee_name" value="<?= esc($policy['nominee_name']); ?>">
                                     <span id="nominee_name_err" class="text-danger"></span>
@@ -540,7 +548,7 @@
                                 @endif
 
                                 @if($isVisible('nominee_contact', true))
-                                <div class="mb-3 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="nominee_contact">{{ $fieldLabel('nominee_contact', 'Nominee Contact No.') }} @if($isRequired('nominee_contact', false))<span class="text-danger">*</span>@endif</label>
                                     <input type="text" class="form-control" name="nominee_contact" id="nominee_contact" value="<?= esc($policy['nominee_contact']); ?>">
                                     <span id="nominee_contact_err" class="text-danger"></span>
@@ -555,7 +563,7 @@
                             <div class="row">
                                 <!-- Sum Assured (hidden for vehicle) -->
                                 @if($isVisible('sum_assured', true))
-                                <div class="mb-3 col-lg-4 non-vehicle-field <?= $isVehiclePolicy ? 'd-none' : '' ?>">
+                                <div class="mb-3 flex-grow-1 col-lg-4 non-vehicle-field <?= $isVehiclePolicy ? 'd-none' : '' ?>">
                                     <label class="form-label" for="sum_assured">{{ $fieldLabel('sum_assured', 'Sum Assured') }} @if($isRequired('sum_assured', true))<span class="text-danger">*</span>@endif</label>
                                     <input type="number" step="0.01" class="form-control" name="sum_assured" id="sum_assured" value="<?= esc($policy['sum_assured']); ?>">
                                     <span id="sum_assured_err" class="text-danger"></span>
@@ -564,20 +572,22 @@
 
                                 <!-- Vehicle IDV (only for vehicle) -->
                                 @if($isVisible('vehicle_idv', true))
-                                <div class="mb-3 col-lg-4 vehicle-only-field <?= $isVehiclePolicy ? '' : 'd-none' ?>">
+                                <div class="mb-3 flex-grow-1 col-lg-4 vehicle-only-field <?= $isVehiclePolicy ? '' : 'd-none' ?>">
                                     <label class="form-label" for="vehicle_idv">{{ $fieldLabel('vehicle_idv', 'Vehicle IDV') }} @if($isRequired('vehicle_idv', true))<span class="text-danger">*</span>@endif</label>
                                     <input type="number" step="0.01" class="form-control" name="vehicle_idv" id="vehicle_idv" value="<?= esc($policy['vehicle_idv'] ?? ''); ?>">
                                     <span id="vehicle_idv_err" class="text-danger"></span>
                                 </div>
                                 @endif
 
-                                <div class="mb-3 col-lg-4">
+                                @if($isVisible('total_premium'))
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="total_premium">Total Premium <span class="text-muted small">(Optional)</span></label>
                                     <input type="number" step="0.01" class="form-control" name="total_premium" id="total_premium" value="<?= esc($policy['total_premium'] ?? ''); ?>">
                                 </div>
+                                @endif
 
                                 @if($isVisible('premium', true))
-                                <div class="mb-3 col-lg-4">
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="premium">{{ $fieldLabel('premium', 'Net Premium Amount') }} @if($isRequired('premium', true))<span class="text-danger">*</span>@endif</label>
                                     <input type="number" step="0.01" class="form-control" name="premium" id="premium" value="<?= esc($policy['premium_amount']); ?>">
                                     <span id="premium_err" class="text-danger"></span>
@@ -586,18 +596,22 @@
 
                             </div>
                             <div class="row">
-                                <div class="mb-3 col-lg-3">
+                                @if($isVisible('premium_own_damage'))
+                                <div class="mb-3 flex-grow-1 col-lg-3">
                                     <label class="form-label" for="premium_own_damage">OD (On damage) <span class="text-muted small">(Optional)</span></label>
                                     <input type="number" step="0.01" min="0" class="form-control" name="premium_own_damage" id="premium_own_damage" value="<?= esc(old('premium_own_damage', $policy['premium_own_damage'] ?? '')); ?>">
                                 </div>
+                                @endif
 
-                                <div class="mb-3 col-lg-3">
+                                @if($isVisible('premium_liability'))
+                                <div class="mb-3 flex-grow-1 col-lg-3">
                                     <label class="form-label" for="premium_liability">TP (third party) <span class="text-muted small">(Optional)</span></label>
                                     <input type="number" step="0.01" min="0" class="form-control" name="premium_liability" id="premium_liability" value="<?= esc(old('premium_liability', $policy['premium_liability'] ?? '')); ?>">
                                 </div>
+                                @endif
 
                                 @if($isVisible('tax_amount', true))
-                                <div class="mb-3 col-lg-3">
+                                <div class="mb-3 flex-grow-1 col-lg-3">
                                     <label class="form-label" for="tax_amount">{{ $fieldLabel('tax_amount', 'Tax Amount') }} @if($isRequired('tax_amount', false))<span class="text-danger">*</span>@endif</label>
                                     <input type="number" step="0.01" class="form-control" name="tax_amount" id="tax_amount" value="<?= esc($policy['tax_amount']); ?>">
                                     <span id="tax_amount_err" class="text-danger"></span>
@@ -605,7 +619,7 @@
                                 @endif
 
                                 @if($isVisible('payment_date', true))
-                                <div class="mb-3 col-lg-3">
+                                <div class="mb-3 flex-grow-1 col-lg-3">
                                     <label class="form-label" for="payment_date">{{ $fieldLabel('payment_date', 'Payment Date') }} @if($isRequired('payment_date', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <input type="date" class="form-control" name="payment_date" id="payment_date" value="<?= $policy['payment_date']; ?>" data-allow-past-date="true">
                                     <span id="payment_date_err" class="text-danger"></span>
@@ -615,15 +629,18 @@
 
                             <!-- CNG/LPG Unit (only for vehicle) -->
                             <div class="row vehicle-only-field <?= $isVehiclePolicy ? '' : 'd-none' ?>">
-                                <div class="mb-3 col-lg-6">
+                                @if($isVisible('cng_lpg_unit'))
+                                <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="cng_lpg_unit">CNG/LPG Unit</label>
                                     <input type="text" class="form-control" name="cng_lpg_unit" id="cng_lpg_unit" value="<?= esc($policy['CNG_LPG'] ?? ''); ?>" placeholder="Enter CNG/LPG unit details">
                                     <span id="cng_lpg_unit_err" class="text-danger"></span>
                                 </div>
+                                @endif
                             </div>
 
                             <div class="row">
-                                <div class="mb-3 col-lg-3">
+                                @if($isVisible('payment_mode'))
+                                <div class="mb-3 flex-grow-1 col-lg-3">
                                     <label class="form-label" for="payment_mode">Payment Type <span class="text-muted small">(Optional)</span></label>
                                     <select class="form-control" name="payment_mode" id="payment_mode">
                                         <option value="">-- Select Payment Type --</option>
@@ -634,12 +651,16 @@
                                     </select>
                                     <span id="payment_mode_err" class="text-danger"></span>
                                 </div>
-                                <div class="mb-3 col-lg-3">
+                                @endif
+                                @if($isVisible('amount'))
+                                <div class="mb-3 flex-grow-1 col-lg-3">
                                     <label class="form-label" for="amount">Payment Amount <span class="text-muted small">(Optional)</span></label>
                                     <input type="number" step="0.01" class="form-control" name="amount" id="amount" value="<?= esc($policy['payment_amount']); ?>">
                                     <span id="amount_err" class="text-danger"></span>
                                 </div>
-                                <div class="mb-3 col-lg-3">
+                                @endif
+                                @if($isVisible('commissionable_on'))
+                                <div class="mb-3 flex-grow-1 col-lg-3">
                                     <label class="form-label" for="commissionable_on">Commissionable On <span class="text-muted small">(Optional)</span></label>
                                     @php $commOnVal = old('commissionable_on', $policy['commissionable_on'] ?? ''); @endphp
                                     <select class="form-control" name="commissionable_on" id="commissionable_on">
@@ -650,19 +671,23 @@
                                     </select>
                                     <span id="commissionable_on_err" class="text-danger"></span>
                                 </div>
-                                <div class="mb-3 col-lg-3">
+                                @endif
+                                @if($isVisible('commissionable_premium'))
+                                <div class="mb-3 flex-grow-1 col-lg-3">
                                     <label class="form-label" for="commissionable_premium">Commissionable Premium</label>
                                     <input type="number" step="0.01" class="form-control bg-light" name="commissionable_premium" id="commissionable_premium" readonly value="0.00">
                                 </div>
+                                @endif
                             </div>
 
-                            @if($isVisible('agent_commission', true))
+                            @if($isVisible('company_commission') || $isVisible('agent_commission') || $isVisible('own_commission'))
                             <!-- Commission Distribution Section -->
                             <div class="row">
                                 <div class="col-12 mb-2">
                                     <h6 class="fw-bold text-dark border-bottom pb-2"><i class="fa-solid fa-percent text-primary me-2"></i>Commission Distribution</h6>
                                 </div>
-                                <div class="mb-3 col-lg-4">
+                                @if($isVisible('company_commission'))
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="company_commission_percentage">Company Commission (%)</label>
                                     <div class="input-group">
                                         <input type="number" step="0.01" min="0" max="100" class="form-control commission-calc-input" name="company_commission_percentage" id="company_commission_percentage" value="<?= esc($policy['company_commission_percentage'] ?? ''); ?>" placeholder="e.g. 24">
@@ -671,8 +696,10 @@
                                     <small class="text-muted mt-1 d-block">Amount: ₹<span id="company_commission_amt_text" class="fw-semibold text-primary"><?= number_format((float)($policy['company_commission_amount'] ?? 0), 2); ?></span></small>
                                     <input type="hidden" name="company_commission_amount" id="company_commission_amount" value="<?= esc($policy['company_commission_amount'] ?? '0.00'); ?>">
                                 </div>
+                                @endif
 
-                                <div class="mb-3 col-lg-4">
+                                @if($isVisible('agent_commission'))
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="agent_commission_percentage">Agent Commission (%) @if($isRequired('agent_commission', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <div class="input-group">
                                         <input type="number" step="0.01" min="0" max="100" class="form-control commission-calc-input" name="agent_commission_percentage" id="agent_commission_percentage" value="<?= esc($policy['agent_commission_percentage'] ?? ''); ?>" placeholder="e.g. 6" {{ $isRequired('agent_commission', false) ? 'required' : '' }}>
@@ -683,8 +710,10 @@
                                     <input type="hidden" name="agent_commission" id="agent_commission" value="<?= esc($policy['agent_commission'] ?? ''); ?>">
                                     <span id="agent_commission_err" class="text-danger small"></span>
                                 </div>
+                                @endif
 
-                                <div class="mb-3 col-lg-4">
+                                @if($isVisible('own_commission'))
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="own_commission_percentage">Own Commission (%)</label>
                                     <div class="input-group">
                                         <input type="number" step="0.01" class="form-control bg-light" name="own_commission_percentage" id="own_commission_percentage" value="<?= esc($policy['own_commission_percentage'] ?? ''); ?>" placeholder="Auto calculated" readonly>
@@ -693,11 +722,15 @@
                                     <small class="text-muted mt-1 d-block">Amount: ₹<span id="own_commission_amt_text" class="fw-semibold text-info"><?= number_format((float)($policy['own_commission_amount'] ?? 0), 2); ?></span></small>
                                     <input type="hidden" name="own_commission_amount" id="own_commission_amount" value="<?= esc($policy['own_commission_amount'] ?? '0.00'); ?>">
                                 </div>
+                                @endif
                             </div>
-                            @include('crm.policy.commission-after-tds')
+                            @if($isVisible('commission_after_tds'))
+                                @include('crm.policy.commission-after-tds')
+                            @endif
                             @endif
 
                             <div class="row">
+                                @if($isVisible('policy_pdf'))
                                 <div class="mb-3 col-lg-12">
                                     @if($hasPolicyPdf)
                                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
@@ -729,6 +762,7 @@
                                         </script>
                                     @endif
                                 </div>
+                                @endif
                             </div>
 
                             @if($isVisible('remarks', true))
@@ -745,8 +779,8 @@
                         <div class="mt-4 pt-4 border-top d-flex justify-content-between align-items-center gap-2">
                             <a href="{{ route('policies.legacy.index') }}" class="btn btn-outline-dark-blue px-4">Cancel</a>
                             <div class="d-flex gap-2 ms-auto">
-                                <button type="button" class="btn btn-outline-dark-blue d-none px-4" id="prevBtn" onclick="nextPrev(-1)">Previous</button>
-                                <button type="button" class="btn btn-dark-blue px-4" id="nextBtn" onclick="nextPrev(1)">Next</button>
+                                <button type="button" class="btn btn-outline-dark-blue d-none px-4" id="prevBtn">Previous</button>
+                                <button type="button" class="btn btn-dark-blue px-4" id="nextBtn">Next</button>
                             </div>
                         </div>
                     </form>
@@ -765,45 +799,7 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    var currentStep = 0;
-    showStep(currentStep);
-
-    function showStep(n) {
-        var steps = $('.step');
-        steps.addClass('d-none');
-        $(steps[n]).removeClass('d-none');
-        
-        $('#prevBtn').toggleClass('d-none', n === 0);
-        $('#nextBtn').text(n === steps.length - 1 ? 'Submit' : 'Next');
-
-        // Update tab buttons
-        $('#policyFormSteps button').removeClass('active');
-        $('#policyFormSteps button[data-step="' + n + '"]').addClass('active');
-    }
-
-    $('#policyFormSteps button').click(function() {
-        var targetStep = parseInt($(this).data('step'));
-        
-        if (targetStep < currentStep) {
-            currentStep = targetStep;
-            showStep(currentStep);
-            return;
-        }
-
-        if (targetStep > currentStep) {
-            if (!validateStep(currentStep)) return false;
-            currentStep = targetStep;
-            showStep(currentStep);
-        }
-    });
-
-    window.nextPrev = function(n) {
-        var steps = $('.step');
-        if (n === 1 && !validateStep(currentStep)) return false;
-        currentStep += n;
-        if (currentStep >= steps.length) { submitForm(); return false; }
-        showStep(currentStep);
-    };
+    @include('crm.policy.form-steps')
 
     // ── Select2 init ─────────────────────────────────────────────────────────
     var s2opts = { allowClear: true, width: '100%' };
@@ -947,6 +943,7 @@ $(document).ready(function() {
 
     // ── Vehicle toggle ───────────────────────────────────────────────────────
     function toggleVehicleFields() {
+        if (!$('#policy_type_id').length) return;
         var isVehicle = $('#policy_type_id option:selected').text().toLowerCase().indexOf('vehicle') !== -1;
         if (isVehicle) {
             $('#vehicle_fields').removeClass('d-none');
@@ -1018,20 +1015,20 @@ $(document).ready(function() {
 
     // Commission Distribution Calculation Logic
     function getCommissionablePremium() {
-        var commOn = $('#commissionable_on').val();
+        var commOn = $('#commissionable_on').val() ?? @json($policy['commissionable_on'] ?? null);
         if (commOn === 'OD') {
-            return parseFloat($('#premium_own_damage').val()) || 0;
+            return parseFloat($('#premium_own_damage').val() ?? @json($policy['premium_own_damage'] ?? 0)) || 0;
         } else if (commOn === 'TP') {
-            return parseFloat($('#premium_liability').val()) || 0;
+            return parseFloat($('#premium_liability').val() ?? @json($policy['premium_liability'] ?? 0)) || 0;
         }
-        return parseFloat($('#premium').val()) || 0;
+        return parseFloat($('#premium').val() ?? @json($policy['premium_amount'] ?? 0)) || 0;
     }
 
     function calculateCommissionDistribution() {
         var premium = getCommissionablePremium();
         $('#commissionable_premium').val(premium.toFixed(2));
-        var companyPct = parseFloat($('#company_commission_percentage').val()) || 0;
-        var agentPct = parseFloat($('#agent_commission_percentage').val()) || 0;
+        var companyPct = parseFloat($('#company_commission_percentage').val() ?? @json($policy['company_commission_percentage'] ?? 0)) || 0;
+        var agentPct = parseFloat($('#agent_commission_percentage').val() ?? @json($policy['agent_commission_percentage'] ?? 0)) || 0;
 
         // Own Commission % = Company Commission % - Agent Commission %
         var ownPct = Math.round((companyPct - agentPct) * 100) / 100;
@@ -1074,6 +1071,7 @@ $(document).ready(function() {
     // ── Validation ───────────────────────────────────────────────────────────
     function validateSelect(id, errId, msg) {
         var $sel = $('#' + id);
+        if (!$sel.length) return true;
         var $container = $sel.next('.select2-container');
         if (!$sel.val()) {
             $sel.addClass('is-invalid');
@@ -1106,18 +1104,18 @@ $(document).ready(function() {
             if (!$('#vehicle_fields').hasClass('d-none')) {
                 var vmap = { 'vehicle_reg_no':'Please enter vehicle registration number.','vehicle_model':'Please enter vehicle model.','engine_no':'Please enter engine number.','chassis_no':'Please enter chassis number.','fuel_type':'Please select fuel type.' };
                 $.each(vmap, function(f, m) {
-                    if (!$('#'+f).val()) { $('#'+f).addClass('is-invalid'); $('#'+f+'_err').text(m); isValid = false; }
+                    if ($('#'+f).length && !$('#'+f).val()) { $('#'+f).addClass('is-invalid'); $('#'+f+'_err').text(m); isValid = false; }
                     else { $('#'+f).removeClass('is-invalid'); $('#'+f+'_err').text(''); }
                 });
             }
         }
         if (step === 2) {
             $('#sum_assured').removeClass('is-invalid'); $('#sum_assured_err').text('');
-            if (!$('.vehicle-only-field').hasClass('d-none') && !$('#vehicle_idv').val()) {
+            if (!$('.vehicle-only-field').hasClass('d-none') && $('#vehicle_idv').length && !$('#vehicle_idv').val()) {
                 $('#vehicle_idv').addClass('is-invalid'); $('#vehicle_idv_err').text('Please enter vehicle IDV.'); isValid = false;
             } else { $('#vehicle_idv').removeClass('is-invalid'); $('#vehicle_idv_err').text(''); }
             ['premium'].forEach(function(f) {
-                if (!$('#'+f).val()) { $('#'+f).addClass('is-invalid'); $('#'+f+'_err').text('Please fill in this field.'); isValid = false; }
+                if ($('#'+f).length && !$('#'+f).val()) { $('#'+f).addClass('is-invalid'); $('#'+f+'_err').text('Please fill in this field.'); isValid = false; }
                 else { $('#'+f).removeClass('is-invalid'); $('#'+f+'_err').text(''); }
             });
             @if($isRequired('agent_commission', false))
@@ -1308,7 +1306,7 @@ $(document).ready(function() {
                             <input type="text" class="form-control" name="address" placeholder="Address">
                         </div>
                     </div>
-                    @if(auth()->user()->hasMatrixPermission('edit_policies'))
+                    @if($isVisible('kyc_details') && auth()->user()->hasMatrixPermission('edit_policies'))
                         @include('crm.policy.holder-kyc')
                     @endif
                 </div>

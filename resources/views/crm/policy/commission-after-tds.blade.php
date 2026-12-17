@@ -13,11 +13,12 @@
         </h6>
     </div>
     @foreach (['company' => 'primary', 'agent' => 'success', 'own' => 'info'] as $roleKey => $color)
+        @continue(!$isVisible($roleKey . '_commission'))
         @php
             $grossPaise = round((float) $grossCommissions[$roleKey] * 100);
             $netPaise = round($grossPaise * (100 - $tdsPercent) / 100);
         @endphp
-        <div class="mb-3 col-lg-4">
+        <div class="mb-3 flex-grow-1 col-lg-4">
             <label class="form-label" for="{{ $roleKey }}_after_tds">{{ ucfirst($roleKey) }} Commission</label>
             <output id="{{ $roleKey }}_after_tds" class="form-control bg-light fw-semibold text-{{ $color }}"
                     data-commission-role="{{ $roleKey }}" data-tds="{{ $tdsPercent }}">&#8377;{{ number_format($netPaise / 100, 2) }}</output>

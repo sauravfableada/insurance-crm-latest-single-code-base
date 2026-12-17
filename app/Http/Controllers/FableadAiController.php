@@ -322,11 +322,12 @@ class FableadAiController extends Controller
 
     public function save(Request $request): JsonResponse
     {
+        $omitted = app(\App\Services\FieldCustomizationService::class)->omitHiddenPolicyInputs($request, true);
         if (is_string($request->input('covered_members'))) {
             $rawMembers = $request->input('covered_members');
             $request->merge(['covered_members' => $rawMembers === '' ? [] : (json_decode($rawMembers, true) ?? $rawMembers)]);
         }
-        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+        $rules = [
             'upload_id'      => ['required', 'string', 'max:64'],
             'user_id'        => ['required', 'integer', 'exists:customers,id,deleted_at,NULL'],
             'family_group_id' => ['nullable', 'integer', 'exists:family_groups,id,deleted_at,NULL'],
@@ -343,7 +344,8 @@ class FableadAiController extends Controller
             'tax_amount'     => ['nullable', 'numeric', 'min:0'],
             'start_date'     => ['required', 'date'],
             'end_date'       => ['required', 'date'],
-        ], [
+        ];
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), array_diff_key($rules, array_flip($omitted)), [
             'user_id.required'        => 'Please select a customer for this policy.',
             'policy_type_id.required' => 'Please select the policy category.',
             'company_id.required'     => 'Please select the insurance company.',
@@ -405,7 +407,7 @@ class FableadAiController extends Controller
 
             // Financial
             'sum_assured'    => $request->input('sum_assured'),
-            'premium_amount' => $request->input('premium'),
+            'premium_amount' => $request->input('premium', 0),
             'tax_amount'     => $request->input('tax_amount'),
             'start_date'     => $request->input('start_date'),
             'end_date'       => $request->input('end_date'),
@@ -458,7 +460,9 @@ class FableadAiController extends Controller
             DB::beginTransaction();
 
             // Serialize imports for this insurer so concurrent uploads cannot both create the same term.
-            CompanyMaster::whereKey($data['company_id'])->lockForUpdate()->firstOrFail();
+            if ($data['company_id']) {
+                CompanyMaster::whereKey($data['company_id'])->lockForUpdate()->firstOrFail();
+            }
             $existing = app(\App\Services\PolicyDuplicateCheck::class)->find($data);
             if ($existing) {
                 DB::rollBack();

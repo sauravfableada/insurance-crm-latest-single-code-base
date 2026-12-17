@@ -42,6 +42,32 @@
                 .replace(/'/g, '&#039;');
         }
 
+        function setupPolicyVisibility() {
+            const policies = moduleKeyInput.value === 'policies';
+            document.getElementById('policyVisibleHeading').hidden = !policies;
+            if (!policies) return;
+
+            tableBody.querySelectorAll('input[name$="[is_visible]"]').forEach(flag => {
+                const row = flag.closest('tr');
+                const required = row.querySelector('.field-required-switch');
+                const cell = row.insertCell(2);
+                cell.className = 'text-center';
+                cell.innerHTML = '<div class="form-check form-switch d-inline-block m-0"><input type="checkbox" class="form-check-input" role="switch"></div>';
+                const toggle = cell.querySelector('input');
+                toggle.setAttribute('aria-label', 'Show ' + row.cells[0].textContent.trim());
+                toggle.checked = flag.value === '1';
+                toggle.disabled = !required;
+                function syncVisibility() {
+                    flag.value = toggle.checked ? '1' : '0';
+                    if (required) required.disabled = !toggle.checked;
+                }
+                toggle.addEventListener('change', syncVisibility);
+                syncVisibility();
+            });
+        }
+
+        setupPolicyVisibility();
+
         function renderRows(fields) {
             if (!tableBody) return;
             tableBody.innerHTML = '';
@@ -80,8 +106,8 @@
                             </button>
                         </div>
                     </td>
-                    <input type="hidden" name="fields[${fname}][is_visible]" value="${isVisible ? '1' : '0'}">
                     <td class="text-center">
+                        <input type="hidden" name="fields[${fname}][is_visible]" value="${isVisible ? '1' : '0'}">
                         <div class="position-relative d-inline-flex align-items-center justify-content-center">
                             ${isSystem ? `
                                 <input type="hidden" name="fields[${fname}][is_required]" value="1">
@@ -117,6 +143,7 @@
 
                 tableBody.appendChild(tr);
             });
+            setupPolicyVisibility();
         }
 
         // Module Scroller navigation & wheel scroll
