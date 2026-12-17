@@ -558,7 +558,7 @@
                             <div class="row">
                                 <!-- Sum Assured (only for NON-Vehicle insurance) -->
                                 @if($isVisible('sum_assured', true))
-                                <div class="mb-3 col-lg-3 non-vehicle-field">
+                                <div class="mb-3 col-lg-4 non-vehicle-field">
                                     <label class="form-label" for="sum_assured">{{ $fieldLabel('sum_assured', 'Sum Assured') }} @if($isRequired('sum_assured', false))<span class="text-danger">*</span>@endif</label>
                                     <input type="number" step="0.01" class="form-control" name="sum_assured" id="sum_assured">
                                     <span id="sum_assured_err" class="text-danger"></span>
@@ -567,26 +567,28 @@
                                 
                                 <!-- Vehicle IDV (only for Vehicle insurance) -->
                                 @if($isVisible('vehicle_idv', true))
-                                <div class="mb-3 col-lg-3 vehicle-only-field d-none">
+                                <div class="mb-3 col-lg-4 vehicle-only-field d-none">
                                     <label class="form-label" for="vehicle_idv">{{ $fieldLabel('vehicle_idv', 'Vehicle IDV') }} @if($isRequired('vehicle_idv', false))<span class="text-danger">*</span>@endif</label>
                                     <input type="number" step="0.01" class="form-control" name="vehicle_idv" id="vehicle_idv">
                                     <span id="vehicle_idv_err" class="text-danger"></span>
                                 </div>
                                 @endif
 
+                                <div class="mb-3 col-lg-4">
+                                    <label class="form-label" for="total_premium">Total Premium <span class="text-muted small">(Optional)</span></label>
+                                    <input type="number" step="0.01" class="form-control" name="total_premium" id="total_premium">
+                                </div>
+
                                 @if($isVisible('premium', true))
-                                <div class="mb-3 col-lg-3">
-                                    <label class="form-label" for="premium">{{ $fieldLabel('premium', 'Premium Amount') }} @if($isRequired('premium', true))<span class="text-danger">*</span>@endif</label>
+                                <div class="mb-3 col-lg-4">
+                                    <label class="form-label" for="premium">{{ $fieldLabel('premium', 'Net Premium Amount') }} @if($isRequired('premium', true))<span class="text-danger">*</span>@endif</label>
                                     <input type="number" step="0.01" class="form-control" name="premium" id="premium">
                                     <span id="premium_err" class="text-danger"></span>
                                 </div>
                                 @endif
 
-                                <div class="mb-3 col-lg-3">
-                                    <label class="form-label" for="total_premium">Total Premium Amount <span class="text-muted small">(Optional)</span></label>
-                                    <input type="number" step="0.01" class="form-control" name="total_premium" id="total_premium">
-                                </div>
-
+                            </div>
+                            <div class="row">
                                 <div class="mb-3 col-lg-3">
                                     <label class="form-label" for="premium_own_damage">OD (On damage) <span class="text-muted small">(Optional)</span></label>
                                     <input type="number" step="0.01" min="0" class="form-control" name="premium_own_damage" id="premium_own_damage" value="{{ old('premium_own_damage') }}">
