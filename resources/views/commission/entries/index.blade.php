@@ -74,7 +74,11 @@
             <div class="col-md-3">
                 <div class="card commission-summary-card summary-total h-100"><div class="card-body d-flex align-items-center gap-3">
                     <span class="summary-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
-                    <div><div class="text-muted small">Total Earned</div><div class="h4 fw-bold mb-0">₹{{ number_format($totalEarned, 2) }}</div></div>
+                    <div>
+                        <div class="text-muted small">Policy earnings after TDS</div>
+                        <div class="h4 fw-bold mb-0">&#8377;{{ number_format($policyNetEarned, 2) }}</div>
+                        <a class="small fw-semibold" href="{{ route('commission-rules.earnings', auth()->id()) }}">View history</a>
+                    </div>
                 </div></div>
             </div>
             <div class="col-md-3">

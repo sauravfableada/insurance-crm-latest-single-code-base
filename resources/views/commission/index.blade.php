@@ -421,7 +421,7 @@
                                 <th class="py-3">Pay-In (Admin Share)</th>
                                 <th class="py-3">Pay-Out (Agent Share)</th>
                                 <th class="py-3">Calculation Basis</th>
-                                <th class="py-3">Wallet</th>
+                                <th class="py-3">Earnings after TDS</th>
                                 <th class="py-3">Status</th>
                                 <th class="pe-3 py-3 text-end" style="min-width: 110px;">Action</th>
                             </tr>
@@ -488,13 +488,13 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <div class="d-inline-flex flex-column">
-                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 fw-bold fs-6">
-                                                <i class="fa-solid fa-wallet me-1"></i> ₹{{ number_format($item['wallet_balance'], 2) }}
-                                            </span>
-                                            @if($item['total_earned'] > 0)
-                                                <small class="text-muted" style="font-size: 0.72rem;">Earned: ₹{{ number_format($item['total_earned'], 2) }}</small>
-                                            @endif
+                                        <div class="d-flex flex-column align-items-start gap-1 text-nowrap">
+                                            <strong class="fs-6 text-success">&#8377;{{ number_format($item['net_earnings'], 2) }}</strong>
+                                            <a class="small fw-semibold" href="{{ route('commission-rules.earnings', $item['id']) }}"
+                                               aria-label="View earnings history for {{ $item['name'] }}">
+                                                View history ({{ $item['policies_count'] }}) <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                                            </a>
+                                            <small class="text-muted">Wallet balance &#8377;{{ number_format($item['wallet_balance'], 2) }}</small>
                                         </div>
                                     </td>
                                     <td id="member_status_{{ $item['id'] }}">
