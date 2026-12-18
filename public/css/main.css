@@ -131,6 +131,8 @@
 
     .crm-sidebar.collapsed .brand-logo-text,
     .crm-sidebar.collapsed .nav-link span,
+    .crm-sidebar.collapsed .nav-link .fa-chevron-down,
+    .crm-sidebar.collapsed .nav-link .ms-auto,
     .crm-sidebar.collapsed .dropdown-toggle::after {
         display: none !important;
     }
@@ -138,6 +140,7 @@
     .crm-sidebar.collapsed .profile-card.brand-card {
         justify-content: center;
         padding: 8px;
+        margin: 0 auto;
     }
 
     .crm-sidebar.collapsed .sidebar-logo-header {
@@ -151,11 +154,15 @@
     }
 
     .crm-sidebar.collapsed .sidebar-company-logo {
-        display: none;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center;
     }
 
     .crm-sidebar.collapsed .sidebar-compact-logo {
-        display: block;
+        display: none;
     }
 
     .crm-sidebar.collapsed .nav-link {
@@ -166,6 +173,35 @@
 
     .crm-sidebar.collapsed .nav-link i {
         margin-right: 0 !important;
+    }
+
+    .crm-sidebar.collapsed .helpline-sidebar-card {
+        flex-shrink: 0;
+        padding: 10px 8px;
+        margin: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .crm-sidebar.collapsed .helpline-sidebar-top {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .crm-sidebar.collapsed .helpline-sidebar-title {
+        font-size: 0;
+        gap: 0;
+    }
+
+    .crm-sidebar.collapsed .helpline-sidebar-title i {
+        font-size: 1.15rem;
+        margin: 0;
+    }
+
+    .crm-sidebar.collapsed .helpline-sidebar-status,
+    .crm-sidebar.collapsed .helpline-sidebar-times {
+        display: none !important;
     }
 }
 

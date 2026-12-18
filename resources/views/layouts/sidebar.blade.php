@@ -12,9 +12,9 @@
             <img src="{{ $companyLogoUrl ?? asset('logo/fableadcrmLogo.png') }}"
                 class="sidebar-company-logo"
                 alt="{{ $companyName ? $companyName . ' logo' : 'Company logo' }}">
-            <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/images/template/policysarthi-favicon.jpg' : '/images/template/policysarthi-favicon.jpg') }}"
+            <img src="{{ $shortCompanyLogoUrl ?? (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/images/template/crmfavicon.png' : '/images/template/crmfavicon.png') }}"
                 class="sidebar-compact-logo"
-                alt="AKP Insurance">
+                alt="{{ $companyName ? $companyName . ' logo' : 'Company logo' }}">
         </a>
     </div>
 
