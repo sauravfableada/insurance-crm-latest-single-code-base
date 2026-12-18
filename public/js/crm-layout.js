@@ -330,6 +330,15 @@
         const sidebarBackdrop = document.getElementById("crmSidebarBackdrop");
 
         if (sidebarToggle && sidebar) {
+            sidebar.querySelectorAll(".nav-link").forEach(function (link) {
+                if (!link.getAttribute("title")) {
+                    const label = link.querySelector("span");
+                    if (label && label.textContent.trim()) {
+                        link.setAttribute("title", label.textContent.trim());
+                    }
+                }
+            });
+
             const syncToggleState = function () {
                 const expanded = window.innerWidth < 992
                     ? sidebar.classList.contains("open")

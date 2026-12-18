@@ -87,7 +87,6 @@
     [data-theme="dark"] .helpline-hours-row, [data-theme="dark"] .helpline-contact-item { border-color: #334155; }
     [data-theme="dark"] .helpline-hours-day, [data-theme="dark"] .helpline-hours-time, [data-theme="dark"] .helpline-contact-value { color: #f1f5f9; }
     [data-theme="dark"] .helpline-live-hint { color: #cbd5e1; }
-    .crm-sidebar.collapsed .helpline-sidebar-card { display: none; }
     @media (max-width: 575.98px) {
         .helpline-modal .modal-dialog { margin: .75rem auto; max-width: calc(100vw - 1.5rem); }
         .helpline-contact-item { align-items: flex-start; }
