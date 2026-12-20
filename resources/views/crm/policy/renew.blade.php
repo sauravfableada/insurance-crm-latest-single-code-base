@@ -172,10 +172,7 @@
                                     </div>
 
                                     <div class="mb-3 col-lg-6">
-                                        <label for="vehicle_model" class="form-label">Vehicle Model <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" name="vehicle_model" id="vehicle_model"
-                                            value="<?= old('vehicle_model', $vehicle['vehicle_model'] ?? '') ?>">
-                                        <div class="invalid-feedback" id="vehicle_model_err"></div>
+                                        @include('crm.policy.vehicle-model-make', ['modelRequired' => true])
                                     </div>
 
                                     <div class="mb-3 col-lg-6">
@@ -780,4 +777,7 @@
         toggleInsuranceFields();
     });
 </script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.full.min.js"></script>
+@include('crm.policy.select-dropdowns')
 @endsection
