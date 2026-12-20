@@ -176,6 +176,14 @@
                         <!-- Step 1: User Selection -->
                         <div class="step step-1">
                             <div class="row">
+                                <!-- Login Date -->
+                                @if($isVisible('login_date'))
+                                <div class="mb-3 flex-grow-1 col-lg-4">
+                                    <label class="form-label" for="login_date">Login Date <span class="text-muted small">(Optional)</span></label>
+                                    <input type="date" class="form-control" name="login_date" id="login_date" data-allow-past-date="true">
+                                </div>
+                                @endif
+
                                 @if($isVisible('policy_number', true))
                                 <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label for="policy_number" class="form-label">{{ $fieldLabel('policy_number', 'Policy Number') }} @if($isRequired('policy_number', true))<span class="text-danger">*</span>@endif</label>
@@ -366,14 +374,6 @@
                                     </div>
                                     @endif
                                     <div class="invalid-feedback d-block text-danger small mt-1" id="company_err"></div>
-                                </div>
-                                @endif
-
-                                <!-- Login Date -->
-                                @if($isVisible('login_date'))
-                                <div class="mb-3 flex-grow-1 col-lg-6">
-                                    <label class="form-label" for="login_date">Login Date <span class="text-muted small">(Optional)</span></label>
-                                    <input type="date" class="form-control" name="login_date" id="login_date" data-allow-past-date="true">
                                 </div>
                                 @endif
 

@@ -521,6 +521,45 @@
         return await getBotResponseFromServer(message, { create_ticket: true });
     }
 
+    const launcher = document.getElementById('chatbotLauncher');
+    const navBtn = document.getElementById('chatbotNavBtn');
+    const dismissBtn = document.getElementById('chatbotDismissBtn');
+    const dismissalKey = 'crm.chatbot.dismissedLogin';
+
+    function syncLauncher() {
+        try {
+            launcher.hidden = localStorage.getItem(dismissalKey) === launcher.dataset.login;
+        } catch {
+            launcher.hidden = false;
+        }
+        if (launcher.hidden && cardEl.classList.contains('open')) closeChatbot();
+    }
+
+    function setDismissed(hidden) {
+        launcher.hidden = hidden;
+        try {
+            if (hidden) localStorage.setItem(dismissalKey, launcher.dataset.login);
+            else localStorage.removeItem(dismissalKey);
+        } catch {
+            // Keep the controls usable when browser storage is disabled.
+        }
+    }
+
+    syncLauncher();
+    window.addEventListener('pageshow', syncLauncher);
+    window.addEventListener('storage', event => {
+        if (event.key === dismissalKey) syncLauncher();
+    });
+    dismissBtn.addEventListener('click', () => {
+        closeChatbot();
+        setDismissed(true);
+        navBtn?.focus();
+    });
+    navBtn?.addEventListener('click', () => {
+        setDismissed(false);
+        if (!cardEl.classList.contains('open')) openChatbot();
+        closeBtn.focus();
+    });
     toggleBtn.addEventListener('click', toggleChatbot);
     closeBtn.addEventListener('click', closeChatbot);
 
