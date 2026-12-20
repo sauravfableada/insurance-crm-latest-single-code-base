@@ -363,6 +363,12 @@
                             @endif
                             @endif
 
+                            @if(auth()->check() && !auth('customer')->check())
+                                <button type="button" class="notification-btn" id="chatbotNavBtn"
+                                        aria-controls="chatbotCard" aria-label="Open chatbot" title="Open chatbot">
+                                    <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                                </button>
+                            @endif
                             <div class="dropdown">
                                 <button class="notification-btn {{ request()->routeIs('notifications.index') ? 'bg-light' : '' }}"
                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -711,8 +717,12 @@
     </div>
 
     @if(auth()->check() && !auth('customer')->check())
-    <div class="chatbot-float-btn chatbot-toggle-btn" id="chatbotToggleBtn" role="button" aria-label="Open chatbot">
-        <i class="fa-solid fa-headset"></i>
+    <div class="chatbot-launcher" id="chatbotLauncher" hidden
+         data-login="{{ hash('sha256', 'chatbot:'.auth()->id().':'.session()->getId()) }}">
+        <button type="button" class="chatbot-float-btn" id="chatbotToggleBtn" aria-controls="chatbotCard" aria-label="Toggle chatbot">
+            <i class="fa-solid fa-headset" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="chatbotDismissBtn" aria-label="Hide chatbot until next login" title="Hide chatbot until next login">&times;</button>
     </div>
 
     <!-- Chatbot Card -->

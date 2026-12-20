@@ -1,8 +1,27 @@
 /* Floating Chatbot Button */
-.chatbot-float-btn {
+.chatbot-launcher {
     position: fixed;
     bottom: 24px;
     right: 24px;
+    z-index: 1080;
+}
+
+#chatbotDismissBtn {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #0a2540;
+    color: white;
+    font: bold 18px/20px sans-serif;
+    cursor: pointer;
+}
+
+.chatbot-float-btn {
     width: 58px;
     height: 58px;
     border-radius: 50%;
@@ -36,7 +55,7 @@
 
 /* Keep the assistant fully above the fixed mobile navigation bar. */
 @media (max-width: 991.98px) {
-    .chatbot-float-btn {
+    .chatbot-launcher {
         right: 20px;
         bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
