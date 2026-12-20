@@ -142,7 +142,7 @@
                                 <!-- Login Date -->
                                 @if($isVisible('login_date'))
                                 <div class="mb-3 flex-grow-1 col-lg-4">
-                                    <label class="form-label" for="login_date">Login Date <span class="text-muted small">(Optional)</span></label>
+                                    <label class="form-label" for="login_date">Login Date</label>
                                     <input type="date" class="form-control" name="login_date" id="login_date" value="{{ !empty($policy['created_at']) ? date('Y-m-d', strtotime($policy['created_at'])) : '' }}" data-allow-past-date="true">
                                 </div>
                                 @endif
@@ -333,8 +333,10 @@
                                 @endif
 
                                 <!-- Company -->
+                            </div>
+                            <div class="row">
                                 @if($isVisible('company_id', true))
-                                <div class="mb-3 flex-grow-1 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="company_id">{{ $fieldLabel('company_id', 'Insurance Company') }} @if($isRequired('company_id', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -373,7 +375,7 @@
                                     $selectedImdId = $policy['imd_company_id'] ?? old('imd_company_id');
                                 @endphp
                                 @if($isVisible('imd_company_id'))
-                                <div class="mb-3 flex-grow-1 col-lg-6">
+                                <div class="mb-3 flex-grow-1 col-lg-4">
                                     <label class="form-label" for="imd_company_id">IMD <span class="text-muted small">(Optional)</span></label>
                                     <div class="d-flex gap-2">
                                         <div style="flex:1;">
@@ -390,6 +392,10 @@
                                 </div>
                                 @endif
 
+                                @include('crm.policy.business-field')
+
+                            </div>
+                            <div class="row">
                                 @if($isVisible('branch_id', true))
                                 <div class="mb-3 flex-grow-1 col-lg-6">
                                     <label class="form-label" for="branch_id">{{ $fieldLabel('branch_id', 'Branch') }} @if($isRequired('branch_id', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>

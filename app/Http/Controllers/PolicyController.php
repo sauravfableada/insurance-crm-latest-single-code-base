@@ -250,7 +250,10 @@ class PolicyController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(['vehicle_make' => 'nullable|string|max:255']);
+        $request->validate([
+            'vehicle_make' => 'nullable|string|max:255',
+            'business_type' => 'nullable|string|in:New,Renewal,Rollover,Endorsement',
+        ]);
         $fields = app(\App\Services\FieldCustomizationService::class);
         $fields->omitHiddenPolicyInputs($request);
         $this->validateHolderKyc($request);
@@ -295,6 +298,7 @@ class PolicyController extends Controller
             'segment_id'         => $request->input('segment_id'),
             'company_id'         => $request->input('company_id'),
             'imd_company_id'     => $request->input('imd_company_id'),
+            'business_type'      => $request->input('business_type') ?: 'New',
             'branch_id'          => $request->input('branch_id'),
 
             // Vehicle Details
@@ -760,7 +764,10 @@ class PolicyController extends Controller
 
     public function update(Request $request, $id = null)
     {
-        $request->validate(['vehicle_make' => 'nullable|string|max:255']);
+        $request->validate([
+            'vehicle_make' => 'nullable|string|max:255',
+            'business_type' => 'nullable|string|in:New,Renewal,Rollover,Endorsement',
+        ]);
         $fields = app(\App\Services\FieldCustomizationService::class);
         $fields->omitHiddenPolicyInputs($request);
         $this->validateHolderKyc($request);
@@ -786,6 +793,8 @@ class PolicyController extends Controller
             'segment_id'         => $request->input('segment_id'),
             'company_id'         => $request->input('company_id'),
             'imd_company_id'     => $request->input('imd_company_id'),
+            'business_type'      => $request->input('business_type', $policy->business_type)
+                ?: (($policy->renewal_of_policy_id || $policy->renew_id || $policy->renew_status || $policy->is_renew) ? 'Renewal' : 'New'),
             'branch_id'          => $request->input('branch_id'),
 
             // Vehicle Details
