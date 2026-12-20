@@ -250,6 +250,7 @@ class PolicyController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate(['vehicle_make' => 'nullable|string|max:255']);
         $fields = app(\App\Services\FieldCustomizationService::class);
         $fields->omitHiddenPolicyInputs($request);
         $this->validateHolderKyc($request);
@@ -298,6 +299,7 @@ class PolicyController extends Controller
 
             // Vehicle Details
             'vehicle_registration_number' => $request->input('vehicle_reg_no'),
+            'vehicle_make'                => $request->input('vehicle_make'),
             'vehicle_model'               => $request->input('vehicle_model'),
             'engine_number'               => $request->input('engine_no'),
             'chassis_number'              => $request->input('chassis_no'),
@@ -758,6 +760,7 @@ class PolicyController extends Controller
 
     public function update(Request $request, $id = null)
     {
+        $request->validate(['vehicle_make' => 'nullable|string|max:255']);
         $fields = app(\App\Services\FieldCustomizationService::class);
         $fields->omitHiddenPolicyInputs($request);
         $this->validateHolderKyc($request);
@@ -787,6 +790,7 @@ class PolicyController extends Controller
 
             // Vehicle Details
             'vehicle_registration_number' => $request->input('vehicle_reg_no'),
+            'vehicle_make'                => $request->input('vehicle_make', $policy->vehicle_make),
             'vehicle_model'               => $request->input('vehicle_model'),
             'engine_number'               => $request->input('engine_no'),
             'chassis_number'              => $request->input('chassis_no'),
@@ -1162,6 +1166,7 @@ class PolicyController extends Controller
 
     public function renewPolicy(Request $request, $id)
     {
+        $request->validate(['vehicle_make' => 'nullable|string|max:255']);
         $request->validate([
             'policy_pdf' => ['required', 'file', 'mimes:pdf', 'max:20480'],
             'start_date' => ['required', 'date'],
@@ -1209,6 +1214,7 @@ class PolicyController extends Controller
             'branch_id'          => $policy->branch_id,
             'imd_company_id'     => $policy->imd_company_id,
             'vehicle_registration_number' => $request->input('vehicle_reg_no', $policy->vehicle_registration_number),
+            'vehicle_make'                => $request->input('vehicle_make', $policy->vehicle_make),
             'vehicle_model'               => $request->input('vehicle_model', $policy->vehicle_model),
             'engine_number'               => $request->input('engine_no', $policy->engine_number),
             'chassis_number'              => $request->input('chassis_no', $policy->chassis_number),

@@ -434,9 +434,7 @@
 
                                     @if($isVisible('vehicle_model', true))
                                     <div class="mb-3 flex-grow-1 col-lg-6">
-                                        <label for="vehicle_model" class="form-label">{{ $fieldLabel('vehicle_model', 'Vehicle Model') }} @if($isRequired('vehicle_model', false))<span class="text-danger">*</span>@endif</label>
-                                        <input type="text" class="form-control" name="vehicle_model" id="vehicle_model" placeholder="{{ $fieldLabel('vehicle_model', 'Vehicle Model') }}">
-                                        <div class="invalid-feedback" id="vehicle_model_err"></div>
+                                        @include('crm.policy.vehicle-model-make', ['modelRequired' => $isRequired('vehicle_model', false)])
                                     </div>
                                     @endif
 
@@ -3598,5 +3596,6 @@ $(document).ready(function () {
     </div>
 </div>
 
+@include('crm.policy.select-dropdowns')
 @endpush
 @endsection

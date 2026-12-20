@@ -222,7 +222,10 @@
                                 $customService = app(\App\Services\FieldCustomizationService::class);
                                 $policyConfig = $customService->getModuleFields('policies')->keyBy('field_name');
                                 $isVisible = fn(string $field) => $policyConfig[$field]['is_visible'] ?? true;
-                                $fieldLabel = fn(string $field, string $default) => ($policyConfig[$field]['custom_label'] ?? '') ?: $default;
+                                $fieldLabel = function (string $field, string $default) use ($policyConfig) {
+                                    $label = ($policyConfig[$field]['custom_label'] ?? '') ?: $default;
+                                    return $field === 'imd_company_id' && strcasecmp(trim($label), 'Company') === 0 ? 'IMD' : $label;
+                                };
                                 $readValue = function ($source, $keys, $default = "--") {
                                     foreach ((array) $keys as $key) {
                                         $value = null;
@@ -560,6 +563,9 @@
                                         "Year of Manufacture" => ['key' => 'year_of_manufacture', 'icon' => 'fa-solid fa-calendar', 'value' => $readValue($vehicleDetails, 'year_of_manufacture', $readValue($policy, 'year_of_manufacture'))],
                                     ];
 
+                                    if ($isVisible('vehicle_model') && $isVisible('vehicle_make') && filled($policy->vehicle_make)) {
+                                        $vehicleFields['Vehicle Make'] = ['key' => 'vehicle_make', 'icon' => 'fa-solid fa-car', 'value' => $policy->vehicle_make];
+                                    }
                                     foreach ($vehicleFields as $label => $field):
                                         if (isset($field['key']) && !$isVisible($field['key'])) continue;
                                         $value = $field['value'];

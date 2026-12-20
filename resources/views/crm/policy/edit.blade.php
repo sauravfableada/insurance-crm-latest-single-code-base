@@ -430,16 +430,14 @@
                                     @if($isVisible('vehicle_reg_no', true))
                                     <div class="mb-3 flex-grow-1 col-lg-6">
                                         <label for="vehicle_reg_no" class="form-label">{{ $fieldLabel('vehicle_reg_no', 'Vehicle Registration Number') }} @if($isRequired('vehicle_reg_no', true))<span class="text-danger">*</span>@endif</label>
-                                        <input type="text" class="form-control" name="vehicle_reg_no" id="vehicle_reg_no" value="<?= esc($vehicle['vehicle_reg_no'] ?? '') ?>">
+                                        <input type="text" class="form-control" name="vehicle_reg_no" id="vehicle_reg_no" value="{{ old('vehicle_reg_no', ($vehicle['vehicle_reg_no'] ?? null) ?: $policy->vehicle_registration_number) }}">
                                         <div class="invalid-feedback" id="vehicle_reg_no_err"></div>
                                     </div>
                                     @endif
 
                                     @if($isVisible('vehicle_model', true))
                                     <div class="mb-3 flex-grow-1 col-lg-6">
-                                        <label for="vehicle_model" class="form-label">{{ $fieldLabel('vehicle_model', 'Vehicle Model') }} @if($isRequired('vehicle_model', true))<span class="text-danger">*</span>@endif</label>
-                                        <input type="text" class="form-control" name="vehicle_model" id="vehicle_model" value="<?= esc($vehicle['vehicle_model'] ?? '') ?>">
-                                        <div class="invalid-feedback" id="vehicle_model_err"></div>
+                                        @include('crm.policy.vehicle-model-make', ['modelRequired' => $isRequired('vehicle_model', true)])
                                     </div>
                                     @endif
 
@@ -1976,6 +1974,7 @@ $(document).ready(function () {
         </div>
     </div>
 </div>
+@include('crm.policy.select-dropdowns')
 @endpush
 
 @endsection
