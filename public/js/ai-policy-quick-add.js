@@ -3,6 +3,7 @@
         const form = document.getElementById('policy_ai_form');
         if (!form) return;
         const fields = {
+            imd_company_id: ['imd', 'IMD'],
             user_id: ['customer', 'Customer'], family_group_id: ['family', 'Family group', 'user_id', 'customer'],
             policy_type_id: ['policy-type', 'Policy type'], sub_type_id: ['sub-type', 'Policy subtype', 'policy_type_id', 'policy type'],
             segment_id: ['segment', 'Segment', 'policy_type_id', 'policy type'], company_id: ['company', 'Insurance company'],
@@ -39,10 +40,16 @@
                         if (customer) { payload.email = document.getElementById('aiNewEmail').value; payload.phone = document.getElementById('aiNewPhone').value; }
                         else payload.description = document.getElementById('aiNewDescription').value;
                         try {
-                            const response = await fetch(form.dataset.quickAddUrl + '/' + config[0], {
+                            const imd = config[0] === 'imd';
+                            if (imd) Object.assign(payload, { imd: name, status: 1 });
+                            const response = await fetch(imd ? form.dataset.imdUrl : form.dataset.quickAddUrl + '/' + config[0], {
                                 method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value }, body: JSON.stringify(payload)
                             });
                             const data = await response.json();
+                            if (imd && response.ok && (data.data || data).id) {
+                                const item = data.data || data;
+                                return { id: item.id, name: item.imd || name };
+                            }
                             if (!response.ok || !data.status) throw new Error(Object.values(data.errors || {}).flat()[0] || data.message || 'Could not add record.');
                             return { ...data, email: payload.email, phone: payload.phone };
                         } catch (error) { Swal.showValidationMessage(error.message); return false; }

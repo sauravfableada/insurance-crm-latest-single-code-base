@@ -177,13 +177,7 @@
                         <!-- Step 1: User Selection -->
                         <div class="step step-1">
                             <div class="row">
-                                <!-- Login Date -->
-                                @if($isVisible('login_date'))
-                                <div class="mb-3 flex-grow-1 col-lg-4">
-                                    <label class="form-label" for="login_date">Login Date</label>
-                                    <input type="date" class="form-control" name="login_date" id="login_date" data-allow-past-date="true">
-                                </div>
-                                @endif
+                                @include('crm.policy.login-date')
 
                                 @if($isVisible('policy_number', true))
                                 <div class="mb-3 flex-grow-1 col-lg-4">
@@ -474,21 +468,7 @@
                                     </div>
                                     @endif
 
-                                    @if($isVisible('cc', true))
-                                    <div class="mb-3 flex-grow-1 col-lg-6">
-                                        <label for="cc" class="form-label">{{ $fieldLabel('cc', 'Engine Capacity (CC)') }} @if($isRequired('cc', false))<span class="text-danger">*</span>@endif</label>
-                                        <input type="number" class="form-control" name="cc" id="cc">
-                                        <div class="invalid-feedback" id="cc_err"></div>
-                                    </div>
-                                    @endif
-
-                                    @if($isVisible('gvw', true))
-                                    <div class="mb-3 flex-grow-1 col-lg-6">
-                                        <label for="gvw" class="form-label">{{ $fieldLabel('gvw', 'Gross Vehicle Weight (GVW)') }} @if($isRequired('gvw', false))<span class="text-danger">*</span>@endif</label>
-                                        <input type="number" class="form-control" name="gvw" id="gvw">
-                                        <div class="invalid-feedback" id="gvw_err"></div>
-                                    </div>
-                                    @endif
+                                    @include('crm.policy.vehicle-capacity')
 
                                     @if($isVisible('ncb', true))
                                     <div class="mb-3 flex-grow-1 col-lg-6">
@@ -511,19 +491,7 @@
 
 
                             <div class="row">
-                                @if($isVisible('policy_mode', true))
-                                <div class="mb-3 flex-grow-1 col-lg-4">
-                                    <label class="form-label" for="policy_mode">{{ $fieldLabel('policy_mode', 'Payment Mode') }} @if($isRequired('policy_mode', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
-                                    <select class="form-control" name="policy_mode" id="policy_mode">
-                                        <option value="">-- {{ $fieldLabel('policy_mode', 'Select Payment Mode') }} --</option>
-                                        <option value="Monthly">Monthly</option>
-                                        <option value="Quarterly">Quarterly</option>
-                                        <option value="Half-Yearly">Half-Yearly</option>
-                                        <option value="Yearly">Yearly</option>
-                                    </select>
-                                    <div class="invalid-feedback" id="policy_mode_err"></div>
-                                </div>
-                                @endif
+                                @include('crm.policy.policy-mode')
 
                                 @if($isVisible('start_date', true))
                                 <div class="mb-3 flex-grow-1 col-lg-4">
@@ -632,13 +600,7 @@
 
                             <!-- CNG/LPG Unit (only for Vehicle insurance) -->
                             <div class="row vehicle-only-field d-none">
-                                @if($isVisible('cng_lpg_unit'))
-                                <div class="mb-3 flex-grow-1 col-lg-6">
-                                    <label class="form-label" for="cng_lpg_unit">CNG/LPG Unit</label>
-                                    <input type="text" class="form-control" name="cng_lpg_unit" id="cng_lpg_unit" placeholder="Enter CNG/LPG unit details">
-                                    <span id="cng_lpg_unit_err" class="text-danger"></span>
-                                </div>
-                                @endif
+                                @include('crm.policy.cng-field')
                             </div>
 
                             <div class="row">
@@ -674,62 +636,10 @@
                                     <span id="commissionable_on_err" class="text-danger"></span>
                                 </div>
                                 @endif
-                                @if($isVisible('commissionable_premium'))
-                                <div class="mb-3 flex-grow-1 col-lg-3">
-                                    <label class="form-label" for="commissionable_premium">Commissionable Premium</label>
-                                    <input type="number" step="0.01" class="form-control bg-light" name="commissionable_premium" id="commissionable_premium" readonly value="{{ old('commissionable_premium', '0.00') }}">
-                                </div>
-                                @endif
+                                @include('crm.policy.commission-base')
                             </div>
 
-                            @if($isVisible('company_commission') || $isVisible('agent_commission') || $isVisible('own_commission'))
-                            <!-- Commission Distribution Section -->
-                            <div class="row">
-                                <div class="col-12 mb-2">
-                                    <h6 class="fw-bold text-dark border-bottom pb-2"><i class="fa-solid fa-percent text-primary me-2"></i>Commission Distribution</h6>
-                                </div>
-                                @if($isVisible('company_commission'))
-                                <div class="mb-3 flex-grow-1 col-lg-4">
-                                    <label class="form-label" for="company_commission_percentage">Company Commission (%)</label>
-                                    <div class="input-group">
-                                        <input type="number" step="0.01" min="0" max="100" class="form-control commission-calc-input" name="company_commission_percentage" id="company_commission_percentage" placeholder="e.g. 24">
-                                        <span class="input-group-text bg-light text-muted fw-medium">%</span>
-                                    </div>
-                                    <small class="text-muted mt-1 d-block">Amount: ₹<span id="company_commission_amt_text" class="fw-semibold text-primary">0.00</span></small>
-                                    <input type="hidden" name="company_commission_amount" id="company_commission_amount" value="0.00">
-                                </div>
-                                @endif
-
-                                @if($isVisible('agent_commission'))
-                                <div class="mb-3 flex-grow-1 col-lg-4">
-                                    <label class="form-label" for="agent_commission_percentage">Agent Commission (%) @if($isRequired('agent_commission', false))<span class="text-danger">*</span>@else<span class="text-muted small">(Optional)</span>@endif</label>
-                                    <div class="input-group">
-                                        <input type="number" step="0.01" min="0" max="100" class="form-control commission-calc-input" name="agent_commission_percentage" id="agent_commission_percentage" placeholder="e.g. 6" {{ $isRequired('agent_commission', false) ? 'required' : '' }}>
-                                        <span class="input-group-text bg-light text-muted fw-medium">%</span>
-                                    </div>
-                                    <small class="text-muted mt-1 d-block">Amount: ₹<span id="agent_commission_amt_text" class="fw-semibold text-success">0.00</span></small>
-                                    <input type="hidden" name="agent_commission_amount" id="agent_commission_amount" value="0.00">
-                                    <input type="hidden" name="agent_commission" id="agent_commission" value="">
-                                    <span id="agent_commission_err" class="text-danger small"></span>
-                                </div>
-                                @endif
-
-                                @if($isVisible('own_commission'))
-                                <div class="mb-3 flex-grow-1 col-lg-4">
-                                    <label class="form-label" for="own_commission_percentage">Own Commission (%)</label>
-                                    <div class="input-group">
-                                        <input type="number" step="0.01" class="form-control bg-light" name="own_commission_percentage" id="own_commission_percentage" placeholder="Auto calculated" readonly>
-                                        <span class="input-group-text bg-light text-muted fw-medium">%</span>
-                                    </div>
-                                    <small class="text-muted mt-1 d-block">Amount: ₹<span id="own_commission_amt_text" class="fw-semibold text-info">0.00</span></small>
-                                    <input type="hidden" name="own_commission_amount" id="own_commission_amount" value="0.00">
-                                </div>
-                                @endif
-                            </div>
-                            @if($isVisible('commission_after_tds'))
-                                @include('crm.policy.commission-after-tds')
-                            @endif
-                            @endif
+                            @include('crm.policy.commission-fields')
 
                             <div class="row">
                                 @if($isVisible('policy_pdf'))
@@ -1083,52 +993,7 @@
         });
 
         // Commission Distribution Calculation Logic
-        function getCommissionablePremium() {
-            var commOn = $('#commissionable_on').val();
-            if (commOn === 'OD') {
-                return parseFloat($('#premium_own_damage').val()) || 0;
-            } else if (commOn === 'TP') {
-                return parseFloat($('#premium_liability').val()) || 0;
-            }
-            return parseFloat($('#premium').val()) || 0;
-        }
-
-        function calculateCommissionDistribution() {
-            var premium = getCommissionablePremium();
-            $('#commissionable_premium').val(premium.toFixed(2));
-            var companyPct = parseFloat($('#company_commission_percentage').val()) || 0;
-            var agentPct = parseFloat($('#agent_commission_percentage').val()) || 0;
-
-            // Own Commission % = Company Commission % - Agent Commission %
-            var ownPct = Math.round((companyPct - agentPct) * 100) / 100;
-            if (isNaN(ownPct)) ownPct = 0;
-            $('#own_commission_percentage').val(ownPct >= 0 ? ownPct : 0);
-
-            // Calculate amounts
-            var companyAmt = Math.round(((premium * companyPct) / 100) * 100) / 100;
-            var agentAmt = Math.round(((premium * agentPct) / 100) * 100) / 100;
-            var ownAmt = Math.round(((premium * Math.max(0, ownPct)) / 100) * 100) / 100;
-
-            $('#company_commission_amount').val(companyAmt.toFixed(2));
-            $('#agent_commission_amount').val(agentAmt.toFixed(2));
-            $('#agent_commission').val(agentAmt.toFixed(2));
-            $('#own_commission_amount').val(ownAmt.toFixed(2));
-
-            $('#company_commission_amt_text').text(companyAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-            $('#agent_commission_amt_text').text(agentAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-            $('#own_commission_amt_text').text(ownAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-
-            $('[data-commission-role]').each(function () {
-                const gross = Number($('#' + this.dataset.commissionRole + '_commission_amount').val());
-                const grossPaise = Math.round(gross * 100);
-                const netPaise = Math.round(grossPaise * (100 - Number(this.dataset.tds)) / 100);
-                this.value = '\u20B9' + (netPaise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            });
-        }
-
-        $(document).on('input change keyup', '#premium, #premium_own_damage, #premium_liability, #commissionable_on, #company_commission_percentage, #agent_commission_percentage', function() {
-            calculateCommissionDistribution();
-        });
+        @include('crm.policy.commission-calculation')
 
         // Run once on load to initialize values if present
         if ($('#company_id').val()) {
