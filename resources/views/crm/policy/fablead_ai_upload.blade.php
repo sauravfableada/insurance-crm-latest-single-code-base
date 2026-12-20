@@ -120,6 +120,37 @@ html[data-theme="dark"] .btn-ai-renew { background: linear-gradient(135deg, #1e4
 
 /* Review layout */
 .ai-review-wrap      { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 20px; align-items: start; }
+.ai-review-wrap.policy-layout { grid-template-columns: minmax(0, 1fr); }
+.policy-layout #policy_ai_form { height: auto; min-height: 0; overflow: visible; }
+.policy-layout .ai-pdf-panel { position: static; }
+.policy-layout .ai-section-title {
+    font-size: 1rem; text-transform: none; letter-spacing: normal; color: var(--bs-body-color);
+}
+.policy-layout .ai-field-label {
+    flex-wrap: wrap; color: var(--bs-body-color); font-size: 1rem; letter-spacing: normal;
+    text-transform: none; margin-bottom: .5rem;
+}
+.policy-layout .ai-field-wrap { margin-bottom: 0; }
+.policy-layout .ai-form-body > .row { margin-bottom: 1rem; }
+.policy-layout .ai-form-panel .form-control,
+.policy-layout .ai-form-panel .select2-selection--single {
+    background: var(--bs-body-bg); font-size: 1rem;
+}
+.policy-layout .ai-form-panel .select2-selection--single .select2-selection__rendered { font-size: 1rem; }
+.policy-layout #policy_ai_form .row:not(:has(> div:not([hidden]))),
+.policy-layout #policy_ai_form .ai-section-title:has(+ .row):not(:has(+ .row > div:not([hidden]))) { display: none !important; }
+.policy-layout #aiPolicyFields .form-label { font-weight: 600; }
+#aiStepTabs:not([hidden]) { display: flex; }
+.policy-layout .ai-field-wrap .select2-container { min-width: 0; max-width: 100%; }
+.select2-container .select2-dropdown .select2-results > .select2-results__options {
+    max-height: min(220px, 35vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.policy-layout .ai-field-label .ai-conf-none:empty { display: none; }
+#aiAgentNames, #aiAgentNames + .select2-container, .policy-layout #agent_name { display: none; }
+.policy-layout #aiAgentNames + .select2-container { display: inline-block; }
+.policy-layout #aiPolicyFields .ai-field-wrap + .ai-field-wrap { margin-top: .5rem; }
 @media (max-width: 992px) { .ai-review-wrap { grid-template-columns: 1fr; } }
 
 /* Form panel */
@@ -227,6 +258,11 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
         <div class="ai-header-top">
             <div class="ai-badge-label"><i class="fas fa-magic"></i> Fablead AI</div>
             <div class="ai-header-actions">
+                <button type="button" class="btn btn-ai-outline" id="aiLayoutToggle" hidden
+                        aria-controls="aiReviewLayout" aria-pressed="false">
+                    <i class="bi bi-layout-text-window me-1" aria-hidden="true"></i>
+                    <span>Policy Form</span>
+                </button>
                 @if(!$renewalPolicy && (auth()->user()->isAdmin() || auth()->user()->hasMatrixPermission('edit_policies')))
                     <a class="btn btn-ai-renew" href="{{ route('fablead.ai.renewal.choose') }}">
                         <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Renew an existing policy with AI
@@ -352,7 +388,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                 </div>
             </div>
 
-            <div class="ai-review-wrap">
+            <div class="ai-review-wrap" id="aiReviewLayout">
 
                 {{-- ── LEFT: CRM FORM ──────────────────────────────────────── --}}
                 <div class="ai-form-panel">
@@ -361,7 +397,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                         <div class="d-flex gap-2"><a id="aiViewJson" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" hidden>View JSON</a><a id="aiDownloadJson" class="btn btn-sm btn-outline-secondary" hidden>Download JSON</a></div>
                     </div>
 
-                    <form id="policy_ai_form" data-quick-add-url="{{ url('fablead-ai/quick-add') }}">
+                    <form id="policy_ai_form" data-quick-add-url="{{ url('fablead-ai/quick-add') }}" data-imd-url="{{ url('api/masters/imd-companies') }}">
                         @if($renewalPolicy)
                         <div class="ai-renewal-review p-3 m-3 border rounded-3 bg-light">
                             <h3 class="h6 fw-bold">Renewal of {{ $renewalPolicy->policy_number_no ?: $renewalPolicy->policy_number }}</h3>
@@ -389,6 +425,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                 </ul>
                             </div>
 
+                            @include('crm.policy.ai-policy-fields')
                             {{-- POLICY DETAILS --}}
                             <div class="ai-section-title">Policy Details</div>
                             <div class="row g-3">
@@ -557,7 +594,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         <select class="form-control select2-ai" name="company_id" id="company_id" required>
                                             <option value="">-- Select Company --</option>
                                             <?php foreach ($companies as $c): ?>
-                                                <option value="<?= $c['id'] ?>"><?= $c['name'] ?></option>
+                                                <option value="<?= $c['id'] ?>" data-commission="{{ $c['commission'] ?? '' }}">{{ $c['name'] }}</option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
@@ -618,6 +655,11 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                     <div class="ai-field-wrap">
                                         <div class="ai-field-label">BROKER / AGENT NAME <span class="ai-conf-badge ai-conf-none" id="conf_broker_name"></span></div>
                                         <input type="text" class="form-control" name="agent_name" id="agent_name">
+                                        <select id="aiAgentNames" multiple class="form-control" aria-label="Agent">
+                                            @foreach($profileAgents as $agent)
+                                                <option value="{{ $agent }}">{{ $agent }}</option>
+                                            @endforeach
+                                        </select>
                                     </div>
                                 </div>
                                 @endif
@@ -961,7 +1003,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                         <div class="ai-field-label">TOTAL (INCL. GST) <span class="text-danger">*</span> <span class="ai-conf-badge ai-conf-none" id="conf_premium"></span> <span id="note_premium" style="font-size: 11px; float: right; font-weight: normal;"></span></div>
                                         <input type="number" step="0.01" class="form-control" name="premium" id="premium" required>
                                     </div>
-                                    <input type="hidden" name="amount" id="amount"> <!-- Kept for backward compatibility if needed by js -->
+
                                 </div>
                                 @endif
                             </div>
@@ -1013,6 +1055,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                             <option value="">-- Select --</option>
                                             <option value="OD">OD (On damage)</option>
                                             <option value="TP">TP (third party)</option>
+                                            <option value="Net Amount">Net Amount</option>
                                         </select>
                                     </div>
                                 </div>
@@ -1170,7 +1213,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
 {{-- ══════════════════════════════════════════════════════════════════════════ --}}
 {{-- SCRIPTS --}}
 {{-- ══════════════════════════════════════════════════════════════════════════ --}}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+@push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <script>
@@ -1195,7 +1238,8 @@ toastr.options = { positionClass: 'toast-top-right', timeOut: 4000, progressBar:
 
 // ── Init Select2 ──────────────────────────────────────────────────────────
 $(document).ready(function() {
-    $('.select2-ai').select2({ width: '100%' });
+    initAiSelects(document.getElementById('policy_ai_form'));
+    syncAgentNames();
 
     // Family Group is optional and does not control the policy holder.
 
@@ -1357,6 +1401,7 @@ function processNextFile() {
 
 // ── Fill form from AI response ─────────────────────────────────────────────
 function fillForm(data) {
+    showPolicySection(0);
     const jsonUrl = @json(url('fablead-ai/extraction')) + '/' + currentUploadId;
     $('#aiViewJson').attr('href', jsonUrl).prop('hidden', false);
     $('#aiDownloadJson').attr('href', jsonUrl + '?download=1').prop('hidden', false);
@@ -1375,6 +1420,10 @@ function fillForm(data) {
     showConfBadge('company_id', f.insurance_company?.confidence || 0, f.insurance_company?.source_text || '');
     showConfBadge('policy_type_id', f.policy_type?.confidence || 0, f.policy_type?.source_text || '');
 
+    $('#login_date, #policy_mode, #agent_commission_percentage, #imd_company_id').val('').trigger('change.select2');
+    $('#business_type').val(window.aiRenewalConfig ? 'Renewal' : 'New').trigger('change.select2');
+    $('#policy_pdf').val('').trigger('change');
+    if (f.policy_mode?.value) setSelectValue('policy_mode', f.policy_mode.value);
     // Simple text fields
     var textMap = {
         'policy_number':     f.policy_number,
@@ -1385,6 +1434,7 @@ function fillForm(data) {
         'engine_no':         f.engine_no,
         'chassis_no':        f.chassis_no,
         'cc':                f.engine_cc,
+        'cng_lpg_unit':      f.cng_lpg_unit,
         'year_of_manufacture': f.year_of_manufacture,
         'vehicle_class':     f.vehicle_class,
         'seating_capacity':  f.seating_capacity,
@@ -1529,6 +1579,10 @@ function fillForm(data) {
         document.getElementById('health_section').style.display = '';
     }
 
+    $('#company_commission_percentage').val(f.commission_percentage?.value ?? $('#company_id option:selected').data('commission') ?? '');
+    syncAgentNames();
+    syncVehicleMake();
+    calculateCommissionDistribution();
     // Update stats bar
     updateStats(data);
 
@@ -1698,6 +1752,7 @@ function setSelectValue(id, value) {
 // ── PDF Viewer ─────────────────────────────────────────────────────────────
 function showPdf() {
     var url = AI_PDF_URL + '?upload_id=' + currentUploadId;
+    $('#aiOriginalPdf').attr('href', url);
     document.getElementById('pdf_preview_frame').src = url;
     document.getElementById('btn_pdf_download').href = url;
 }
@@ -1721,7 +1776,41 @@ function animateStages() {
 }
 
 // ── State management ───────────────────────────────────────────────────────
+@include('crm.policy.commission-calculation', ['aiCommission' => true])
+@include('crm.policy.ai-policy-layout')
+document.getElementById('aiLayoutToggle').addEventListener('click', function () {
+    const layout = document.getElementById('aiReviewLayout');
+    const form = document.getElementById('policy_ai_form');
+    const scrollTop = form.scrollTop;
+    const expanded = layout.classList.toggle('policy-layout');
+    this.setAttribute('aria-pressed', String(expanded));
+    this.querySelector('span').textContent = expanded ? 'AI Layout' : 'Policy Form';
+    this.querySelector('i').className = expanded ? 'bi bi-layout-split me-1' : 'bi bi-layout-text-window me-1';
+
+    if (!expanded) {
+        restoreAiLayout();
+        return;
+    }
+
+    // Move live controls, including their Select2 and suggestion widgets, without cloning.
+    const undo = [];
+    function moveBefore(node, anchor) {
+        const original = document.createComment('AI layout position');
+        node.before(original);
+        anchor.before(node);
+        undo.push(() => original.replaceWith(node));
+    }
+    mountPolicyFields(form, moveBefore, undo);
+    restoreAiLayout = () => {
+        undo.reverse().forEach(restore => restore());
+        form.scrollTop = scrollTop;
+        restoreAiLayout = null;
+    };
+});
+let restoreAiLayout = null;
+
 function showState(state) {
+    document.getElementById('aiLayoutToggle').hidden = state !== 'review';
     ['upload','processing','review','success','error'].forEach(function(s) {
         var el = document.getElementById('view_' + s);
         if (el) el.style.display = s === state ? '' : 'none';
@@ -1771,6 +1860,7 @@ function resetToUpload() {
 // ── SAVE ──────────────────────────────────────────────────────────────────
 document.getElementById('btn_save_policy').addEventListener('click', function() {
     if (!$('#user_id').val()) {
+        if (!policyFields.hidden) showPolicySection(0);
         $('#user_id').select2('open');
         return;
     }
@@ -1784,6 +1874,7 @@ document.getElementById('btn_confirm_save').addEventListener('click', function()
     if (modal) modal.hide();
 
     var form = document.getElementById('policy_ai_form');
+    calculateCommissionDistribution();
     var fd = new FormData(form);
     fd.set('upload_id', currentUploadId);
 
@@ -1884,6 +1975,7 @@ function addCoveredMember(member = null) {
         </div>
     </div>`;
     $('#covered_members_container').append(html);
+    initAiSelects(document.getElementById('member_row_' + memberCount));
     updateMembersInput();
     
     // Bind inputs to update hidden input
@@ -1957,11 +2049,18 @@ function updateAddonsInput() {
 }
 </script>
 
+@endpush
 @endsection
 @push('styles')
 <style>
 .ai-quick-add { float: right; display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; padding: 0; border: 1px solid #c9d9eb; border-radius: 6px; background: #edf3fa; color: #426b96; font-size: 11px; cursor: pointer; }
 .ai-quick-add:hover { background: #dde9f8; border-color: #9fb9d9; }
+.policy-layout #aiPolicyFields .ai-quick-add {
+    flex: none; width: auto; height: 40px; padding: 0 16px; gap: 6px;
+    color: #fff; background: #0a2540; border-color: #0a2540; border-radius: 7px;
+}
+.policy-layout #aiPolicyFields .ai-quick-add::after { content: 'Add'; font-weight: 600; }
+.policy-layout #aiPolicyFields .d-flex > .select2-container { flex: 1; min-width: 0; }
 .ai-quick-add:focus-visible { outline: 2px solid #82acd9; outline-offset: 2px; }
 #ai_steps.ai-steps { padding: 17px 26px; background: #f8fafd; }
 #ai_steps .ai-step { font-size: .77rem; gap: 9px; }

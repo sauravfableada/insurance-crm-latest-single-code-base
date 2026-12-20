@@ -1480,7 +1480,7 @@ class FieldCustomizationService
     {
         return match ($field) {
             'premium' => [$ai ? 'net_premium' : 'premium'],
-            'total_premium' => $ai ? ['premium', 'amount'] : ['total_premium'],
+            'total_premium' => [$ai ? 'premium' : 'total_premium'],
             'agent_commission' => ['agent_commission', 'agent_commission_percentage', 'agent_commission_amount'],
             'company_commission' => ['company_commission_percentage', 'company_commission_amount'],
             'own_commission' => ['own_commission_percentage', 'own_commission_amount'],

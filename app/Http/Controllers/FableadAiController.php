@@ -61,8 +61,12 @@ class FableadAiController extends Controller
         $customers   = Customer::select('id', 'name')->get();
         $brokers     = \App\Models\Broker::select('id', 'broker_name')->get();
 
+        $rawAgents = (string) \App\Models\Setting::where('key', 'profile_agents')->value('value');
+        $agents = json_decode($rawAgents, true);
+        $profileAgents = array_filter(is_array($agents) ? $agents : array_map('trim', explode(',', $rawAgents)));
+
         return view('crm.policy.fablead_ai_upload', compact(
-            'renewalPolicy',
+            'renewalPolicy', 'profileAgents',
             'staffs', 'familyGroups', 'companies',
             'policyTypes', 'subTypes', 'segments', 'branches', 'customers', 'brokers'
         ));
@@ -345,6 +349,16 @@ class FableadAiController extends Controller
             'start_date'     => ['required', 'date'],
             'end_date'       => ['required', 'date'],
         ];
+        $rules['login_date'] = ['nullable', 'date_format:Y-m-d'];
+        $rules['policy_pdf'] = ['nullable', 'file', 'mimes:pdf', 'max:20480'];
+        $rules['imd_company_id'] = ['nullable', 'integer', 'exists:imd_companies,id'];
+        $rules['policy_mode'] = ['nullable', 'string', 'max:100'];
+        foreach (['net_premium', 'amount', 'cc', 'gvw', 'commissionable_premium', 'agent_commission'] as $key) {
+            $rules[$key] = ['nullable', 'numeric', 'min:0'];
+        }
+        foreach (['company', 'agent', 'own'] as $role) {
+            $rules[$role.'_commission_percentage'] = ['nullable', 'numeric', 'between:0,100'];
+        }
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), array_diff_key($rules, array_flip($omitted)), [
             'user_id.required'        => 'Please select a customer for this policy.',
             'policy_type_id.required' => 'Please select the policy category.',
@@ -407,7 +421,9 @@ class FableadAiController extends Controller
 
             // Financial
             'sum_assured'    => $request->input('sum_assured'),
-            'premium_amount' => $request->input('premium', 0),
+            'total_premium' => $request->input('premium'),
+            'premium_amount' => $request->input('net_premium') ?? $request->input('premium', 0),
+            'imd_company_id' => $request->input('imd_company_id'),
             'tax_amount'     => $request->input('tax_amount'),
             'start_date'     => $request->input('start_date'),
             'end_date'       => $request->input('end_date'),
@@ -455,6 +471,13 @@ class FableadAiController extends Controller
             'addons_premium'      => $request->input('addons_premium'),
             'net_premium'         => $request->input('net_premium'),
         ];
+
+        if ($request->filled('login_date')) {
+            $data['created_at'] = $request->date('login_date')->startOfDay();
+        }
+        $data += \App\Services\PolicyCommissionDistribution::calculate($data + $request->only([
+            'company_commission_percentage', 'agent_commission_percentage',
+        ]));
 
         try {
             DB::beginTransaction();
@@ -600,18 +623,19 @@ class FableadAiController extends Controller
             }
 
             // Store the PDF against the policy
-            if (file_exists($pdfPath)) {
+            $replacement = $request->file('policy_pdf');
+            if ($replacement || file_exists($pdfPath)) {
                 $destDir  = "policy_pdfs/{$policy->id}";
                 $destName = 'ai_extracted_' . date('Ymd_His') . '.pdf';
                 Storage::disk('local')->makeDirectory($destDir);
-                Storage::disk('local')->put("{$destDir}/{$destName}", file_get_contents($pdfPath));
+                Storage::disk('local')->put("{$destDir}/{$destName}", file_get_contents($replacement?->getRealPath() ?: $pdfPath));
 
                 $policy->update(['policy_pdf' => "{$destDir}/{$destName}"]);
 
                 PolicyPdfHistory::create([
                     'policy_id'          => $policy->id,
                     'file_name'          => "{$destDir}/{$destName}",
-                    'original_file_name' => 'ai_extracted_policy.pdf',
+                    'original_file_name' => $replacement?->getClientOriginalName() ?? 'ai_extracted_policy.pdf',
                     'document_type'      => 'policy',
                     'label'              => 'Original Policy PDF (Fablead AI)',
                     'uploaded_by'        => $userId,

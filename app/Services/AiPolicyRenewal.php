@@ -38,6 +38,12 @@ class AiPolicyRenewal
         $rules['branch_id'] = ['nullable','integer',\Illuminate\Validation\Rule::exists('branches','id')->where('company_id',$input['company_id'] ?? null)];
         $rules['sub_type_id'] = ['nullable','integer',\Illuminate\Validation\Rule::exists('insurance_policy_sub_types','id')->where('insurance_policy_types_id',$input['policy_type_id'] ?? null)];
         $rules['segment_id'] = ['nullable','integer',\Illuminate\Validation\Rule::exists('segments','id')->where('insurance_type_id',$input['policy_type_id'] ?? null)];
+        $rules['login_date'] = ['nullable', 'date_format:Y-m-d'];
+        $rules['imd_company_id'] = ['nullable', 'integer', 'exists:imd_companies,id'];
+        $rules['commissionable_on'] = ['nullable', 'in:OD,TP,Net Amount'];
+        foreach (['company_commission_percentage', 'agent_commission_percentage'] as $key) {
+            $rules[$key] = ['nullable', 'numeric', 'between:0,100'];
+        }
         $rules['clear_fields'] = ['nullable','array'];
         $rules['clear_fields.*'] = ['string',\Illuminate\Validation\Rule::in(array_diff(array_keys(self::FIELDS),['company_id','policy_type_id','start_date','end_date','premium']))];
         return Validator::make($input, $rules)->validate();
@@ -84,6 +90,17 @@ class AiPolicyRenewal
                 if ((int)$values['company_id'] !== (int)$locked->company_id) $new->branch_id = $values['branch_id'] ?? null;
                 if ((int)$values['policy_type_id'] !== (int)$locked->policy_type_id) {
                     foreach (['policy_sub_type_id','sub_type_id','segment_id'] as $key) if (isset($columns[$key])) $new->$key = $values[$key === 'policy_sub_type_id' ? 'sub_type_id' : $key] ?? null;
+                }
+                if (!empty($values['login_date'])) $new->created_at = $values['login_date'];
+                if (!empty($values['imd_company_id']) && isset($columns['imd_company_id'])) $new->imd_company_id = $values['imd_company_id'];
+                if (isset($columns['total_premium'])) $new->total_premium = $values['premium'];
+                if (isset($values['net_premium'])) $new->premium_amount = $values['net_premium'];
+                if (!empty($values['commissionable_on']) && isset($columns['commissionable_on'])) {
+                    $new->commissionable_on = $values['commissionable_on'];
+                }
+                if (isset($values['company_commission_percentage']) || isset($values['agent_commission_percentage']) || isset($values['commissionable_on'])) {
+                    $distribution = PolicyCommissionDistribution::calculate(array_filter($values, fn ($value) => $value !== null) + $new->getAttributes());
+                    $new->fill(array_intersect_key($distribution, $columns));
                 }
                 $new->policy_number = 'POL-'.now()->format('Ymd').'-'.strtoupper(Str::random(10));
                 $new->policy_number_no = trim($values['policy_number']);
