@@ -87,6 +87,7 @@
                     <p class="text-muted small mb-0">Modify an existing insurance policy.</p>
                 </div>
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    @include('crm.policy.layout-toggle')
                     <a href="<?= base_url('all-policies'); ?>" class="btn btn-dark-blue mb-0">
                         <i class="fa-solid fa-angle-left pe-1"></i>
                         <span>Back</span>

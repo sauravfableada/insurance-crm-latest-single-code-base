@@ -122,7 +122,8 @@
                     <p class="text-muted small mb-0">Create a new insurance policy entry.</p>
                 </div>
                 <div class="d-flex flex-column align-items-md-end gap-1">
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <div class="d-grid gap-2 d-md-flex flex-wrap justify-content-md-end">
+                        @include('crm.policy.layout-toggle')
                         @if(app(\App\Services\FieldCustomizationService::class)->isFieldVisible('policies', 'policy_pdf'))
                         <input type="file" id="pdf_upload" accept=".pdf" style="display: none;">
                         <button type="button" class="btn btn-outline-dark-blue mb-0" onclick="document.getElementById('pdf_upload').click()">
@@ -729,6 +730,12 @@
                                 <div class="mb-3 col-lg-12">
                                     <label class="form-label" for="policy_pdf">Upload Main Policy PDF <span class="text-muted small">(Optional)</span></label>
                                     <input type="file" class="form-control" name="policy_pdf" id="policy_pdf" accept="application/pdf,.pdf">
+                                    <div id="policyPdfActions" class="d-none d-flex flex-wrap gap-2 my-2">
+                                        <a id="previewPolicyPdf" class="btn btn-sm btn-dark-blue" target="_blank" rel="noopener noreferrer">
+                                            <i class="fa-solid fa-eye me-1"></i>View PDF
+                                        </a>
+                                        <button type="button" id="cancelPolicyPdf" class="btn btn-sm btn-outline-secondary">Cancel Upload</button>
+                                    </div>
                                     <small class="text-muted">Upload the policy PDF document (saved to policy PDF history).</small>
                                 </div>
                                 @endif
@@ -1415,11 +1422,7 @@
             // Use FormData so the optional PDF file is included
             var formData = new FormData($form[0]);
 
-            // Attach the PDF file if one was selected
-            var pdfFile = $('#pdf_upload')[0]?.files[0];
-            if (pdfFile) {
-                formData.append('policy_pdf', pdfFile);
-            }
+            if (!document.getElementById('policy_pdf')?.files.length) formData.delete('policy_pdf');
 
             $.ajax({
                 url: '{{ route('policies.legacy.store') }}',
@@ -1536,6 +1539,27 @@
             user: $('#user_id').length
         });
 
+        const mainPdf = document.getElementById('policy_pdf');
+        let previewUrl;
+        let processingToast;
+        function refreshPdfActions() {
+            if (processingToast) toastr.clear(processingToast);
+            processingToast = null;
+            $('#pdf_status').empty();
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            const selected = mainPdf.files[0];
+            previewUrl = selected ? URL.createObjectURL(selected.slice(0, selected.size, 'application/pdf')) : null;
+            $('#previewPolicyPdf').attr('href', previewUrl);
+            $('#policyPdfActions').toggleClass('d-none', !selected);
+        }
+        $(mainPdf).on('change', refreshPdfActions);
+        $('#cancelPolicyPdf').on('click', function () {
+            mainPdf.value = '';
+            $('#pdf_upload').val('');
+            refreshPdfActions();
+            mainPdf.focus();
+        });
+
         $('#pdf_upload').on('change', async function(e) {
             // console.log('📎 PDF file selected:', e.target.files[0]?.name);
             const file = e.target.files[0];
@@ -1576,9 +1600,13 @@
                 return;
             }
 
+            // Both pickers use the same attachment for preview and submission.
+            mainPdf.files = this.files;
+            this.value = '';
+            refreshPdfActions();
             // Show loading toast only (no status div update)
             if (typeof toastr !== 'undefined') {
-                toastr.info('Processing PDF file...', 'Please wait', {
+                processingToast = toastr.info('Processing PDF file...', 'Please wait', {
                     timeOut: 0,
                     extendedTimeOut: 0
                 });
@@ -1604,6 +1632,7 @@
             }
 
             // Upload and extract data
+            if (mainPdf.files[0] !== file) return;
             $.ajax({
                 url: '{{ route('policies.legacy.extract_pdf') }}',
                 type: 'POST',
@@ -1615,6 +1644,7 @@
                 contentType: false,
                 dataType: 'json',
                 success: function(response) {
+                    if (mainPdf.files[0] !== file) return;
                     // console.log('📄 PDF Upload Response:', response);
                     // Clear loading toast
                     if (typeof toastr !== 'undefined') {
@@ -1702,6 +1732,7 @@
                     }
                 },
                 error: function(xhr, status, error) {
+                    if (mainPdf.files[0] !== file) return;
                     // Clear loading toast
                     if (typeof toastr !== 'undefined') {
                         toastr.clear();
