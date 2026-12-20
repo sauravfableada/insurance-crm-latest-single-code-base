@@ -119,7 +119,7 @@ html[data-theme="dark"] .btn-ai-renew { background: linear-gradient(135deg, #1e4
 @keyframes ai-progress { 0%{width:0%} 50%{width:70%} 100%{width:100%} }
 
 /* Review layout */
-.ai-review-wrap      { display: grid; grid-template-columns: 55fr 45fr; gap: 20px; align-items: start; }
+.ai-review-wrap      { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 20px; align-items: start; }
 @media (max-width: 992px) { .ai-review-wrap { grid-template-columns: 1fr; } }
 
 /* Form panel */
@@ -979,8 +979,8 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
                                     <!-- Dynamic addons added here -->
                                 </div>
                                 <input type="hidden" name="addon_covers" id="addon_covers_input">
-                            @endif
                             </div>
+                            @endif
 
                             {{-- PAYMENT & OTHERS --}}
                             <div class="ai-section-title mt-4">Payment &amp; Others</div>
