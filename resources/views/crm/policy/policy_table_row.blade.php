@@ -27,7 +27,7 @@
     <td class="font_size mobile-hide">{{ $polStart }}</td>
     <td class="font_size mobile-hide">{{ $polEnd }}</td>
     <td class="font_size mobile-hide">{{ !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--' }}</td>
-    <td class="font_size mobile-hide">{{ esc($policy['premium'] ?? '') }}</td>
+    <td class="font_size mobile-hide">{{ esc($policy['total_premium'] ?? '--') }}</td>
     @if(!empty($showCreatedByCol))
         <td class="font_size mobile-hide">{{ esc($policy['created_by_name'] ?? '--') }}</td>
     @endif
@@ -113,8 +113,8 @@
                     <div class="expand-value">{{ $polEnd }}</div>
                 </div>
                 <div class="col-12 d-flex justify-content-between align-items-center">
-                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Premium :</div>
-                    <div class="expand-value">{{ esc($policy['premium'] ?? '--') }}</div>
+                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Total Premium :</div>
+                    <div class="expand-value">{{ esc($policy['total_premium'] ?? '--') }}</div>
                 </div>
                 @if(!empty($showCreatedByCol))
                 <div class="col-12 d-flex justify-content-between align-items-center">

@@ -834,7 +834,7 @@
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="login-date mobile-hide">Login Date</th>
-                                                    <th class="premium mobile-hide">Premium</th>
+                                                    <th class="premium mobile-hide">Total Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
                                             </thead>
@@ -862,7 +862,7 @@
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="login-date mobile-hide">Login Date</th>
-                                                    <th class="premium mobile-hide">Premium</th>
+                                                    <th class="premium mobile-hide">Total Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
                                             </thead>
@@ -889,7 +889,7 @@
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : '--'; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
-                                                            <td class="font_size mobile-hide"><?= esc($policy['premium']); ?></td>
+                                                            <td class="font_size mobile-hide"><?= esc($policy['total_premium'] ?? '--'); ?></td>
                                                             <td class="font_size text-center">
                                                                 <div class="desktop-actions">
 
@@ -969,8 +969,8 @@
                                                                     <div class="expand-value"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
-                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Premium :</div>
-                                                                    <div class="expand-value"><?= esc($policy['premium'] ?? '--'); ?></div>
+                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Total Premium :</div>
+                                                                    <div class="expand-value"><?= esc($policy['total_premium'] ?? '--'); ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
                                                                     <div class="expand-label"><i class="fa-solid fa-gear"></i> Actions :</div>
@@ -1028,7 +1028,7 @@
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="login-date mobile-hide">Login Date</th>
-                                                    <th class="premium mobile-hide">Premium</th>
+                                                    <th class="premium mobile-hide">Total Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
                                             </thead>
@@ -1054,7 +1054,7 @@
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
-                                                            <td class="font_size mobile-hide"><?= esc($policy['premium']); ?></td>
+                                                            <td class="font_size mobile-hide"><?= esc($policy['total_premium'] ?? '--'); ?></td>
                                                             <td class="font_size text-center">
                                                                 <div class="desktop-actions">
 
@@ -1126,8 +1126,8 @@
                                                                     <div class="expand-value"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
-                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Premium :</div>
-                                                                    <div class="expand-value"><?= esc($policy['premium'] ?? '--'); ?></div>
+                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Total Premium :</div>
+                                                                    <div class="expand-value"><?= esc($policy['total_premium'] ?? '--'); ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
                                                                     <div class="expand-label"><i class="fa-solid fa-gear"></i> Actions :</div>
@@ -1293,7 +1293,7 @@
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="login-date mobile-hide">Login Date</th>
-                                                    <th class="premium mobile-hide">Premium</th>
+                                                    <th class="premium mobile-hide">Total Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
                                             </thead>
@@ -1319,7 +1319,7 @@
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="login-date mobile-hide">Login Date</th>
-                                                    <th class="premium mobile-hide">Premium</th>
+                                                    <th class="premium mobile-hide">Total Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
                                             </thead>
@@ -1337,7 +1337,7 @@
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
-                                                            <td class="font_size mobile-hide"><?= esc($policy['premium'] ?? ''); ?></td>
+                                                            <td class="font_size mobile-hide"><?= esc($policy['total_premium'] ?? '--'); ?></td>
                                                             <td class="font_size text-center">
                                                                 <div class="desktop-actions">
 
@@ -1410,8 +1410,8 @@
                                                                     <div class="expand-value"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
-                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Premium :</div>
-                                                                    <div class="expand-value"><?= esc($policy['premium'] ?? '--'); ?></div>
+                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Total Premium :</div>
+                                                                    <div class="expand-value"><?= esc($policy['total_premium'] ?? '--'); ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
                                                                     <div class="expand-label"><i class="fa-solid fa-gear"></i> Actions :</div>
@@ -1474,7 +1474,7 @@
                                                     <th class="start-date mobile-hide">Start Date</th>
                                                     <th class="end-date mobile-hide">End Date</th>
                                                     <th class="login-date mobile-hide">Login Date</th>
-                                                    <th class="premium mobile-hide">Premium</th>
+                                                    <th class="premium mobile-hide">Total Premium</th>
                                                     <th class="action text-center">Action</th>
                                                 </tr>
                                             </thead>
@@ -1492,7 +1492,7 @@
                                                             <td class="font_size mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
                                                             <td class="font_size mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
-                                                            <td class="font_size mobile-hide"><?= esc($policy['premium'] ?? ''); ?></td>
+                                                            <td class="font_size mobile-hide"><?= esc($policy['total_premium'] ?? '--'); ?></td>
                                                             <td class="font_size text-center">
                                                                 <div class="desktop-actions">
 
@@ -1565,8 +1565,8 @@
                                                                     <div class="expand-value"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
-                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Premium :</div>
-                                                                    <div class="expand-value"><?= esc($policy['premium'] ?? '--'); ?></div>
+                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Total Premium :</div>
+                                                                    <div class="expand-value"><?= esc($policy['total_premium'] ?? '--'); ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
                                                                     <div class="expand-label"><i class="fa-solid fa-gear"></i> Actions :</div>
@@ -1700,7 +1700,7 @@
                                             <th class="start-date mobile-hide">Start Date</th>
                                             <th class="end-date mobile-hide">End Date</th>
                                             <th class="login-date mobile-hide">Login Date</th>
-                                            <th class="premium mobile-hide">Premium</th>
+                                            <th class="premium mobile-hide">Total Premium</th>
                                             <th class="created-by mobile-hide">Created By</th>
                                             <th class="action text-center">Action</th>
                                         </tr>
@@ -1733,7 +1733,7 @@
                                             <th class="start-date mobile-hide">Start Date</th>
                                             <th class="end-date mobile-hide">End Date</th>
                                             <th class="login-date mobile-hide">Login Date</th>
-                                            <th class="premium mobile-hide">Premium</th>
+                                            <th class="premium mobile-hide">Total Premium</th>
                                             <th class="created-by mobile-hide">Created By</th>
                                             <th class="action text-center">Action</th>
                                         </tr>
@@ -1752,7 +1752,7 @@
                                                     <td class="mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                     <td class="mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
                                                     <td class="mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
-                                                    <td class="mobile-hide"><?= esc($policy['premium'] ?? ''); ?></td>
+                                                    <td class="mobile-hide"><?= esc($policy['total_premium'] ?? '--'); ?></td>
                                                     <td class="mobile-hide"><?= esc($policy['created_by_name'] ?? '--'); ?></td>
                                                     <td class="text-center">
                                                         <div class="desktop-actions">
@@ -1823,8 +1823,8 @@
                                                                     <div class="expand-value"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
-                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Premium :</div>
-                                                                    <div class="expand-value"><?= esc($policy['premium'] ?? '--'); ?></div>
+                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Total Premium :</div>
+                                                                    <div class="expand-value"><?= esc($policy['total_premium'] ?? '--'); ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
                                                                     <div class="expand-label"><i class="fa-solid fa-user-pen"></i> Created By :</div>
@@ -1885,7 +1885,7 @@
                                             <th class="start-date mobile-hide">Start Date</th>
                                             <th class="end-date mobile-hide">End Date</th>
                                             <th class="login-date mobile-hide">Login Date</th>
-                                            <th class="premium mobile-hide">Premium</th>
+                                            <th class="premium mobile-hide">Total Premium</th>
                                             <th class="created-by mobile-hide">Created By</th>
                                             <th class="action text-center">Action</th>
                                         </tr>
@@ -1904,7 +1904,7 @@
                                                     <td class="mobile-hide"><?= !empty($policy['start_date']) ? date("d-m-Y", strtotime($policy['start_date'])) : ''; ?></td>
                                                     <td class="mobile-hide"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : ''; ?></td>
                                                     <td class="mobile-hide"><?= !empty($policy['created_at']) ? date("d-m-Y", strtotime($policy['created_at'])) : '--'; ?></td>
-                                                    <td class="mobile-hide"><?= esc($policy['premium'] ?? ''); ?></td>
+                                                    <td class="mobile-hide"><?= esc($policy['total_premium'] ?? '--'); ?></td>
                                                     <td class="mobile-hide"><?= esc($policy['created_by_name'] ?? '--'); ?></td>
                                                     <td class="text-center">
                                                         <div class="desktop-actions">
@@ -1978,8 +1978,8 @@
                                                                     <div class="expand-value"><?= !empty($policy['end_date']) ? date("d-m-Y", strtotime($policy['end_date'])) : '--'; ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
-                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Premium :</div>
-                                                                    <div class="expand-value"><?= esc($policy['premium'] ?? '--'); ?></div>
+                                                                    <div class="expand-label"><i class="fa-solid fa-indian-rupee-sign"></i> Total Premium :</div>
+                                                                    <div class="expand-value"><?= esc($policy['total_premium'] ?? '--'); ?></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
                                                                     <div class="expand-label"><i class="fa-solid fa-user-pen"></i> Created By :</div>
@@ -3393,6 +3393,7 @@
             // My policies
             if ($('#allMyPoliciesTable').length) {
                 tables.allMyPolicies = $('#allMyPoliciesTable').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3401,6 +3402,7 @@
 
             if ($('#currentMyPoliciesTable').length) {
                 tables.currentMyPolicies = $('#currentMyPoliciesTable').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3409,6 +3411,7 @@
 
             if ($('#renewedMyPoliciesTable').length) {
                 tables.renewedMyPolicies = $('#renewedMyPoliciesTable').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3418,6 +3421,7 @@
             // Staff policies (admin view)
             if ($('#allStaffPoliciesTable').length) {
                 tables.allStaffPolicies = $('#allStaffPoliciesTable').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3426,6 +3430,7 @@
 
             if ($('#currentStaffPoliciesTable').length) {
                 tables.currentStaffPolicies = $('#currentStaffPoliciesTable').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3434,6 +3439,7 @@
 
             if ($('#renewedStaffPoliciesTable').length) {
                 tables.renewedStaffPolicies = $('#renewedStaffPoliciesTable').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3443,6 +3449,7 @@
             // Staff policies (Created by Staff section)
             if ($('#allStaffPoliciesTableStaff').length) {
                 tables.allStaffPoliciesTableStaff = $('#allStaffPoliciesTableStaff').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3451,6 +3458,7 @@
 
             if ($('#currentStaffPoliciesTableStaff').length) {
                 tables.currentStaffPoliciesStaff = $('#currentStaffPoliciesTableStaff').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3459,6 +3467,7 @@
 
             if ($('#renewedStaffPoliciesTableStaff').length) {
                 tables.renewedStaffPoliciesStaff = $('#renewedStaffPoliciesTableStaff').DataTable({
+                    order: [],
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     language: { emptyTable: policyEmptyState }
@@ -3948,7 +3957,7 @@
                 <form action="{{ route('policies.export_excel') }}" method="GET">
                     <div class="modal-body p-4">
                         <p class="text-muted small mb-3">
-                            Select an optional date range to filter policies, or leave blank to download all policy records with full commission distribution details.
+                            Filter policies by Login Date. Leave both dates blank to download all policies with full commission distribution details.
                         </p>
                         <div class="row g-3">
                             <div class="col-12">
