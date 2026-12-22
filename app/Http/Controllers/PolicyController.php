@@ -43,19 +43,19 @@ class PolicyController extends Controller
         $policiesQuery = Policy::with([
             'holder', 'user', 'policyType', 'policySubType', 
             'segment', 'company', 'branch', 'pdfHistories', 'creator'
-        ]);
+        ])->orderByDesc('created_at')->orderByDesc('id');
 
         // Role-based filtering: Admin sees all policies; Staff and Sub-Agents see only their own policies
         if ($currentUserRole == 3 && $currentUser->type !== 'sub_agents') {
             // Admin: all policies
-            $policies = $policiesQuery->orderBy('created_at', 'DESC')->get();
+            $policies = $policiesQuery->get();
             $holders = $this->customerUsersQuery()->where('created_by', $currentUserId)->get();
             $policyTypes = InsurancePolicyType::orderBy('created_at', 'DESC')->get();
         } elseif ($currentUserRole == 1 || $currentUser->type === 'sub_agents') {
             // Staff / Sub-Agent: own policies only
             $policies = $policiesQuery->where(function ($q) use ($currentUserId) {
                 $q->where('user_id', $currentUserId)->orWhere('created_by', $currentUserId);
-            })->orderBy('created_at', 'DESC')->get();
+            })->get();
             $holders = $this->customerUsersQuery()->where('created_by', $currentUserId)->get();
             $policyTypes = InsurancePolicyType::orderBy('created_at', 'DESC')->get();
         } else {
@@ -64,7 +64,7 @@ class PolicyController extends Controller
             $policyTypes = InsurancePolicyType::orderBy('created_at', 'DESC')->get();
             $userIds = $users->pluck('id')->toArray();
             $policies = !empty($userIds)
-                ? $policiesQuery->whereIn('user_id', $userIds)->orderBy('created_at', 'DESC')->get()
+                ? $policiesQuery->whereIn('user_id', $userIds)->get()
                 : collect([]);
         }
 
@@ -104,6 +104,7 @@ class PolicyController extends Controller
                 'start_date' => $policy->start_date,
                 'end_date' => $policy->end_date,
                 'premium' => $policy->premium_amount,
+                'total_premium' => $policy->total_premium,
                 'renew_id' => $policy->renewal_of_policy_id ?: $policy->renew_id,
                 'renew_status' => $isRenewed ? 'renewed' : null,
                 'is_renew' => $policy->is_renew,
@@ -4232,12 +4233,12 @@ class PolicyController extends Controller
     {
         $query = Policy::with(['holder', 'company', 'policyType', 'policySubType', 'user']);
 
-        // Date range filters
+        // The policy list displays created_at as Login Date.
         if ($request->filled('from_date')) {
-            $query->whereDate('start_date', '>=', $request->input('from_date'));
+            $query->whereDate('created_at', '>=', $request->input('from_date'));
         }
         if ($request->filled('to_date')) {
-            $query->whereDate('start_date', '<=', $request->input('to_date'));
+            $query->whereDate('created_at', '<=', $request->input('to_date'));
         }
         if ($request->filled('company_id')) {
             $query->where('company_id', $request->input('company_id'));
