@@ -4251,7 +4251,7 @@ class PolicyController extends Controller
 
         $headers = [
             'SR NO', 'Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
-            'LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Expiry',
+            'LOB', 'SUB LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Expiry',
             'Payment', 'Commissionable On', 'Commissionable Premium', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
             'Total %', 'Shreeji%', 'Sub IMD%', 'Total Pay', 'Shreeji', 'Sub IMD',
             'Net total', 'Net Shreeji', 'Net Sub'
@@ -4317,6 +4317,7 @@ class PolicyController extends Controller
                 $subImd,
                 $imd,
                 $lob,
+                $policy->policySubType?->name ?? '--',
                 $regNo,
                 $make,
                 $model,
