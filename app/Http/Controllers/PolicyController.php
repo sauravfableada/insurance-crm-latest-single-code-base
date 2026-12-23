@@ -4247,11 +4247,11 @@ class PolicyController extends Controller
             $query->where('policy_type_id', $request->input('policy_type_id'));
         }
 
-        $policies = $query->orderByDesc('start_date')->get();
+        $policies = $query->orderBy('created_at')->orderBy('id')->get();
 
         $headers = [
-            'SR NO', 'Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
-            'LOB', 'SUB LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Expiry',
+            'SR NO', 'Login Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
+            'LOB', 'SUB LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Start Date', 'Expiry',
             'Payment', 'Commissionable On', 'Commissionable Premium', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
             'Total %', 'Shreeji%', 'Sub IMD%', 'Total Pay', 'Shreeji', 'Sub IMD',
             'Net total', 'Net Shreeji', 'Net Sub'
@@ -4269,7 +4269,8 @@ class PolicyController extends Controller
             $make = $policy->vehicle_make ?? '--';
             $model = $policy->vehicle_model ?? '--';
             $company = $policy->company?->name ?? '--';
-            $date = $policy->start_date ? date('d-m-Y', strtotime($policy->start_date)) : '--';
+            $loginDate = $policy->created_at?->format('d-m-Y') ?? '--';
+            $startDate = $policy->start_date ? date('d-m-Y', strtotime($policy->start_date)) : '--';
             $expiry = $policy->end_date ? date('d-m-Y', strtotime($policy->end_date)) : '--';
             $payment = $policy->payment_mode ?: ($policy->payment_type ?: 'ONLINE');
             $commissionableOn = $policy->commissionable_on ?: '--';
@@ -4311,7 +4312,7 @@ class PolicyController extends Controller
 
             $rows[] = [
                 $i++,
-                $date,
+                $loginDate,
                 $customerName,
                 $contactNo,
                 $subImd,
@@ -4322,6 +4323,7 @@ class PolicyController extends Controller
                 $make,
                 $model,
                 $company,
+                $startDate,
                 $expiry,
                 $payment,
                 $commissionableOn,
