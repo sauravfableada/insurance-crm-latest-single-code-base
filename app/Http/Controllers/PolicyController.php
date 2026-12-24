@@ -4250,7 +4250,7 @@ class PolicyController extends Controller
         $headers = [
             'SR NO', 'Login Date', 'Customer Name', 'Contact No', 'SUB IMD', 'IMD',
             'LOB', 'SUB LOB', 'Reg. No.', 'Make', 'Model', 'Company', 'Start Date', 'Expiry',
-            'Payment', 'Commissionable On', 'Commissionable Premium', 'Premium', 'Net', 'OD', 'TP', 'co.pre',
+            'Payment', 'Commissionable On', 'Premium', 'Net Premium', 'OD', 'TP', 'Commissionable Premium',
             'Total %', 'Shreeji%', 'Sub IMD%', 'Total Pay', 'Shreeji', 'Sub IMD',
             'Net total', 'Net Shreeji', 'Net Sub'
         ];
@@ -4273,7 +4273,7 @@ class PolicyController extends Controller
             $payment = $policy->payment_mode ?: ($policy->payment_type ?: 'ONLINE');
             $commissionableOn = $policy->commissionable_on ?: '--';
             $premium = (float) ($policy->premium_amount ?? 0);
-            $net = (float) ($policy->net_premium ?? ($premium > 0 ? round($premium / 1.18, 2) : 0));
+            $totalPremium = (float) ($policy->total_premium ?? 0);
             $od = (float) ($policy->premium_own_damage ?? 0);
             $tp = (float) ($policy->premium_liability ?? 0);
             $commissionablePremium = match ($policy->commissionable_on) {
@@ -4281,7 +4281,6 @@ class PolicyController extends Controller
                 'TP' => $tp,
                 default => $premium,
             };
-            $coPre = $net > 0 ? $net : $premium;
 
             // Commission Distribution %
             $companyPct = (float) ($policy->company_commission_percentage ?? ($policy->pay_in_percentage ?? 0));
@@ -4325,12 +4324,11 @@ class PolicyController extends Controller
                 $expiry,
                 $payment,
                 $commissionableOn,
-                $commissionablePremium,
+                $totalPremium,
                 $premium,
-                $net,
                 $od,
                 $tp,
-                $coPre,
+                $commissionablePremium,
                 $companyPct > 0 ? ($companyPct . '%') : '0%',
                 $ownPct > 0 ? ($ownPct . '%') : '0%',
                 $agentPct > 0 ? ($agentPct . '%') : '0%',
