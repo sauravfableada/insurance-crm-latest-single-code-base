@@ -136,9 +136,7 @@ class PolicyController extends Controller
             $staffPolicies = $policies;
             $myPolicies = $policies;
         } else {
-            // Admin view:
-            // "Created by Me" -> Only policies assigned to admin / created solely for admin (no staff/sub-agent selected).
-            // "Created by Staff" -> Any policy where a staff or sub-agent is selected/assigned, or created by staff/sub-agent.
+            // An admin-created policy assigned to a sub-agent appears in both tabs.
             $staffPolicies = $policies->filter(function ($policy) use ($currentUserId) {
                 // If assigned to a staff or sub-agent, it belongs under "Created by Staff"
                 if (!empty($policy['is_staff_or_subagent_policy']) || (int) ($policy['role'] ?? 0) === 1) {
@@ -149,8 +147,8 @@ class PolicyController extends Controller
                     && (int) ($policy['user_id'] ?? 0) !== (int) $currentUserId;
             });
 
-            $myPolicies = $policies->filter(function ($policy) use ($staffPolicies) {
-                return ! $staffPolicies->has($policy['id']);
+            $myPolicies = $policies->filter(function ($policy) use ($currentUserId) {
+                return (int) ($policy['created_by'] ?? 0) === (int) $currentUserId;
             });
         }
 
