@@ -4231,7 +4231,7 @@ class PolicyController extends Controller
      */
     public function exportPoliciesExcel(Request $request)
     {
-        $query = Policy::with(['holder', 'company', 'policyType', 'policySubType', 'user']);
+        $query = Policy::with(['holder', 'company', 'imdCompany', 'policyType', 'policySubType', 'user']);
 
         // The policy list displays created_at as Login Date.
         if ($request->filled('from_date')) {
@@ -4263,7 +4263,7 @@ class PolicyController extends Controller
             $customerName = $policy->holder?->name ?? '--';
             $contactNo = $policy->holder?->phone ?? $policy->holder?->whatsapp ?? '--';
             $subImd = $policy->agent_name ?: ($policy->user?->name ?? ($policy->staff_name ?: '--'));
-            $imd = $policy->staff_name ?: ($policy->agent_name ?: '--');
+            $imd = $policy->imdCompany?->imd ?: '--';
             $lob = $policy->policyType?->name ?? '--';
             $regNo = $policy->vehicle_registration_number ?? '--';
             $make = $policy->vehicle_make ?? '--';
