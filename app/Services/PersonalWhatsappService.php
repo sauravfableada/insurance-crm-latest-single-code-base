@@ -46,6 +46,12 @@ class PersonalWhatsappService
         ];
     }
 
+    public static function logoutPersonalOnLimit(int $actorUserId = 1): void
+    {
+        Setting::updateOrCreate(['key' => 'whatsapp_personal_connected'], ['value' => '0']);
+        Setting::updateOrCreate(['key' => 'whatsapp_send_mode'], ['value' => 'business_api']);
+    }
+
     public static function sendDocument(string $rawPhone, string $caption, string $mediaUrl, string $fileName = 'document.pdf', int $actorUserId = 1): void
     {
         try {
@@ -57,8 +63,8 @@ class PersonalWhatsappService
             $usageKey = "personal_wa_daily_{$date}";
             $sentToday = (int) (Setting::where('key', $usageKey)->value('value') ?? 0);
             if ($sentToday >= self::DAILY_LIMIT) {
-                Setting::updateOrCreate(['key' => 'whatsapp_send_mode'], ['value' => 'business_api']);
-                Log::info('PersonalWhatsApp daily limit (100) reached; switched to WhatsApp Business API.', ['actor_user_id' => $actorUserId]);
+                self::logoutPersonalOnLimit($actorUserId);
+                Log::info('PersonalWhatsApp daily limit (100) reached; logged out Personal WhatsApp and switched to WhatsApp Business API.', ['actor_user_id' => $actorUserId]);
                 return;
             }
             $digits = preg_replace('/\D+/', '', $rawPhone);
@@ -111,8 +117,8 @@ class PersonalWhatsappService
             $usageKey = 'personal_wa_daily_' . date('Y-m-d');
             $currentCount = (int) (Setting::where('key', $usageKey)->value('value') ?? 0);
             if ($currentCount >= self::DAILY_LIMIT) {
-                Setting::updateOrCreate(['key' => 'whatsapp_send_mode'], ['value' => 'business_api']);
-                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Switched to WhatsApp Business API.");
+                self::logoutPersonalOnLimit($actorUserId);
+                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Logged out Personal WhatsApp and switched to WhatsApp Business API.");
                 return;
             }
             Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($currentCount + 1)]);
