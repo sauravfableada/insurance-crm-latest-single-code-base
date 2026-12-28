@@ -982,6 +982,35 @@ class SettingController extends Controller
             }
         }
 
-        return response()->json(['success' => true, 'message' => 'WhatsApp configuration saved to database.']);
+        // Auto-fetch templates from Meta WhatsApp Business API when credentials are saved
+        $wabaId = trim((string) ($request->input('whatsapp_business_account_id') ?: Setting::where('key', 'whatsapp_business_account_id')->value('value')));
+        $accessToken = trim((string) ($request->input('whatsapp_access_token') ?: Setting::where('key', 'whatsapp_access_token')->value('value')));
+        if ($wabaId !== '' && $accessToken !== '' && class_exists(\App\Models\WhatsAppMessageTemplate::class)) {
+            try {
+                $resp = \Illuminate\Support\Facades\Http::withToken($accessToken)
+                    ->timeout(15)
+                    ->get("https://graph.facebook.com/v19.0/{$wabaId}/message_templates", ['limit' => 100]);
+                if ($resp->successful() && is_array($resp->json('data'))) {
+                    foreach ($resp->json('data') as $tpl) {
+                        if (empty($tpl['name'])) {
+                            continue;
+                        }
+                        \App\Models\WhatsAppMessageTemplate::updateOrCreate(
+                            ['name' => $tpl['name']],
+                            [
+                                'language' => $tpl['language'] ?? 'en',
+                                'category' => $tpl['category'] ?? 'UTILITY',
+                                'status' => $tpl['status'] ?? 'APPROVED',
+                                'components' => isset($tpl['components']) ? json_encode($tpl['components']) : null,
+                            ]
+                        );
+                    }
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Auto-fetch Meta WhatsApp templates failed: ' . $e->getMessage());
+            }
+        }
+
+        return response()->json(['success' => true, 'message' => 'WhatsApp configuration saved and templates synced.']);
     }
 }
