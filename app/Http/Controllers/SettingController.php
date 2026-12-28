@@ -983,10 +983,27 @@ class SettingController extends Controller
             }
         }
 
+        // Keep the credentials used by the Settings screen in sync with the
+        // configuration model consumed by WhatsAppService.
+        $whatsappConfig = \App\Models\WhatsappConfig::current() ?? new \App\Models\WhatsappConfig();
+        $whatsappConfig->fill([
+            'app_id' => $request->input('whatsapp_app_id', Setting::where('key', 'whatsapp_app_id')->value('value')),
+            'app_secret' => $request->input('whatsapp_app_secret', Setting::where('key', 'whatsapp_app_secret')->value('value')),
+            'phone_number_id' => $request->input('whatsapp_phone_number_id', Setting::where('key', 'whatsapp_phone_number_id')->value('value')),
+            'business_account_id' => $request->input('whatsapp_business_account_id', Setting::where('key', 'whatsapp_business_account_id')->value('value')),
+            'access_token' => $request->input('whatsapp_access_token', Setting::where('key', 'whatsapp_access_token')->value('value')),
+            'webhook_url' => $request->input('whatsapp_webhook_url', Setting::where('key', 'whatsapp_webhook_url')->value('value')),
+        ]);
+        $whatsappConfig->modified_by = auth()->id();
+        if (!$whatsappConfig->exists) {
+            $whatsappConfig->created_by = auth()->id();
+        }
+        $whatsappConfig->save();
+
         // Auto-fetch templates from Meta WhatsApp Business API when credentials are saved
         $wabaId = trim((string) ($request->input('whatsapp_business_account_id') ?: Setting::where('key', 'whatsapp_business_account_id')->value('value')));
         $accessToken = trim((string) ($request->input('whatsapp_access_token') ?: Setting::where('key', 'whatsapp_access_token')->value('value')));
-        if ($wabaId !== '' && $accessToken !== '' && class_exists(\App\Models\WhatsAppMessageTemplate::class)) {
+        if ($wabaId !== '' && $accessToken !== '') {
             try {
                 $resp = \Illuminate\Support\Facades\Http::withToken($accessToken)
                     ->timeout(15)
@@ -996,15 +1013,14 @@ class SettingController extends Controller
                         if (empty($tpl['name'])) {
                             continue;
                         }
-                        \App\Models\WhatsAppMessageTemplate::updateOrCreate(
-                            ['name' => $tpl['name']],
-                            [
-                                'language' => $tpl['language'] ?? 'en',
-                                'category' => $tpl['category'] ?? 'UTILITY',
-                                'status' => $tpl['status'] ?? 'APPROVED',
-                                'components' => isset($tpl['components']) ? json_encode($tpl['components']) : null,
-                            ]
-                        );
+                        $template = \App\Models\WhatsappMessageTemplate::firstOrNew([
+                            'name' => $tpl['name'],
+                            'language' => $tpl['language'] ?? 'en',
+                        ]);
+                        $template->category = $tpl['category'] ?? $template->category;
+                        $template->status = $tpl['status'] ?? $template->status;
+                        $template->components_json = $tpl['components'] ?? $template->components_json;
+                        $template->save();
                     }
                 }
             } catch (\Throwable $e) {

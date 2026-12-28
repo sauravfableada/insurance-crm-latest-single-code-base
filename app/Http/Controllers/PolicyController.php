@@ -1741,7 +1741,11 @@ class PolicyController extends Controller
         $vehicle = Schema::hasTable('vehicle_policies')
             ? VehiclePolicyModel::where('policy_id', $policy->id)->first()
             : null;
-        $members = FamilyGroupMember::where('user_id', $currentUser->id)->get();
+        $members = Schema::hasColumn('family_group_members', 'user_id')
+            ? FamilyGroupMember::where('user_id', $currentUser->id)->get()
+            : (!empty($policy->family_group_id)
+                ? FamilyGroupMember::where('family_group_id', $policy->family_group_id)->get()
+                : collect());
         
         // Fetch family group if family_group_id exists
         $familyGroup = null;
