@@ -27,9 +27,8 @@ class SettingController extends Controller
 
     public function facebookappconfiguration()
     {
-        $config = \App\Models\WhatsappConfig::current();
-        $whatsappTemplates = WhatsappMessageTemplate::visibleForSettings()->orderBy('name')->get();
-        return view('settings.facebookappconfiguration', compact('config', 'whatsappTemplates'));
+        $config = \App\Models\FacebookAppConfiguration::latest('id')->first();
+        return view('settings.facebookappconfiguration', compact('config'));
     }
 
     public function index()
@@ -909,8 +908,6 @@ class SettingController extends Controller
             'task_updated_staff' => 'Task Updated Staff',
             'customer_welcome_message' => 'Customer Welcome Message',
             'customer_profile_updated' => 'Customer Profile Updated',
-            'policy_created_customer' => 'Policy Created Customer',
-            'policy_updated_customer' => 'Policy Updated Customer',
         ];
     }
 
@@ -966,70 +963,5 @@ class SettingController extends Controller
         }
 
         abort(404, 'DSC stamp image file not found on disk.');
-    }
-
-    public function saveWhatsappConfig(Request $request)
-    {
-        $keys = [
-            'whatsapp_app_id',
-            'whatsapp_app_secret',
-            'whatsapp_phone_number_id',
-            'whatsapp_business_account_id',
-            'whatsapp_access_token',
-            'whatsapp_webhook_url',
-        ];
-
-        foreach ($keys as $key) {
-            if ($request->has($key)) {
-                Setting::updateOrCreate(['key' => $key], ['value' => (string) $request->input($key)]);
-            }
-        }
-
-        // Keep the credentials used by the Settings screen in sync with the
-        // configuration model consumed by WhatsAppService.
-        $whatsappConfig = \App\Models\WhatsappConfig::current() ?? new \App\Models\WhatsappConfig();
-        $whatsappConfig->fill([
-            'app_id' => $request->input('whatsapp_app_id', Setting::where('key', 'whatsapp_app_id')->value('value')),
-            'app_secret' => $request->input('whatsapp_app_secret', Setting::where('key', 'whatsapp_app_secret')->value('value')),
-            'phone_number_id' => $request->input('whatsapp_phone_number_id', Setting::where('key', 'whatsapp_phone_number_id')->value('value')),
-            'business_account_id' => $request->input('whatsapp_business_account_id', Setting::where('key', 'whatsapp_business_account_id')->value('value')),
-            'access_token' => $request->input('whatsapp_access_token', Setting::where('key', 'whatsapp_access_token')->value('value')),
-            'webhook_url' => $request->input('whatsapp_webhook_url', Setting::where('key', 'whatsapp_webhook_url')->value('value')),
-        ]);
-        $whatsappConfig->modified_by = auth()->id();
-        if (!$whatsappConfig->exists) {
-            $whatsappConfig->created_by = auth()->id();
-        }
-        $whatsappConfig->save();
-
-        // Auto-fetch templates from Meta WhatsApp Business API when credentials are saved
-        $wabaId = trim((string) ($request->input('whatsapp_business_account_id') ?: Setting::where('key', 'whatsapp_business_account_id')->value('value')));
-        $accessToken = trim((string) ($request->input('whatsapp_access_token') ?: Setting::where('key', 'whatsapp_access_token')->value('value')));
-        if ($wabaId !== '' && $accessToken !== '') {
-            try {
-                $resp = \Illuminate\Support\Facades\Http::withToken($accessToken)
-                    ->timeout(15)
-                    ->get("https://graph.facebook.com/v19.0/{$wabaId}/message_templates", ['limit' => 100]);
-                if ($resp->successful() && is_array($resp->json('data'))) {
-                    foreach ($resp->json('data') as $tpl) {
-                        if (empty($tpl['name'])) {
-                            continue;
-                        }
-                        $template = \App\Models\WhatsappMessageTemplate::firstOrNew([
-                            'name' => $tpl['name'],
-                            'language' => $tpl['language'] ?? 'en',
-                        ]);
-                        $template->category = $tpl['category'] ?? $template->category;
-                        $template->status = $tpl['status'] ?? $template->status;
-                        $template->components_json = $tpl['components'] ?? $template->components_json;
-                        $template->save();
-                    }
-                }
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Auto-fetch Meta WhatsApp templates failed: ' . $e->getMessage());
-            }
-        }
-
-        return response()->json(['success' => true, 'message' => 'WhatsApp configuration saved and templates synced.']);
     }
 }
