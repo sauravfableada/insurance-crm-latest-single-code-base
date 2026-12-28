@@ -12,7 +12,7 @@
                 <tr><td style="padding:18px 22px;background:#172554;color:#fff;border-bottom:4px solid #f59e0b;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
                         <td width="102" valign="middle" style="padding-right:14px;">
-                            @if(!empty($logoUrl))<img src="{{ $logoUrl }}" alt="{{ $firmName ?? 'Company' }}" style="display:block;max-width:100px;max-height:48px;border:0;">
+                            @if(!empty($logoPath))<img src="{{ $message->embed($logoPath) }}" alt="{{ $firmName ?? 'Company' }}" style="display:block;max-width:100px;max-height:48px;border:0;">
                             @else<div style="padding:9px 10px;border-radius:8px;background:#253769;color:#fff;font-size:14px;font-weight:bold;">FableadCRM</div>@endif
                         </td>
                         <td valign="middle" style="border-left:1px solid #3a4b78;padding-left:14px;">

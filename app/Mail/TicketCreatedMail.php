@@ -16,7 +16,7 @@ class TicketCreatedMail extends Mailable
 
     public $ticket;
     public string $firmName;
-    public ?string $logoUrl;
+    public ?string $logoPath;
 
     /**
      * Create a new message instance.
@@ -26,12 +26,9 @@ class TicketCreatedMail extends Mailable
         $this->ticket = $ticket;
         $this->firmName = (string) (Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
         $logoPath = (string) (Setting::where('key', 'company_logo_path')->value('value') ?: '');
-        if ($logoPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoPath)) {
-            $version = \Illuminate\Support\Facades\Storage::disk('public')->lastModified($logoPath);
-            $this->logoUrl = route('profile.company_logo.image') . '?v=' . $version;
-        } else {
-            $this->logoUrl = asset('images/template/crmfavicon.png');
-        }
+        $this->logoPath = $logoPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoPath)
+            ? \Illuminate\Support\Facades\Storage::disk('public')->path($logoPath)
+            : (file_exists(public_path('images/template/crmfavicon.png')) ? public_path('images/template/crmfavicon.png') : null);
     }
 
     /**
@@ -51,7 +48,7 @@ class TicketCreatedMail extends Mailable
     {
         return new Content(
             view: 'emails.ticket-created',
-            with: ['firmName' => $this->firmName, 'logoUrl' => $this->logoUrl],
+            with: ['firmName' => $this->firmName, 'logoPath' => $this->logoPath],
         );
     }
 
