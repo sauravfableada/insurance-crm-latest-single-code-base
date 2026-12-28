@@ -52,11 +52,11 @@ class PersonalWhatsappService
         Setting::updateOrCreate(['key' => 'whatsapp_send_mode'], ['value' => 'business_api']);
     }
 
-    public static function sendDocument(string $rawPhone, string $caption, string $mediaUrl, string $fileName = 'document.pdf', int $actorUserId = 1): void
+    public static function sendDocument(string $rawPhone, string $caption, string $mediaUrl, string $fileName = 'document.pdf', int $actorUserId = 1): bool
     {
         try {
             if (! self::isEnabled()) {
-                return;
+                return false;
             }
 
             $date = date('Y-m-d');
@@ -69,56 +69,44 @@ class PersonalWhatsappService
                     $digits = '91' . $digits;
                 }
                 if ($digits !== '') {
-                    self::sendViaMetaBusinessApi($digits, $caption, $mediaUrl, $fileName);
+                    return self::sendViaMetaBusinessApi($digits, $caption, $mediaUrl, $fileName);
                 }
-                Log::info('PersonalWhatsApp daily limit (100) reached; logged out Personal WhatsApp and sent via Meta WhatsApp.', ['actor_user_id' => $actorUserId]);
-                return;
+                Log::info('PersonalWhatsApp daily limit (100) reached; logged out Personal WhatsApp.', ['actor_user_id' => $actorUserId]);
+                return false;
             }
             $digits = preg_replace('/\D+/', '', $rawPhone);
             if ($digits === '') {
-                return;
+                return false;
             }
             if (strlen($digits) === 10) {
                 $digits = '91' . $digits;
             }
 
-            $sessionId = 'user_' . ($actorUserId ?: 1);
-            $secret = (string) env('WHATSAPP_SESSION_SECRET', 'wa_session_secret_key_2026');
-            $headers = ['x-session-secret' => $secret];
-            $payload = [
-                'phone' => $digits,
-                'message' => $caption,
-                'media_url' => $mediaUrl,
-                'file_name' => $fileName,
-            ];
+            $sessionId = self::sessionId($actorUserId);
+            $result = app(WhatsappSessionService::class)->sendDocument($sessionId, $digits, $caption, $mediaUrl, $fileName);
 
-            $socketPath = '/tmp/wa_session.sock';
-            if (PHP_OS_FAMILY !== 'Windows' && file_exists($socketPath)) {
-                $resp = Http::timeout(15)
-                    ->withHeaders($headers)
-                    ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socketPath]])
-                    ->post("http://localhost/sessions/{$sessionId}/send", $payload);
-            } else {
-                $baseUrl = rtrim((string) config('services.whatsapp_session.url', 'http://127.0.0.1:3004'), '/');
-                $resp = Http::timeout(15)->withHeaders($headers)->post("{$baseUrl}/sessions/{$sessionId}/send", $payload);
-            }
-
-            if ($resp->successful()) {
+            if (!empty($result['status']) || !empty($result['success'])) {
                 Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($sentToday + 1)]);
+                return true;
             } else {
-                Log::warning('PersonalWhatsappService::sendDocument failed with status ' . $resp->status() . ', falling back to sendText.');
-                self::sendText($rawPhone, $caption . "\n\nDocument: " . $mediaUrl, $actorUserId);
+                Log::warning('PersonalWhatsappService::sendDocument failed; falling back to a text message with the document link.', [
+                    'session_id' => $sessionId,
+                    'message' => $result['message'] ?? null,
+                ]);
+                return self::sendText($rawPhone, $caption . "\n\nDocument: " . $mediaUrl, $actorUserId);
             }
+            return false;
         } catch (\Throwable $e) {
             Log::warning('PersonalWhatsappService::sendDocument failed: ' . $e->getMessage());
+            return false;
         }
     }
 
-    public static function sendText(string $rawPhone, string $message, int $actorUserId = 1): void
+    public static function sendText(string $rawPhone, string $message, int $actorUserId = 1): bool
     {
         try {
             if (! self::isEnabled()) {
-                return;
+                return false;
             }
 
             $usageKey = 'personal_wa_daily_' . date('Y-m-d');
@@ -130,49 +118,49 @@ class PersonalWhatsappService
                     $digits = '91' . $digits;
                 }
                 if ($digits !== '') {
-                    self::sendViaMetaBusinessApi($digits, $message);
+                    return self::sendViaMetaBusinessApi($digits, $message);
                 }
-                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Logged out Personal WhatsApp and sent via Meta WhatsApp.");
-                return;
+                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Logged out Personal WhatsApp.");
+                return false;
             }
-            Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($currentCount + 1)]);
-
             $digits = preg_replace('/\D+/', '', $rawPhone);
             if ($digits === '') {
-                return;
+                return false;
             }
             if (strlen($digits) === 10) {
                 $digits = '91' . $digits;
             }
 
-            $sessionId = 'user_' . ($actorUserId ?: 1);
-            $secret = (string) env('WHATSAPP_SESSION_SECRET', 'wa_session_secret_key_2026');
-            $headers = ['x-session-secret' => $secret];
-            $payload = ['phone' => $digits, 'message' => $message];
-
-            $socketPath = '/tmp/wa_session.sock';
-            if (PHP_OS_FAMILY !== 'Windows' && file_exists($socketPath)) {
-                Http::timeout(10)
-                    ->withHeaders($headers)
-                    ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socketPath]])
-                    ->post("http://localhost/sessions/{$sessionId}/send-message", $payload);
+            $sessionId = self::sessionId($actorUserId);
+            $result = app(WhatsappSessionService::class)->sendMessage($sessionId, $digits, $message);
+            if (!empty($result['status']) || !empty($result['success'])) {
+                Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($currentCount + 1)]);
+                return true;
             } else {
-                $baseUrl = rtrim((string) env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3001'), '/');
-                Http::timeout(10)
-                    ->withHeaders($headers)
-                    ->post("{$baseUrl}/sessions/{$sessionId}/send-message", $payload);
+                Log::warning('PersonalWhatsappService::sendText failed.', [
+                    'session_id' => $sessionId,
+                    'message' => $result['message'] ?? null,
+                ]);
+                return false;
             }
         } catch (\Throwable $e) {
             Log::warning('PersonalWhatsappService sendText failed: ' . $e->getMessage());
+            return false;
         }
     }
 
-    protected static function sendViaMetaBusinessApi(string $toDigits, string $text, ?string $mediaUrl = null, ?string $fileName = null): void
+    private static function sessionId(int $actorUserId): string
+    {
+        $userId = $actorUserId ?: (int) (auth()->id() ?: 0);
+        return 'insurance_crm_' . ($userId ?: 'default');
+    }
+
+    protected static function sendViaMetaBusinessApi(string $toDigits, string $text, ?string $mediaUrl = null, ?string $fileName = null): bool
     {
         $token = Setting::where('key', 'whatsapp_access_token')->value('value');
         $phoneNumberId = Setting::where('key', 'whatsapp_phone_number_id')->value('value');
         if (empty($token) || empty($phoneNumberId)) {
-            return;
+            return false;
         }
 
         $payload = [
@@ -192,8 +180,13 @@ class PersonalWhatsappService
             $payload['text'] = ['body' => $text];
         }
 
-        Http::withToken($token)
+        $response = Http::withToken($token)
             ->timeout(15)
             ->post("https://graph.facebook.com/v19.0/{$phoneNumberId}/messages", $payload);
+
+        if (!$response->successful()) {
+            Log::warning('PersonalWhatsApp Meta fallback failed.', ['status' => $response->status(), 'response' => $response->json()]);
+        }
+        return $response->successful();
     }
 }

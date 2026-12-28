@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\PersonalWhatsAppSetting;
+use App\Models\Setting;
 use App\Services\WhatsappSessionService;
 use Illuminate\Http\Request;
 
@@ -40,6 +41,12 @@ class PersonalWhatsAppController extends Controller
             $setting->save();
         }
 
+        $connected = ($remote['status'] ?? null) === 'connected';
+        Setting::updateOrCreate(['key' => 'whatsapp_personal_connected'], ['value' => $connected ? '1' : '0']);
+        if ($connected && !empty($remote['phone'])) {
+            Setting::updateOrCreate(['key' => 'whatsapp_personal_phone'], ['value' => (string) $remote['phone']]);
+        }
+
         return response()->json([
             'status' => true,
             'data' => array_merge($remote, ['setting' => $setting]),
@@ -67,6 +74,8 @@ class PersonalWhatsAppController extends Controller
             'status' => 'disconnected',
             'phone_number' => null,
         ]);
+        Setting::updateOrCreate(['key' => 'whatsapp_personal_connected'], ['value' => '0']);
+        Setting::updateOrCreate(['key' => 'whatsapp_personal_phone'], ['value' => '']);
 
         return response()->json(['status' => true, 'data' => $res]);
     }

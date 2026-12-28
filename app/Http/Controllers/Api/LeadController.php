@@ -906,28 +906,8 @@ class LeadController extends ApiBaseController
                 '{Lead_Source}' => (string) ($lead->leadSource?->name ?? '--'),
             ]);
 
-            $sessionId = 'user_' . (int) ($actorUser?->id ?: 1);
-            $secret = (string) env('WHATSAPP_SESSION_SECRET', 'wa_session_secret_key_2026');
-            $headers = ['x-session-secret' => $secret];
-            $payload = [
-                'phone' => $digits,
-                'message' => $message,
-            ];
-
-            $socketPath = '/tmp/wa_session.sock';
-            if (PHP_OS_FAMILY !== 'Windows' && file_exists($socketPath)) {
-                $resp = \Illuminate\Support\Facades\Http::timeout(10)
-                    ->withHeaders($headers)
-                    ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socketPath]])
-                    ->post("http://localhost/sessions/{$sessionId}/send-message", $payload);
-            } else {
-                $baseUrl = rtrim((string) env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3001'), '/');
-                $resp = \Illuminate\Support\Facades\Http::timeout(10)
-                    ->withHeaders($headers)
-                    ->post("{$baseUrl}/sessions/{$sessionId}/send-message", $payload);
-            }
-            if (! $resp->successful()) {
-                \Illuminate\Support\Facades\Log::warning('Personal WhatsApp lead notify failed: HTTP ' . $resp->status() . ' ' . $resp->body());
+            if (! \App\Services\PersonalWhatsappService::sendText($digits, $message, (int) ($actorUser?->id ?: 1))) {
+                \Illuminate\Support\Facades\Log::warning('Personal WhatsApp lead notify failed for session user #' . (int) ($actorUser?->id ?: 1));
             }
             }
 

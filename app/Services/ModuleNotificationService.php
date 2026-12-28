@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Mail\GenericNotificationMail;
 use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -237,30 +236,7 @@ class ModuleNotificationService
 
             // Send via Personal WhatsApp bridge if configured/connected
             if ($sendMode === 'personal_whatsapp' || $personalConnected === '1') {
-                $sessionId = 'user_' . (int) ($actorUser?->id ?: (auth()->id() ?: 1));
-                $secret = (string) env('WHATSAPP_SESSION_SECRET', 'wa_session_secret_key_2026');
-                $headers = ['x-session-secret' => $secret];
-                $payload = [
-                    'phone' => $digits,
-                    'message' => $message,
-                ];
-
-                $socketPath = '/tmp/wa_session.sock';
-                if (PHP_OS_FAMILY !== 'Windows' && file_exists($socketPath)) {
-                    $resp = Http::timeout(10)
-                        ->withHeaders($headers)
-                        ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socketPath]])
-                        ->post("http://localhost/sessions/{$sessionId}/send-message", $payload);
-                } else {
-                    $baseUrl = rtrim((string) env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3001'), '/');
-                    $resp = Http::timeout(10)
-                        ->withHeaders($headers)
-                        ->post("{$baseUrl}/sessions/{$sessionId}/send-message", $payload);
-                }
-
-                if ($resp->successful()) {
-                    return true;
-                }
+                return \App\Services\PersonalWhatsappService::sendText($digits, $message, (int) ($actorUser?->id ?: (auth()->id() ?: 1)));
             }
 
             // WhatsApp Business API fallback
