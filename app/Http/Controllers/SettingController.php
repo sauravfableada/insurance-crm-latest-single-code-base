@@ -964,4 +964,24 @@ class SettingController extends Controller
 
         abort(404, 'DSC stamp image file not found on disk.');
     }
+
+    public function saveWhatsappConfig(Request $request)
+    {
+        $keys = [
+            'whatsapp_app_id',
+            'whatsapp_app_secret',
+            'whatsapp_phone_number_id',
+            'whatsapp_business_account_id',
+            'whatsapp_access_token',
+            'whatsapp_webhook_url',
+        ];
+
+        foreach ($keys as $key) {
+            if ($request->has($key)) {
+                Setting::updateOrCreate(['key' => $key], ['value' => (string) $request->input($key)]);
+            }
+        }
+
+        return response()->json(['success' => true, 'message' => 'WhatsApp configuration saved to database.']);
+    }
 }
