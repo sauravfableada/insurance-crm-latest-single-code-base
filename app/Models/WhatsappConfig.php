@@ -22,4 +22,14 @@ class WhatsappConfig extends Model
         'created_by',
         'modified_by',
     ];
+
+    public static function current(): ?self
+    {
+        return static::query()->latest('id')->first();
+    }
+
+    public static function webhookCallbackUrl(): string
+    {
+        return url('/whatsapp-configration/webhook');
+    }
 }

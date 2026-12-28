@@ -47,7 +47,8 @@ class WhatsappMessageTemplate extends Model
 
     public function scopeVisibleForSettings($query)
     {
-        return $query->whereIn('name', self::allowedModuleKeys())
-            ->orWhereIn('use_for_module', self::allowedModuleKeys());
+        // The settings page must show every Meta template so admins can map
+        // templates that are not part of the initial workflow list yet.
+        return $query;
     }
 }
