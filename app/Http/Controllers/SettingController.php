@@ -27,8 +27,9 @@ class SettingController extends Controller
 
     public function facebookappconfiguration()
     {
-        $config = \App\Models\FacebookAppConfiguration::latest('id')->first();
-        return view('settings.facebookappconfiguration', compact('config'));
+        $config = \App\Models\WhatsappConfig::current();
+        $whatsappTemplates = WhatsappMessageTemplate::visibleForSettings()->orderBy('name')->get();
+        return view('settings.facebookappconfiguration', compact('config', 'whatsappTemplates'));
     }
 
     public function index()

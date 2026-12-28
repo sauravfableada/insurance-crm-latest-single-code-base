@@ -93,6 +93,12 @@ class WhatsappConfigController extends Controller
             $config->save();
         }
 
+        try {
+            $this->refreshTemplates();
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Auto template sync after WhatsApp config save failed', ['error' => $e->getMessage()]);
+        }
+
         return response()->json(['status' => 'ok']);
     }
 
