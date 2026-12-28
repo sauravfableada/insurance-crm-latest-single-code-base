@@ -30,8 +30,8 @@ class PersonalWhatsappService
     public static function getDailyUsage(int $actorUserId = 1): array
     {
         $date = date('Y-m-d');
-        $key = "personal_wa_daily_{$actorUserId}_{$date}";
-        $sent = (int) Cache::get($key, 0);
+        $key = "personal_wa_daily_{$date}";
+        $sent = (int) (Setting::where('key', $key)->value('value') ?? 0);
         $limit = self::DAILY_LIMIT;
         $remaining = max(0, $limit - $sent);
         $percent = $limit > 0 ? min(100, round(($sent / $limit) * 100, 1)) : 0;
@@ -54,8 +54,8 @@ class PersonalWhatsappService
             }
 
             $date = date('Y-m-d');
-            $usageKey = "personal_wa_daily_{$actorUserId}_{$date}";
-            $sentToday = (int) Cache::get($usageKey, 0);
+            $usageKey = "personal_wa_daily_{$date}";
+            $sentToday = (int) (Setting::where('key', $usageKey)->value('value') ?? 0);
             if ($sentToday >= self::DAILY_LIMIT) {
                 Setting::updateOrCreate(['key' => 'whatsapp_send_mode'], ['value' => 'business_api']);
                 Log::info('PersonalWhatsApp daily limit (100) reached; switched to WhatsApp Business API.', ['actor_user_id' => $actorUserId]);
