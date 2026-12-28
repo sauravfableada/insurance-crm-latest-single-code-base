@@ -2210,13 +2210,46 @@
                     </div>
                     <div class="settings-panel-body settings-feature-content {{ $googleConnectionEnabled ? '' : 'is-disabled' }}"
                         aria-disabled="{{ $googleConnectionEnabled ? 'false' : 'true' }}">
-                        <div class="google-connect-setting-card">
+                        <div class="google-connect-setting-card mb-4">
                             <span class="integration-icon google">G</span>
                             <div>
                                 <h5 class="mb-1">Google account connection</h5>
                                 <p class="text-muted mb-0">Allow users to connect their Google account for Google Calendar features.</p>
                             </div>
                         </div>
+
+                        @php
+                            $googleClientId = \App\Models\Setting::where('key', 'google_client_id')->value('value') ?? '';
+                            $googleClientSecret = \App\Models\Setting::where('key', 'google_client_secret')->value('value') ?? '';
+                            $googleConnected = (new \App\Services\GoogleCalendarService())->isConnected();
+                        @endphp
+                        <form action="{{ route('settings.update') }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Google Client ID</label>
+                                    <input type="text" name="google_client_id" class="form-control" value="{{ $googleClientId }}" placeholder="Enter Google Client ID">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Google Client Secret</label>
+                                    <input type="text" name="google_client_secret" class="form-control" value="{{ $googleClientSecret }}" placeholder="Enter Google Client Secret">
+                                </div>
+                                <div class="col-12 d-flex justify-content-between align-items-center mt-3">
+                                    <span class="small {{ $googleConnected ? 'text-success fw-semibold' : 'text-muted' }}">
+                                        {{ $googleConnected ? 'Google Calendar is connected.' : 'Google Calendar is not connected.' }}
+                                    </span>
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-dark-blue px-4">
+                                            <i class="fa-solid fa-paper-plane me-1"></i> Submit
+                                        </button>
+                                        <a href="{{ route('google.redirect') }}" class="btn btn-dark-blue px-4">
+                                            <i class="fa-solid fa-link me-1"></i> Connect to Google
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
