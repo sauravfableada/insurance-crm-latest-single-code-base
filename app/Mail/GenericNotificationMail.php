@@ -16,7 +16,7 @@ class GenericNotificationMail extends Mailable
     public string $emailSubject;
     public string $bodyContent;
     public string $firmName;
-    public ?string $logoUrl;
+    public ?string $logoPath;
     public string $crmUrl;
     public string $introText;
     public string $closingText;
@@ -63,12 +63,9 @@ class GenericNotificationMail extends Mailable
         }
 
         $logoPath = (string) (Setting::where('key', 'company_logo_path')->value('value') ?: '');
-        if ($logoPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoPath)) {
-            $version = \Illuminate\Support\Facades\Storage::disk('public')->lastModified($logoPath);
-            $this->logoUrl = route('profile.company_logo.image') . '?v=' . $version;
-        } else {
-            $this->logoUrl = asset('images/template/crmfavicon.png');
-        }
+        $this->logoPath = $logoPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoPath)
+            ? \Illuminate\Support\Facades\Storage::disk('public')->path($logoPath)
+            : (file_exists(public_path('images/template/crmfavicon.png')) ? public_path('images/template/crmfavicon.png') : null);
         $this->crmUrl = rtrim((string) config('app.url'), '/') . '/dashboard';
     }
 
@@ -96,7 +93,7 @@ class GenericNotificationMail extends Mailable
                 'closingText' => $this->closingText,
                 'detailRows' => $this->detailRows,
                 'firmName'     => $this->firmName,
-                'logoUrl'      => $this->logoUrl,
+                'logoPath'     => $this->logoPath,
                 'crmUrl'       => $this->crmUrl,
             ],
         );
