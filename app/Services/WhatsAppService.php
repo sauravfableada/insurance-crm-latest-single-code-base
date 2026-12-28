@@ -131,6 +131,27 @@ class WhatsAppService
             'log_id' => $log->id,
         ]);
 
+        $bodyComponent = collect($template?->components_json ?? [])
+            ->first(fn ($component) => strtoupper((string) ($component['type'] ?? '')) === 'BODY');
+        $bodyText = is_array($bodyComponent) ? ($bodyComponent['text'] ?? null) : null;
+        if (is_string($bodyText)) {
+            preg_match_all('/\{\{\s*(\d+)\s*\}\}/', $bodyText, $matches);
+            $expectedParameters = empty($matches[1]) ? 0 : max(array_map('intval', $matches[1]));
+            if (count($variables) !== $expectedParameters) {
+                $error = "Template '{$templateName}' expects {$expectedParameters} body parameter(s); " . count($variables) . ' were provided.';
+                $log->update(['status' => 'failed', 'error_message' => $error]);
+                Log::warning('WhatsApp template parameter count mismatch', [
+                    'template' => $templateName,
+                    'module' => $module,
+                    'expected_parameters' => $expectedParameters,
+                    'provided_parameters' => count($variables),
+                    'log_id' => $log->id,
+                ]);
+
+                return false;
+            }
+        }
+
         try {
             $response = $this->httpClient()
                 ->withToken($cfg->access_token)
