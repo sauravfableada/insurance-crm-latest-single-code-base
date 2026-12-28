@@ -1719,6 +1719,30 @@
                                     <button type="button" class="btn btn-dark-blue settings-submit-btn" id="wa_save_btn"><i
                                             class="bi bi-floppy-fill me-1"></i> Save Configuration</button>
                                 </div>
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function () {
+                                        var btn = document.getElementById('wa_save_btn');
+                                        if (!btn) return;
+                                        btn.addEventListener('click', function () {
+                                            fetch(@json(route('settings.whatsapp.save')), {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/json',
+                                                    'X-CSRF-TOKEN': @json(csrf_token()),
+                                                    'Accept': 'application/json'
+                                                },
+                                                body: JSON.stringify({
+                                                    whatsapp_app_id: document.getElementById('wa_app_id')?.value || '',
+                                                    whatsapp_app_secret: document.getElementById('wa_app_secret')?.value || '',
+                                                    whatsapp_phone_number_id: document.getElementById('wa_phone_number_id')?.value || '',
+                                                    whatsapp_business_account_id: document.getElementById('wa_business_account_id')?.value || '',
+                                                    whatsapp_access_token: document.getElementById('wa_access_token')?.value || '',
+                                                    whatsapp_webhook_url: document.getElementById('wa_webhook_url')?.value || ''
+                                                })
+                                            });
+                                        });
+                                    });
+                                </script>
                             </div>
 
                             <div class="tab-pane fade" id="wa-templates-pane" role="tabpanel">
