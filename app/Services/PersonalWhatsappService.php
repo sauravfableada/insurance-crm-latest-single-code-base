@@ -90,7 +90,9 @@ class PersonalWhatsappService
                 $resp = Http::timeout(15)->withHeaders($headers)->post("{$baseUrl}/sessions/{$sessionId}/send", $payload);
             }
 
-            if (!$resp->successful()) {
+            if ($resp->successful()) {
+                Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($sentToday + 1)]);
+            } else {
                 Log::warning('PersonalWhatsappService::sendDocument failed with status ' . $resp->status() . ', falling back to sendText.');
                 self::sendText($rawPhone, $caption . "\n\nDocument: " . $mediaUrl, $actorUserId);
             }
@@ -106,13 +108,14 @@ class PersonalWhatsappService
                 return;
             }
 
-            $todayKey = 'wa_daily_msg_count_' . date('Y-m-d');
-            $currentCount = (int) Cache::get($todayKey, 0);
+            $usageKey = 'personal_wa_daily_' . date('Y-m-d');
+            $currentCount = (int) (Setting::where('key', $usageKey)->value('value') ?? 0);
             if ($currentCount >= self::DAILY_LIMIT) {
-                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Skipping send.");
+                Setting::updateOrCreate(['key' => 'whatsapp_send_mode'], ['value' => 'business_api']);
+                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Switched to WhatsApp Business API.");
                 return;
             }
-            Cache::put($todayKey, $currentCount + 1, now()->endOfDay());
+            Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($currentCount + 1)]);
 
             $digits = preg_replace('/\D+/', '', $rawPhone);
             if ($digits === '') {
