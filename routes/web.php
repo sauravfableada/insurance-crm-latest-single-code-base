@@ -933,6 +933,5 @@ Route::get('/legal-policies/{type}', [\App\Http\Controllers\LegalPolicyControlle
 Route::match(['get', 'post'], '/portal/customer/logout', [\App\Http\Controllers\CustomerPortalController::class, 'logout']);
 Route::redirect('/portal/customer/dashboard', '/customer/dashboard');
 Route::redirect('/portal/customer', '/customer/dashboard');
-Route::post('/settings/whatsapp-config', [\App\Http\Controllers\SettingController::class, 'saveWhatsappConfig'])->middleware('auth')->name('settings.whatsapp.save');
 
 

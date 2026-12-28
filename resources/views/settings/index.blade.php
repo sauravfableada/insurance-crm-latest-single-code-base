@@ -1679,38 +1679,38 @@
                                     <div class="col-md-6">
                                         <label class="form-label"><i class="text-dark bi bi-app me-2"></i>WhatsApp App ID
                                             <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" id="wa_app_id" value="{{ \App\Models\Setting::where('key', 'whatsapp_app_id')->value('value') ?? '' }}">
+                                        <input type="text" class="form-control" id="wa_app_id">
                                         <div class="invalid-feedback" id="wa_app_id_error"></div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label"><i
                                                 class="text-dark bi bi-shield-lock-fill me-2"></i>WhatsApp App Secret <span
                                                 class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" id="wa_app_secret" value="{{ \App\Models\Setting::where('key', 'whatsapp_app_secret')->value('value') ?? '' }}">
+                                        <input type="text" class="form-control" id="wa_app_secret">
                                         <div class="invalid-feedback" id="wa_app_secret_error"></div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label"><i class="text-dark bi bi-telephone-fill me-2"></i>Phone
                                             Number ID <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" id="wa_phone_number_id" value="{{ \App\Models\Setting::where('key', 'whatsapp_phone_number_id')->value('value') ?? '' }}">
+                                        <input type="text" class="form-control" id="wa_phone_number_id">
                                         <div class="invalid-feedback" id="wa_phone_number_id_error"></div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label"><i class="text-dark bi bi-building-fill me-2"></i>WhatsApp
                                             Business Account ID <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" id="wa_business_account_id" value="{{ \App\Models\Setting::where('key', 'whatsapp_business_account_id')->value('value') ?? '' }}">
+                                        <input type="text" class="form-control" id="wa_business_account_id">
                                         <div class="invalid-feedback" id="wa_business_account_id_error"></div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label"><i class="text-dark bi bi-key-fill me-2"></i>Access Token
                                             <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" id="wa_access_token" value="{{ \App\Models\Setting::where('key', 'whatsapp_access_token')->value('value') ?? '' }}">
+                                        <input type="text" class="form-control" id="wa_access_token">
                                         <div class="invalid-feedback" id="wa_access_token_error"></div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label"><i class="text-dark bi bi-link-45deg me-2"></i>Webhook
                                             URL</label>
-                                        <input type="text" class="form-control" id="wa_webhook_url" value="{{ \App\Models\Setting::where('key', 'whatsapp_webhook_url')->value('value') ?? '' }}">
+                                        <input type="text" class="form-control" id="wa_webhook_url">
                                     </div>
                                 </div>
 
@@ -1719,30 +1719,6 @@
                                     <button type="button" class="btn btn-dark-blue settings-submit-btn" id="wa_save_btn"><i
                                             class="bi bi-floppy-fill me-1"></i> Save Configuration</button>
                                 </div>
-                                <script>
-                                    document.addEventListener('DOMContentLoaded', function () {
-                                        var btn = document.getElementById('wa_save_btn');
-                                        if (!btn) return;
-                                        btn.addEventListener('click', function () {
-                                            fetch(@json(route('settings.whatsapp.save')), {
-                                                method: 'POST',
-                                                headers: {
-                                                    'Content-Type': 'application/json',
-                                                    'X-CSRF-TOKEN': @json(csrf_token()),
-                                                    'Accept': 'application/json'
-                                                },
-                                                body: JSON.stringify({
-                                                    whatsapp_app_id: document.getElementById('wa_app_id')?.value || '',
-                                                    whatsapp_app_secret: document.getElementById('wa_app_secret')?.value || '',
-                                                    whatsapp_phone_number_id: document.getElementById('wa_phone_number_id')?.value || '',
-                                                    whatsapp_business_account_id: document.getElementById('wa_business_account_id')?.value || '',
-                                                    whatsapp_access_token: document.getElementById('wa_access_token')?.value || '',
-                                                    whatsapp_webhook_url: document.getElementById('wa_webhook_url')?.value || ''
-                                                })
-                                            });
-                                        });
-                                    });
-                                </script>
                             </div>
 
                             <div class="tab-pane fade" id="wa-templates-pane" role="tabpanel">

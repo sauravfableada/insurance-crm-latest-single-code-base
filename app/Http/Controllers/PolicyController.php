@@ -648,12 +648,11 @@ class PolicyController extends Controller
                         $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number}" . ($displayAmt > 0 ? " (Net: ₹" . number_format($netAmt > 0 ? $netAmt : $displayAmt, 2) . ($odAmt > 0 ? ", OD: ₹" . number_format($odAmt, 2) : '') . ($tpAmt > 0 ? ", TP: ₹" . number_format($tpAmt, 2) : '') . ")" : '') . ".";
                     }
                     $pdfUrl = !empty($policy->policy_pdf) ? url('storage/' . ltrim((string) $policy->policy_pdf, '/')) : null;
-                    $this->sendPolicyBusinessTemplate(
-                        'policy_created_customer',
+                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
                         (string) $clientPhone,
-                        [$firmName, (string) $clientName, (string) ($policy->policy_number ?? '--'), $amountStr, 'Policy', '0.00'],
-                        (int) $policy->id,
-                        $pdfUrl
+                        $waMsg,
+                        $pdfUrl,
+                        'policy-' . ($policy->policy_number ?? $policy->id) . '.pdf'
                     );
                 }
             } catch (\Throwable $e) {
@@ -953,12 +952,11 @@ class PolicyController extends Controller
                         $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number}" . ($displayAmt > 0 ? " (Net: ₹" . number_format($netAmt > 0 ? $netAmt : $displayAmt, 2) . ($odAmt > 0 ? ", OD: ₹" . number_format($odAmt, 2) : '') . ($tpAmt > 0 ? ", TP: ₹" . number_format($tpAmt, 2) : '') . ")" : '') . ".";
                     }
                     $pdfUrl = !empty($policy->policy_pdf) ? url('storage/' . ltrim((string) $policy->policy_pdf, '/')) : null;
-                    $this->sendPolicyBusinessTemplate(
-                        'policy_updated_customer',
+                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
                         (string) $clientPhone,
-                        [$firmName, (string) ($policy->customer_name ?: ($policy->holder?->name ?? '--')), (string) ($policy->policy_number ?? '--'), $amountStr, 'Policy', '0.00'],
-                        (int) $policy->id,
-                        $pdfUrl
+                        $waMsg,
+                        $pdfUrl,
+                        'policy-' . ($policy->policy_number ?? $policy->id) . '.pdf'
                     );
                 }
                 } catch (\Throwable $e) {
@@ -1145,45 +1143,6 @@ class PolicyController extends Controller
             'branches'      => $branches,
             'vehicle'       => $vehicleDetails
         ]);
-    }
-
-    private function sendPolicyBusinessTemplate(string $module, string $clientPhone, array $variables, int $policyId, ?string $pdfUrl): void
-    {
-        if (\App\Services\PersonalWhatsappService::isEnabled()) {
-            $textTemplate = (string) (\App\Models\Setting::where('key', 'whatsapp_sale_message')->value('value')
-                ?: "Greetings from {Firm_Name}\nWe are pleased to have you as a valuable customer, {Customer_Name}. Please find the details of your policy/invoice {Invoice_No} for ₹{Invoice_Amount}.");
-            $message = strtr($textTemplate, [
-                '{Firm_Name}' => (string) ($variables[0] ?? 'Fablead CRM'),
-                '{Customer_Name}' => (string) ($variables[1] ?? 'Customer'),
-                '{Invoice_No}' => (string) ($variables[2] ?? '--'),
-                '{Invoice_Amount}' => (string) ($variables[3] ?? '0.00'),
-                '{Transaction_Type}' => (string) ($variables[4] ?? 'Policy'),
-                '{Transaction_Balance}' => (string) ($variables[5] ?? '0.00'),
-            ]);
-            $actorId = (int) (auth()->id() ?: 1);
-            $sendPersonal = function (string $phone) use ($message, $pdfUrl, $actorId): bool {
-                return $pdfUrl
-                    ? \App\Services\PersonalWhatsappService::sendDocument($phone, $message, $pdfUrl, 'policy-document.pdf', $actorId)
-                    : \App\Services\PersonalWhatsappService::sendText($phone, $message, $actorId);
-            };
-
-            if ($sendPersonal($clientPhone)) {
-                $clientDigits = preg_replace('/\D+/', '', $clientPhone);
-                $adminDigitsSent = [];
-                foreach (\App\Services\ModuleNotificationService::adminRecipients() as $admin) {
-                    $adminPhone = (string) ($admin->whatsapp ?: ($admin->phone ?? $admin->mobile ?? $admin->contact_no ?? ''));
-                    $digits = preg_replace('/\D+/', '', $adminPhone);
-                    if ($digits === '' || $digits === $clientDigits || isset($adminDigitsSent[$digits])) {
-                        continue;
-                    }
-                    $adminDigitsSent[$digits] = true;
-                    $sendPersonal($adminPhone);
-                }
-                return;
-            }
-        }
-
-        app(\App\Services\WhatsAppService::class)->sendForModule($module, $clientPhone, $variables, $policyId, $pdfUrl);
     }
 
     private function syncVehicleDetails(Policy $policy, Request $request): void
@@ -1782,11 +1741,7 @@ class PolicyController extends Controller
         $vehicle = Schema::hasTable('vehicle_policies')
             ? VehiclePolicyModel::where('policy_id', $policy->id)->first()
             : null;
-        $members = Schema::hasColumn('family_group_members', 'user_id')
-            ? FamilyGroupMember::where('user_id', $currentUser->id)->get()
-            : (!empty($policy->family_group_id)
-                ? FamilyGroupMember::where('family_group_id', $policy->family_group_id)->get()
-                : collect());
+        $members = FamilyGroupMember::where('user_id', $currentUser->id)->get();
         
         // Fetch family group if family_group_id exists
         $familyGroup = null;
@@ -4245,7 +4200,23 @@ class PolicyController extends Controller
                 '{Premium_Amount}' => $premium,
             ]);
 
-            \App\Services\PersonalWhatsappService::sendText($digits, $message, $actorUserId);
+            $sessionId = 'user_' . ($actorUserId ?: 1);
+            $secret = (string) env('WHATSAPP_SESSION_SECRET', 'wa_session_secret_key_2026');
+            $headers = ['x-session-secret' => $secret];
+            $payload = ['phone' => $digits, 'message' => $message];
+
+            $socketPath = '/tmp/wa_session.sock';
+            if (PHP_OS_FAMILY !== 'Windows' && file_exists($socketPath)) {
+                \Illuminate\Support\Facades\Http::timeout(10)
+                    ->withHeaders($headers)
+                    ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socketPath]])
+                    ->post("http://localhost/sessions/{$sessionId}/send-message", $payload);
+            } else {
+                $baseUrl = rtrim((string) env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3001'), '/');
+                \Illuminate\Support\Facades\Http::timeout(10)
+                    ->withHeaders($headers)
+                    ->post("{$baseUrl}/sessions/{$sessionId}/send-message", $payload);
+            }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Personal WhatsApp policy assignment notification failed: ' . $e->getMessage());
         }
