@@ -1150,6 +1150,62 @@
                     </div>
                 </form>
 
+                <!-- Email SMTP Settings -->
+                @php
+                    $smtpHost = \App\Models\Setting::where('key', 'mail_host')->value('value') ?? '';
+                    $smtpPort = \App\Models\Setting::where('key', 'mail_port')->value('value') ?? '';
+                    $smtpUser = \App\Models\Setting::where('key', 'mail_username')->value('value') ?? '';
+                    $smtpPass = \App\Models\Setting::where('key', 'mail_password')->value('value') ?? '';
+                    $smtpEnc  = strtolower((string) (\App\Models\Setting::where('key', 'mail_encryption')->value('value') ?? 'tls'));
+                    $smtpFrom = \App\Models\Setting::where('key', 'mail_from_name')->value('value') ?? '';
+                @endphp
+                <div class="settings-panel mt-4">
+                    <div class="settings-panel-head">
+                        <span><i class="fa-solid fa-server text-primary me-2"></i>Email SMTP Settings</span>
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.update') }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Host</label>
+                                    <input type="text" name="mail_host" class="form-control" value="{{ $smtpHost }}" placeholder="smtp.hostinger.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Port</label>
+                                    <input type="text" name="mail_port" class="form-control" value="{{ $smtpPort }}" placeholder="465">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Username</label>
+                                    <input type="text" name="mail_username" class="form-control" value="{{ $smtpUser }}" placeholder="support@example.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Password</label>
+                                    <input type="password" name="mail_password" class="form-control" value="{{ $smtpPass }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Encryption</label>
+                                    <select name="mail_encryption" class="form-select">
+                                        <option value="tls" {{ $smtpEnc === 'tls' ? 'selected' : '' }}>TLS</option>
+                                        <option value="ssl" {{ $smtpEnc === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                        <option value="none" {{ $smtpEnc === 'none' || $smtpEnc === '' ? 'selected' : '' }}>None</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">From Name</label>
+                                    <input type="text" name="mail_from_name" class="form-control" value="{{ $smtpFrom }}" placeholder="Fablead CRM">
+                                </div>
+                                <div class="col-12 text-end mt-3">
+                                    <button type="submit" class="btn btn-dark-blue px-4">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save SMTP Settings
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
                 <!-- Email Notification Templates & Toggles -->
                 <div class="settings-panel mt-4">
                     <div class="settings-panel-head">
@@ -1281,6 +1337,62 @@
                         </div>
                     </div>
                 </form>
+
+                <!-- Email SMTP Settings -->
+                @php
+                    $smtpHost = \App\Models\Setting::where('key', 'mail_host')->value('value') ?? '';
+                    $smtpPort = \App\Models\Setting::where('key', 'mail_port')->value('value') ?? '';
+                    $smtpUser = \App\Models\Setting::where('key', 'mail_username')->value('value') ?? '';
+                    $smtpPass = \App\Models\Setting::where('key', 'mail_password')->value('value') ?? '';
+                    $smtpEnc  = strtolower((string) (\App\Models\Setting::where('key', 'mail_encryption')->value('value') ?? 'tls'));
+                    $smtpFrom = \App\Models\Setting::where('key', 'mail_from_name')->value('value') ?? '';
+                @endphp
+                <div class="settings-panel mt-4">
+                    <div class="settings-panel-head">
+                        <span><i class="fa-solid fa-server text-primary me-2"></i>Email SMTP Settings</span>
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.update') }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Host</label>
+                                    <input type="text" name="mail_host" class="form-control" value="{{ $smtpHost }}" placeholder="smtp.hostinger.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Port</label>
+                                    <input type="text" name="mail_port" class="form-control" value="{{ $smtpPort }}" placeholder="465">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Username</label>
+                                    <input type="text" name="mail_username" class="form-control" value="{{ $smtpUser }}" placeholder="support@example.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Password</label>
+                                    <input type="password" name="mail_password" class="form-control" value="{{ $smtpPass }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Encryption</label>
+                                    <select name="mail_encryption" class="form-select">
+                                        <option value="tls" {{ $smtpEnc === 'tls' ? 'selected' : '' }}>TLS</option>
+                                        <option value="ssl" {{ $smtpEnc === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                        <option value="none" {{ $smtpEnc === 'none' || $smtpEnc === '' ? 'selected' : '' }}>None</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">From Name</label>
+                                    <input type="text" name="mail_from_name" class="form-control" value="{{ $smtpFrom }}" placeholder="Fablead CRM">
+                                </div>
+                                <div class="col-12 text-end mt-3">
+                                    <button type="submit" class="btn btn-dark-blue px-4">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save SMTP Settings
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
                 <!-- Email Notification Templates & Toggles -->
                 <div class="settings-panel mt-4">
@@ -2388,6 +2500,62 @@
                     </div>
                 </form>
 
+                <!-- Email SMTP Settings -->
+                @php
+                    $smtpHost = \App\Models\Setting::where('key', 'mail_host')->value('value') ?? '';
+                    $smtpPort = \App\Models\Setting::where('key', 'mail_port')->value('value') ?? '';
+                    $smtpUser = \App\Models\Setting::where('key', 'mail_username')->value('value') ?? '';
+                    $smtpPass = \App\Models\Setting::where('key', 'mail_password')->value('value') ?? '';
+                    $smtpEnc  = strtolower((string) (\App\Models\Setting::where('key', 'mail_encryption')->value('value') ?? 'tls'));
+                    $smtpFrom = \App\Models\Setting::where('key', 'mail_from_name')->value('value') ?? '';
+                @endphp
+                <div class="settings-panel mt-4">
+                    <div class="settings-panel-head">
+                        <span><i class="fa-solid fa-server text-primary me-2"></i>Email SMTP Settings</span>
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.update') }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Host</label>
+                                    <input type="text" name="mail_host" class="form-control" value="{{ $smtpHost }}" placeholder="smtp.hostinger.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Port</label>
+                                    <input type="text" name="mail_port" class="form-control" value="{{ $smtpPort }}" placeholder="465">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Username</label>
+                                    <input type="text" name="mail_username" class="form-control" value="{{ $smtpUser }}" placeholder="support@example.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Password</label>
+                                    <input type="password" name="mail_password" class="form-control" value="{{ $smtpPass }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Encryption</label>
+                                    <select name="mail_encryption" class="form-select">
+                                        <option value="tls" {{ $smtpEnc === 'tls' ? 'selected' : '' }}>TLS</option>
+                                        <option value="ssl" {{ $smtpEnc === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                        <option value="none" {{ $smtpEnc === 'none' || $smtpEnc === '' ? 'selected' : '' }}>None</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">From Name</label>
+                                    <input type="text" name="mail_from_name" class="form-control" value="{{ $smtpFrom }}" placeholder="Fablead CRM">
+                                </div>
+                                <div class="col-12 text-end mt-3">
+                                    <button type="submit" class="btn btn-dark-blue px-4">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save SMTP Settings
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
                 <!-- Email Notification Templates & Toggles -->
                 <div class="settings-panel mt-4">
                     <div class="settings-panel-head">
@@ -2607,6 +2775,62 @@
                     </div>
                 </form>
 
+                <!-- Email SMTP Settings -->
+                @php
+                    $smtpHost = \App\Models\Setting::where('key', 'mail_host')->value('value') ?? '';
+                    $smtpPort = \App\Models\Setting::where('key', 'mail_port')->value('value') ?? '';
+                    $smtpUser = \App\Models\Setting::where('key', 'mail_username')->value('value') ?? '';
+                    $smtpPass = \App\Models\Setting::where('key', 'mail_password')->value('value') ?? '';
+                    $smtpEnc  = strtolower((string) (\App\Models\Setting::where('key', 'mail_encryption')->value('value') ?? 'tls'));
+                    $smtpFrom = \App\Models\Setting::where('key', 'mail_from_name')->value('value') ?? '';
+                @endphp
+                <div class="settings-panel mt-4">
+                    <div class="settings-panel-head">
+                        <span><i class="fa-solid fa-server text-primary me-2"></i>Email SMTP Settings</span>
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.update') }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Host</label>
+                                    <input type="text" name="mail_host" class="form-control" value="{{ $smtpHost }}" placeholder="smtp.hostinger.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Port</label>
+                                    <input type="text" name="mail_port" class="form-control" value="{{ $smtpPort }}" placeholder="465">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Username</label>
+                                    <input type="text" name="mail_username" class="form-control" value="{{ $smtpUser }}" placeholder="support@example.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Password</label>
+                                    <input type="password" name="mail_password" class="form-control" value="{{ $smtpPass }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Encryption</label>
+                                    <select name="mail_encryption" class="form-select">
+                                        <option value="tls" {{ $smtpEnc === 'tls' ? 'selected' : '' }}>TLS</option>
+                                        <option value="ssl" {{ $smtpEnc === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                        <option value="none" {{ $smtpEnc === 'none' || $smtpEnc === '' ? 'selected' : '' }}>None</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">From Name</label>
+                                    <input type="text" name="mail_from_name" class="form-control" value="{{ $smtpFrom }}" placeholder="Fablead CRM">
+                                </div>
+                                <div class="col-12 text-end mt-3">
+                                    <button type="submit" class="btn btn-dark-blue px-4">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save SMTP Settings
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
                 <!-- Email Notification Templates & Toggles -->
                 <div class="settings-panel mt-4">
                     <div class="settings-panel-head">
@@ -2816,6 +3040,62 @@
                         </button>
                     </div>
                 </form>
+
+                <!-- Email SMTP Settings -->
+                @php
+                    $smtpHost = \App\Models\Setting::where('key', 'mail_host')->value('value') ?? '';
+                    $smtpPort = \App\Models\Setting::where('key', 'mail_port')->value('value') ?? '';
+                    $smtpUser = \App\Models\Setting::where('key', 'mail_username')->value('value') ?? '';
+                    $smtpPass = \App\Models\Setting::where('key', 'mail_password')->value('value') ?? '';
+                    $smtpEnc  = strtolower((string) (\App\Models\Setting::where('key', 'mail_encryption')->value('value') ?? 'tls'));
+                    $smtpFrom = \App\Models\Setting::where('key', 'mail_from_name')->value('value') ?? '';
+                @endphp
+                <div class="settings-panel mt-4">
+                    <div class="settings-panel-head">
+                        <span><i class="fa-solid fa-server text-primary me-2"></i>Email SMTP Settings</span>
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.update') }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Host</label>
+                                    <input type="text" name="mail_host" class="form-control" value="{{ $smtpHost }}" placeholder="smtp.hostinger.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Port</label>
+                                    <input type="text" name="mail_port" class="form-control" value="{{ $smtpPort }}" placeholder="465">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Username</label>
+                                    <input type="text" name="mail_username" class="form-control" value="{{ $smtpUser }}" placeholder="support@example.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Password</label>
+                                    <input type="password" name="mail_password" class="form-control" value="{{ $smtpPass }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Encryption</label>
+                                    <select name="mail_encryption" class="form-select">
+                                        <option value="tls" {{ $smtpEnc === 'tls' ? 'selected' : '' }}>TLS</option>
+                                        <option value="ssl" {{ $smtpEnc === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                        <option value="none" {{ $smtpEnc === 'none' || $smtpEnc === '' ? 'selected' : '' }}>None</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">From Name</label>
+                                    <input type="text" name="mail_from_name" class="form-control" value="{{ $smtpFrom }}" placeholder="Fablead CRM">
+                                </div>
+                                <div class="col-12 text-end mt-3">
+                                    <button type="submit" class="btn btn-dark-blue px-4">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save SMTP Settings
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
                 <!-- Email Notification Templates & Toggles -->
                 <div class="settings-panel mt-4">
@@ -3035,6 +3315,62 @@
                         </button>
                     </div>
                 </form>
+
+                <!-- Email SMTP Settings -->
+                @php
+                    $smtpHost = \App\Models\Setting::where('key', 'mail_host')->value('value') ?? '';
+                    $smtpPort = \App\Models\Setting::where('key', 'mail_port')->value('value') ?? '';
+                    $smtpUser = \App\Models\Setting::where('key', 'mail_username')->value('value') ?? '';
+                    $smtpPass = \App\Models\Setting::where('key', 'mail_password')->value('value') ?? '';
+                    $smtpEnc  = strtolower((string) (\App\Models\Setting::where('key', 'mail_encryption')->value('value') ?? 'tls'));
+                    $smtpFrom = \App\Models\Setting::where('key', 'mail_from_name')->value('value') ?? '';
+                @endphp
+                <div class="settings-panel mt-4">
+                    <div class="settings-panel-head">
+                        <span><i class="fa-solid fa-server text-primary me-2"></i>Email SMTP Settings</span>
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.update') }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Host</label>
+                                    <input type="text" name="mail_host" class="form-control" value="{{ $smtpHost }}" placeholder="smtp.hostinger.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Port</label>
+                                    <input type="text" name="mail_port" class="form-control" value="{{ $smtpPort }}" placeholder="465">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Username</label>
+                                    <input type="text" name="mail_username" class="form-control" value="{{ $smtpUser }}" placeholder="support@example.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">SMTP Password</label>
+                                    <input type="password" name="mail_password" class="form-control" value="{{ $smtpPass }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Encryption</label>
+                                    <select name="mail_encryption" class="form-select">
+                                        <option value="tls" {{ $smtpEnc === 'tls' ? 'selected' : '' }}>TLS</option>
+                                        <option value="ssl" {{ $smtpEnc === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                        <option value="none" {{ $smtpEnc === 'none' || $smtpEnc === '' ? 'selected' : '' }}>None</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">From Name</label>
+                                    <input type="text" name="mail_from_name" class="form-control" value="{{ $smtpFrom }}" placeholder="Fablead CRM">
+                                </div>
+                                <div class="col-12 text-end mt-3">
+                                    <button type="submit" class="btn btn-dark-blue px-4">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save SMTP Settings
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
                 <!-- Email Notification Templates & Toggles -->
                 <div class="settings-panel mt-4">
