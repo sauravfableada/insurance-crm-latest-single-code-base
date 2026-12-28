@@ -1462,6 +1462,27 @@
                                     <span class="text-muted">Resets {{ $waDailyUsage['resets_at'] }}</span>
                                 </div>
                             </div>
+                            @if($waDailyUsage['limit_reached'])
+                            <script>
+                                document.addEventListener('DOMContentLoaded', function () {
+                                    if (typeof Swal !== 'undefined') {
+                                        Swal.fire({
+                                            icon: 'warning',
+                                            title: 'Daily Limit Reached (100/100)',
+                                            text: 'Personal WhatsApp daily limit of 100 messages is complete. Do you want to switch to Meta WhatsApp (WhatsApp Business API)?',
+                                            showCancelButton: true,
+                                            confirmButtonText: 'Yes, Switch to Meta WhatsApp',
+                                            cancelButtonText: 'No, Do Not Send'
+                                        }).then(function (result) {
+                                            if (result.isConfirmed) {
+                                                var bizCard = document.querySelector('[data-mode="business_api"], #waModeBusinessCard');
+                                                if (bizCard) bizCard.click();
+                                            }
+                                        });
+                                    }
+                                });
+                            </script>
+                            @endif
 
                             <div class="row g-4">
                                 <div class="col-md-5">
