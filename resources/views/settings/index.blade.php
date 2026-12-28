@@ -2243,7 +2243,7 @@
                                         <button type="submit" class="btn btn-dark-blue px-4">
                                             <i class="fa-solid fa-paper-plane me-1"></i> Submit
                                         </button>
-                                        <a href="{{ route('google.redirect') }}" class="btn btn-dark-blue px-4">
+                                        <a href="{{ route('google.auth') }}" class="btn btn-dark-blue px-4">
                                             <i class="fa-solid fa-link me-1"></i> Connect to Google
                                         </a>
                                     </div>
