@@ -16,6 +16,11 @@ class GenericNotificationMail extends Mailable
     public string $emailSubject;
     public string $bodyContent;
     public string $firmName;
+    public ?string $logoUrl;
+    public string $crmUrl;
+    public string $introText;
+    public string $closingText;
+    public array $detailRows;
 
     /**
      * Create a new message instance.
@@ -24,6 +29,28 @@ class GenericNotificationMail extends Mailable
     {
         $this->emailSubject = $subject;
         $this->bodyContent = $bodyContent;
+        $this->detailRows = [];
+        $introLines = [];
+        $closingLines = [];
+        $inDetails = false;
+        foreach (preg_split('/\R/', $bodyContent) as $line) {
+            if (preg_match('/^\s*[-•]\s*(.+)$/u', $line, $match)) {
+                $inDetails = true;
+                $detail = trim($match[1]);
+                $separator = strpos($detail, ':');
+                $this->detailRows[] = $separator === false
+                    ? ['label' => 'Detail', 'value' => $detail]
+                    : ['label' => trim(substr($detail, 0, $separator)), 'value' => trim(substr($detail, $separator + 1))];
+            } elseif ($inDetails && trim($line) === '') {
+                $closingLines[] = $line;
+            } elseif ($inDetails) {
+                $closingLines[] = $line;
+            } else {
+                $introLines[] = $line;
+            }
+        }
+        $this->introText = trim(implode("\n", $introLines));
+        $this->closingText = trim(implode("\n", $closingLines));
 
         // Resolve company name from DB settings
         if (empty($firmName) || in_array($firmName, ['Tour CRM', 'Insurance CRM', 'CRM', 'Laravel'])) {
@@ -34,6 +61,10 @@ class GenericNotificationMail extends Mailable
         } else {
             $this->firmName = $firmName;
         }
+
+        $logoPath = (string) (Setting::where('key', 'company_logo_path')->value('value') ?: '');
+        $this->logoUrl = $logoPath !== '' ? url('storage/' . ltrim($logoPath, '/\\')) : null;
+        $this->crmUrl = rtrim((string) config('app.url'), '/') . '/dashboard';
     }
 
     /**
@@ -56,7 +87,12 @@ class GenericNotificationMail extends Mailable
             with: [
                 'emailSubject' => $this->emailSubject,
                 'bodyContent'  => $this->bodyContent,
+                'introText' => $this->introText,
+                'closingText' => $this->closingText,
+                'detailRows' => $this->detailRows,
                 'firmName'     => $this->firmName,
+                'logoUrl'      => $this->logoUrl,
+                'crmUrl'       => $this->crmUrl,
             ],
         );
     }

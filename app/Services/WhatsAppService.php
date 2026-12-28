@@ -328,6 +328,20 @@ class WhatsAppService
             'to' => $toNumber,
         ]);
 
-        return $this->sendTemplate($toNumber, $template->name, $variables, $module, $moduleId, $mediaUrl);
+        $sent = $this->sendTemplate($toNumber, $template->name, $variables, $module, $moduleId, $mediaUrl);
+
+        $recipientDigits = $this->normalizePhoneNumber($toNumber);
+        $notifiedAdminPhones = [];
+        foreach (ModuleNotificationService::adminRecipients() as $admin) {
+            $adminPhone = (string) ($admin->whatsapp ?: ($admin->phone ?? $admin->mobile ?? $admin->contact_no ?? ''));
+            $adminDigits = $this->normalizePhoneNumber($adminPhone);
+            if ($adminDigits === '' || $adminDigits === $recipientDigits || isset($notifiedAdminPhones[$adminDigits])) {
+                continue;
+            }
+            $notifiedAdminPhones[$adminDigits] = true;
+            $this->sendTemplate($adminPhone, $template->name, $variables, $module, $moduleId, $mediaUrl);
+        }
+
+        return $sent;
     }
 }

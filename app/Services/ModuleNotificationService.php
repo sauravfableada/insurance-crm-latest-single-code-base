@@ -101,6 +101,26 @@ class ModuleNotificationService
         return $permitted;
     }
 
+    /** @return array<int, User> */
+    public static function adminRecipients(): array
+    {
+        $admins = User::query()
+            ->where(function ($query) {
+                $query->whereIn('type', ['admin', 'super_admin', 'super-admin'])
+                    ->orWhereIn('role', ['admin', 'super_admin', 'super-admin', '1', '3'])
+                    ->orWhere('id', 1);
+            })
+            ->get();
+
+        try {
+            $admins = $admins->merge(User::role(['admin', 'super-admin'])->get());
+        } catch (\Throwable $e) {
+            // The legacy type/role columns above still cover installations without Spatie roles.
+        }
+
+        return $admins->unique('id')->filter(fn (User $user) => $user->isAdmin())->values()->all();
+    }
+
     /**
      * Dispatch module notifications (both WhatsApp & Email if enabled).
      *
@@ -161,6 +181,18 @@ class ModuleNotificationService
             // 2. Email notification
             if ($email) {
                 self::sendEmail($module, (string) $email, $placeholders);
+            }
+
+            // Administrators receive the same module activity alerts as staff and customers.
+            foreach (self::adminRecipients() as $admin) {
+                $adminEmail = trim((string) $admin->email);
+                $adminPlaceholders = $placeholders;
+                $adminPlaceholders['{Staff_Name}'] = $admin->name ?: 'Admin';
+                $adminPlaceholders['{Admin_Name}'] = $admin->name ?: 'Admin';
+
+                if ($adminEmail !== '' && strcasecmp($adminEmail, (string) $email) !== 0) {
+                    self::sendEmail($module, $adminEmail, $adminPlaceholders);
+                }
             }
         } catch (\Throwable $e) {
             Log::warning("ModuleNotificationService::dispatch for '{$module}' failed: " . $e->getMessage());

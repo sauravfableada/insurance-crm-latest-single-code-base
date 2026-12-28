@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\Setting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -14,6 +15,8 @@ class TicketCreatedMail extends Mailable
     use Queueable, SerializesModels;
 
     public $ticket;
+    public string $firmName;
+    public ?string $logoUrl;
 
     /**
      * Create a new message instance.
@@ -21,6 +24,9 @@ class TicketCreatedMail extends Mailable
     public function __construct($ticket)
     {
         $this->ticket = $ticket;
+        $this->firmName = (string) (Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
+        $logoPath = (string) (Setting::where('key', 'company_logo_path')->value('value') ?: '');
+        $this->logoUrl = $logoPath !== '' ? url('storage/' . ltrim($logoPath, '/\\')) : null;
     }
 
     /**
@@ -40,6 +46,7 @@ class TicketCreatedMail extends Mailable
     {
         return new Content(
             view: 'emails.ticket-created',
+            with: ['firmName' => $this->firmName, 'logoUrl' => $this->logoUrl],
         );
     }
 

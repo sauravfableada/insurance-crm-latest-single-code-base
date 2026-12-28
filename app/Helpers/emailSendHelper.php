@@ -1,7 +1,6 @@
 <?php
 
 use App\Mail\TicketCreatedMail;
-use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use App\Models\SupportTicket;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +45,11 @@ if (!function_exists('send_ticket_created_notification')) {
             setMailConfig();
 
             // Notify admins
-            $adminEmails = User::role(['super-admin'])->pluck('email')->filter()->toArray();
+            $adminEmails = collect(\App\Services\ModuleNotificationService::adminRecipients())
+                ->pluck('email')
+                ->filter(fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL)
+                    && strcasecmp((string) $email, (string) ($ticket->customer->email ?? '')) !== 0)
+                ->unique()->values()->toArray();
             if (!empty($adminEmails)) {
                 Mail::to($adminEmails)->send(new TicketCreatedMail($ticket));
             }
