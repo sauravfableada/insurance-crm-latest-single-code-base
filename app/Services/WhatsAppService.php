@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\WhatsappConfig;
 use App\Models\WhatsappLog;
 use App\Models\WhatsappMessageTemplate;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -42,7 +43,20 @@ class WhatsAppService
     private function config(): ?WhatsappConfig
     {
         if ($this->config === null) {
-            $this->config = WhatsappConfig::first();
+            $this->config = WhatsappConfig::current() ?? new WhatsappConfig();
+            $settingsMap = [
+                'app_id' => 'whatsapp_app_id',
+                'app_secret' => 'whatsapp_app_secret',
+                'phone_number_id' => 'whatsapp_phone_number_id',
+                'business_account_id' => 'whatsapp_business_account_id',
+                'access_token' => 'whatsapp_access_token',
+                'webhook_url' => 'whatsapp_webhook_url',
+            ];
+            foreach ($settingsMap as $field => $settingKey) {
+                if (blank($this->config->{$field})) {
+                    $this->config->{$field} = Setting::where('key', $settingKey)->value('value');
+                }
+            }
         }
 
         return $this->config;
@@ -62,7 +76,8 @@ class WhatsAppService
         string $templateName,
         array $variables = [],
         ?string $module = null,
-        ?int $moduleId = null
+        ?int $moduleId = null,
+        ?string $mediaUrl = null
     ): bool {
         if (!$this->isConfigured()) {
             Log::warning('WhatsApp: not configured, skipping send.', [
@@ -87,13 +102,25 @@ class WhatsAppService
             return false;
         }
 
+        $template = WhatsappMessageTemplate::where('name', $templateName)->first();
         $components = [];
         if (!empty($variables)) {
             $params = array_map(fn($value) => ['type' => 'text', 'text' => (string) $value], $variables);
             $components[] = ['type' => 'body', 'parameters' => $params];
         }
 
-        $template = WhatsappMessageTemplate::where('name', $templateName)->first();
+        $headerComponent = collect($template?->components_json ?? [])
+            ->first(fn ($component) => strtoupper((string) ($component['type'] ?? '')) === 'HEADER');
+        if ($mediaUrl && is_array($headerComponent) && strtoupper((string) ($headerComponent['format'] ?? '')) === 'DOCUMENT') {
+            $components[] = [
+                'type' => 'header',
+                'parameters' => [[
+                    'type' => 'document',
+                    'document' => ['link' => $mediaUrl],
+                ]],
+            ];
+        }
+
         $language = $template?->language ?: 'en';
 
         $payload = [
@@ -264,7 +291,8 @@ class WhatsAppService
         string $module,
         string $toNumber,
         array $variables = [],
-        ?int $moduleId = null
+        ?int $moduleId = null,
+        ?string $mediaUrl = null
     ): bool {
         $module = trim($module);
 
@@ -300,6 +328,6 @@ class WhatsAppService
             'to' => $toNumber,
         ]);
 
-        return $this->sendTemplate($toNumber, $template->name, $variables, $module, $moduleId);
+        return $this->sendTemplate($toNumber, $template->name, $variables, $module, $moduleId, $mediaUrl);
     }
 }

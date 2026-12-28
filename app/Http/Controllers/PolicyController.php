@@ -648,11 +648,12 @@ class PolicyController extends Controller
                         $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number}" . ($displayAmt > 0 ? " (Net: ₹" . number_format($netAmt > 0 ? $netAmt : $displayAmt, 2) . ($odAmt > 0 ? ", OD: ₹" . number_format($odAmt, 2) : '') . ($tpAmt > 0 ? ", TP: ₹" . number_format($tpAmt, 2) : '') . ")" : '') . ".";
                     }
                     $pdfUrl = !empty($policy->policy_pdf) ? url('storage/' . ltrim((string) $policy->policy_pdf, '/')) : null;
-                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
+                    app(\App\Services\WhatsAppService::class)->sendForModule(
+                        'policy_created_customer',
                         (string) $clientPhone,
-                        $waMsg,
-                        $pdfUrl,
-                        'policy-' . ($policy->policy_number ?? $policy->id) . '.pdf'
+                        [$firmName, (string) $clientName, (string) ($policy->policy_number ?? '--'), $amountStr, 'Policy', '0.00'],
+                        (int) $policy->id,
+                        $pdfUrl
                     );
                 }
             } catch (\Throwable $e) {
@@ -952,11 +953,12 @@ class PolicyController extends Controller
                         $waMsg = "Greetings from {$firmName}\nWe are pleased to have you as a valuable customer, {$clientName}. Please find the details of your policy {$policy->policy_number}" . ($displayAmt > 0 ? " (Net: ₹" . number_format($netAmt > 0 ? $netAmt : $displayAmt, 2) . ($odAmt > 0 ? ", OD: ₹" . number_format($odAmt, 2) : '') . ($tpAmt > 0 ? ", TP: ₹" . number_format($tpAmt, 2) : '') . ")" : '') . ".";
                     }
                     $pdfUrl = !empty($policy->policy_pdf) ? url('storage/' . ltrim((string) $policy->policy_pdf, '/')) : null;
-                    app(\App\Services\DocumentWhatsAppDispatcher::class)->dispatch(
+                    app(\App\Services\WhatsAppService::class)->sendForModule(
+                        'policy_updated_customer',
                         (string) $clientPhone,
-                        $waMsg,
-                        $pdfUrl,
-                        'policy-' . ($policy->policy_number ?? $policy->id) . '.pdf'
+                        [$firmName, (string) ($policy->customer_name ?: ($policy->holder?->name ?? '--')), (string) ($policy->policy_number ?? '--'), $amountStr, 'Policy', '0.00'],
+                        (int) $policy->id,
+                        $pdfUrl
                     );
                 }
                 } catch (\Throwable $e) {
