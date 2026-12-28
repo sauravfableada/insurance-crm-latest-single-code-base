@@ -46,7 +46,7 @@ class PersonalWhatsappService
         ];
     }
 
-    public static function sendDocument(string $rawPhone, string $caption, string $mediaUrl, string $fileName = 'document.pdf', int $actorUserId = 1): void
+    public static function sendDocument(string $rawPhone, string $caption, string $mediaUrl, string $fileName = 'document.pdf', int $actorUserId = 1, bool $countUsage = true): void
     {
         try {
             if (! self::isEnabled()) {
@@ -91,17 +91,19 @@ class PersonalWhatsappService
             }
 
             if ($resp->successful()) {
-                Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($sentToday + 1)]);
+                if ($countUsage) {
+                    Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($sentToday + 1)]);
+                }
             } else {
                 Log::warning('PersonalWhatsappService::sendDocument failed with status ' . $resp->status() . ', falling back to sendText.');
-                self::sendText($rawPhone, $caption . "\n\nDocument: " . $mediaUrl, $actorUserId);
+                self::sendText($rawPhone, $caption . "\n\nDocument: " . $mediaUrl, $actorUserId, $countUsage);
             }
         } catch (\Throwable $e) {
             Log::warning('PersonalWhatsappService::sendDocument failed: ' . $e->getMessage());
         }
     }
 
-    public static function sendText(string $rawPhone, string $message, int $actorUserId = 1): void
+    public static function sendText(string $rawPhone, string $message, int $actorUserId = 1, bool $countUsage = true): void
     {
         try {
             if (! self::isEnabled()) {
@@ -115,7 +117,9 @@ class PersonalWhatsappService
                 Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Switched to WhatsApp Business API.");
                 return;
             }
-            Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($currentCount + 1)]);
+            if ($countUsage) {
+                Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($currentCount + 1)]);
+            }
 
             $digits = preg_replace('/\D+/', '', $rawPhone);
             if ($digits === '') {
