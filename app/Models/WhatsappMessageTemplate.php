@@ -42,6 +42,8 @@ class WhatsappMessageTemplate extends Model
             'task_updated_staff',
             'customer_welcome_message',
             'customer_profile_updated',
+            'policy_created_customer',
+            'policy_updated_customer',
         ];
     }
 

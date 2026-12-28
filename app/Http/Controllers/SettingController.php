@@ -909,6 +909,8 @@ class SettingController extends Controller
             'task_updated_staff' => 'Task Updated Staff',
             'customer_welcome_message' => 'Customer Welcome Message',
             'customer_profile_updated' => 'Customer Profile Updated',
+            'policy_created_customer' => 'Policy Created Customer',
+            'policy_updated_customer' => 'Policy Updated Customer',
         ];
     }
 
