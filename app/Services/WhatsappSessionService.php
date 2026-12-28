@@ -57,17 +57,39 @@ class WhatsappSessionService
 
     public function sendMessage(string $sessionId, string $phone, string $message, ?string $mediaUrl = null, ?string $fileName = null): array
     {
+        if ($mediaUrl) {
+            return $this->sendDocument($sessionId, $phone, $message, $mediaUrl, $fileName);
+        }
+
         try {
             $payload = [
                 'phone' => $phone,
                 'message' => $message,
             ];
-            if ($mediaUrl) {
-                $payload['media_url'] = $mediaUrl;
-                $payload['file_name'] = $fileName ?: 'document.pdf';
-            }
-            $res = $this->client()->post("{$this->baseUrl}/sessions/{$sessionId}/send", $payload);
+            $res = $this->client()->post("{$this->baseUrl}/sessions/{$sessionId}/send-message", $payload);
             return $res->json() ?? ['status' => false];
+        } catch (\Throwable $e) {
+            return ['status' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    public function sendDocument(string $sessionId, string $phone, string $message, string $mediaUrl, ?string $fileName = null): array
+    {
+        try {
+            $download = Http::timeout($this->timeout)->get($mediaUrl);
+            if (!$download->successful() || $download->body() === '') {
+                return ['status' => false, 'message' => 'The document URL could not be downloaded.'];
+            }
+
+            $res = $this->client()->post("{$this->baseUrl}/sessions/{$sessionId}/send-document", [
+                'phone' => $phone,
+                'caption' => $message,
+                'fileName' => $fileName ?: 'document.pdf',
+                'mimetype' => 'application/pdf',
+                'media' => base64_encode($download->body()),
+            ]);
+
+            return $res->json() ?? ['status' => false, 'message' => 'The session server returned an invalid response.'];
         } catch (\Throwable $e) {
             return ['status' => false, 'message' => $e->getMessage()];
         }
