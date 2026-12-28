@@ -1545,7 +1545,7 @@
                         <div id="wa_personal_panel" class="mb-4 {{ $waSendMode === 'personal_whatsapp' ? '' : 'd-none' }}">
                             <div class="d-flex align-items-center gap-2 mb-2">
                                 <h5 class="fw-bold mb-0" style="color:#33496d;">Personal WhatsApp</h5>
-                                <span class="badge {{ $waPersonalConnected ? 'bg-success' : 'bg-secondary' }}" id="waPersonalStatusBadge">
+                                <span class="badge {{ $waPersonalConnected ? 'bg-success text-white' : 'bg-danger text-white' }}" id="waPersonalStatusBadge">
                                     {{ $waPersonalConnected ? 'Connected' : 'Disconnected' }}
                                 </span>
                             </div>
@@ -1560,24 +1560,24 @@
                                         <i class="fa-regular fa-comment-dots fs-5"></i>
                                     </div>
                                     <div>
-                                        <div class="fw-bold small" style="color:#0f172a;">Daily message usage</div>
-                                        <div class="text-muted" style="font-size:11px;">
+                                        <div class="fw-bold" style="color:#0f172a; font-size:15px;">Daily message usage</div>
+                                        <div class="text-muted" style="font-size:12px;">
                                             <i class="fa-regular fa-clock me-1"></i>Resets {{ $waDailyUsage['resets_at'] }} UTC
                                         </div>
                                     </div>
                                 </div>
                                 <div class="flex-grow-1" style="min-width:220px; max-width:440px;">
-                                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:12px;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:14px;">
                                         <span><strong>{{ $waDailyUsage['sent'] }} of {{ $waDailyUsage['limit'] }}</strong> <span class="text-muted">sent today</span></span>
-                                        <span class="text-muted" style="font-size:11px;">{{ $waDailyUsage['percent'] }}% used</span>
+                                        <span class="text-muted" style="font-size:12px;">{{ $waDailyUsage['percent'] }}% used</span>
                                     </div>
-                                    <div class="progress" style="height:6px; background-color:#e2e8f0; border-radius:999px;">
+                                    <div class="progress" style="height:7px; background-color:#e2e8f0; border-radius:999px;">
                                         <div class="progress-bar {{ $waDailyUsage['limit_reached'] ? 'bg-danger' : 'bg-success' }}" role="progressbar" style="width: {{ $waDailyUsage['percent'] }}%; border-radius:999px;" aria-valuenow="{{ $waDailyUsage['sent'] }}" aria-valuemin="0" aria-valuemax="{{ $waDailyUsage['limit'] }}"></div>
                                     </div>
                                 </div>
                                 <div>
-                                    <span class="px-3 py-2 rounded-3 fw-semibold d-inline-block" style="background-color:{{ $waDailyUsage['limit_reached'] ? '#fee2e2' : '#e8f8f0' }}; color:{{ $waDailyUsage['limit_reached'] ? '#dc2626' : '#0f172a' }}; font-size:13px;">
-                                        <strong>{{ $waDailyUsage['remaining'] }}</strong> <span class="text-muted fw-normal" style="font-size:12px;">remaining</span>
+                                    <span class="px-3 py-2 rounded-3 fw-semibold d-inline-block" style="background-color:{{ $waDailyUsage['limit_reached'] ? '#fee2e2' : '#e8f8f0' }}; color:{{ $waDailyUsage['limit_reached'] ? '#dc2626' : '#0f172a' }}; font-size:15px;">
+                                        <strong>{{ $waDailyUsage['remaining'] }}</strong> <span class="text-muted fw-normal" style="font-size:13px;">remaining</span>
                                     </span>
                                 </div>
                             </div>
