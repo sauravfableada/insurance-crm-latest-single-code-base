@@ -1439,6 +1439,30 @@
                             </div>
                             <p class="text-muted small mb-3">Scan QR to link your phone. Policy &amp; invoice bills will send this message with the PDF.</p>
 
+                            @php
+                                $waDailyUsage = \App\Services\PersonalWhatsappService::getDailyUsage(auth()->id() ?: 1);
+                            @endphp
+                            <div class="p-3 border rounded-3 bg-white mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold small" style="color:#1e293b;">Personal WhatsApp daily usage</span>
+                                    <span class="badge {{ $waDailyUsage['limit_reached'] ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success' }} fw-bold" style="font-size:11px;">
+                                        {{ $waDailyUsage['remaining'] }} REMAINING
+                                    </span>
+                                </div>
+                                <div class="text-muted mb-2" style="font-size:12px;">
+                                    {{ $waDailyUsage['sent'] }} of {{ $waDailyUsage['limit'] }} messages sent today
+                                </div>
+                                <div class="progress mb-2" style="height:6px; background-color:#e2e8f0;">
+                                    <div class="progress-bar {{ $waDailyUsage['limit_reached'] ? 'bg-danger' : 'bg-success' }}" role="progressbar" style="width: {{ $waDailyUsage['percent'] }}%;" aria-valuenow="{{ $waDailyUsage['sent'] }}" aria-valuemin="0" aria-valuemax="{{ $waDailyUsage['limit'] }}"></div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center" style="font-size:11px;">
+                                    <span class="{{ $waDailyUsage['limit_reached'] ? 'text-danger fw-semibold' : 'text-success' }}">
+                                        {{ $waDailyUsage['limit_reached'] ? 'Daily limit reached — switched to WhatsApp Business API' : ($waPersonalConnected ? 'Personal WhatsApp active' : 'Personal WhatsApp ready') }}
+                                    </span>
+                                    <span class="text-muted">Resets {{ $waDailyUsage['resets_at'] }}</span>
+                                </div>
+                            </div>
+
                             <div class="row g-4">
                                 <div class="col-md-5">
                                     <div class="p-3 border rounded-3 bg-white d-flex justify-content-between align-items-center mb-3">

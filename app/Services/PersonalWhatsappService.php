@@ -25,12 +25,40 @@ class PersonalWhatsappService
         return $val === null || $val === '1';
     }
 
-    public const DAILY_LIMIT = 95;
+    public const DAILY_LIMIT = 100;
+
+    public static function getDailyUsage(int $actorUserId = 1): array
+    {
+        $date = date('Y-m-d');
+        $key = "personal_wa_daily_{$actorUserId}_{$date}";
+        $sent = (int) Cache::get($key, 0);
+        $limit = self::DAILY_LIMIT;
+        $remaining = max(0, $limit - $sent);
+        $percent = $limit > 0 ? min(100, round(($sent / $limit) * 100, 1)) : 0;
+
+        return [
+            'sent' => $sent,
+            'limit' => $limit,
+            'remaining' => $remaining,
+            'percent' => $percent,
+            'limit_reached' => $sent >= $limit,
+            'resets_at' => now()->addDay()->startOfDay()->format('d M Y, h:i a'),
+        ];
+    }
 
     public static function sendDocument(string $rawPhone, string $caption, string $mediaUrl, string $fileName = 'document.pdf', int $actorUserId = 1): void
     {
         try {
             if (! self::isEnabled()) {
+                return;
+            }
+
+            $date = date('Y-m-d');
+            $usageKey = "personal_wa_daily_{$actorUserId}_{$date}";
+            $sentToday = (int) Cache::get($usageKey, 0);
+            if ($sentToday >= self::DAILY_LIMIT) {
+                Setting::updateOrCreate(['key' => 'whatsapp_send_mode'], ['value' => 'business_api']);
+                Log::info('PersonalWhatsApp daily limit (100) reached; switched to WhatsApp Business API.', ['actor_user_id' => $actorUserId]);
                 return;
             }
             $digits = preg_replace('/\D+/', '', $rawPhone);
