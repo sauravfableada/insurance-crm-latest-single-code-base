@@ -259,7 +259,14 @@ class MarketingController extends Controller
                 }
             }
 
-            Mail::send([], [], function ($message) use ($customer, $request, $templateView, $messageImages) {
+            $adminEmails = collect(\App\Services\ModuleNotificationService::adminRecipients())
+                ->pluck('email')
+                ->filter(fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL) && strcasecmp((string) $email, (string) $customer->email) !== 0)
+                ->unique()
+                ->values()
+                ->all();
+
+            Mail::send([], [], function ($message) use ($customer, $request, $templateView, $messageImages, $adminEmails) {
 
                 // Embed images and pass CID to blade
                 $embedded = [];
@@ -288,6 +295,9 @@ class MarketingController extends Controller
                     ->to($customer->email)
                     ->subject($request->subject)
                     ->html($emailHtml);
+                if ($adminEmails) {
+                    $message->bcc($adminEmails);
+                }
 
                 $template = MarketingTemplate::find($request->template_id);
                 MarketingCampaign::create([

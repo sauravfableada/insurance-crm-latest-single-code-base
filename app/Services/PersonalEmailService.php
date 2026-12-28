@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use App\Mail\GenericNotificationMail;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -56,17 +57,18 @@ class PersonalEmailService
             self::applyAdminSmtpConfig();
 
             $firmName = (string) (Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Insurance CRM'));
-            $logoPath = (string) (Setting::where('key', 'company_logo_path')->value('value') ?: '');
-            $logoUrl = $logoPath !== '' ? url('storage/' . ltrim($logoPath, '/\\')) : null;
+            $adminEmails = collect(ModuleNotificationService::adminRecipients())
+                ->pluck('email')
+                ->filter(fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL) && strcasecmp((string) $email, $toEmail) !== 0)
+                ->unique()
+                ->values()
+                ->all();
 
-            Mail::send('emails.crm-notification', [
-                'subjectLine' => $subject,
-                'bodyText' => $message,
-                'firmName' => $firmName,
-                'logoUrl' => $logoUrl,
-            ], function ($mail) use ($toEmail, $subject) {
-                $mail->to($toEmail)->subject($subject);
-            });
+            $mail = Mail::to($toEmail);
+            if ($adminEmails) {
+                $mail->bcc($adminEmails);
+            }
+            $mail->send(new GenericNotificationMail($subject, $message, $firmName));
         } catch (\Throwable $e) {
             Log::warning('PersonalEmailService sendText failed: ' . $e->getMessage());
         }
