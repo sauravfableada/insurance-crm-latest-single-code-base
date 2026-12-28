@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             DealDemoSeeder::class,
             RoleSeeder::class,
             UserSeeder::class,
+             PersonalWhatsappUsageSeeder::class,
             // AllModulesSeeder::class,
         ]);
     }
