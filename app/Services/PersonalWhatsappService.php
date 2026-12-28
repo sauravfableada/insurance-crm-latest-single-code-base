@@ -64,7 +64,14 @@ class PersonalWhatsappService
             $sentToday = (int) (Setting::where('key', $usageKey)->value('value') ?? 0);
             if ($sentToday >= self::DAILY_LIMIT) {
                 self::logoutPersonalOnLimit($actorUserId);
-                Log::info('PersonalWhatsApp daily limit (100) reached; logged out Personal WhatsApp and switched to WhatsApp Business API.', ['actor_user_id' => $actorUserId]);
+                $digits = preg_replace('/\D+/', '', $rawPhone);
+                if (strlen($digits) === 10) {
+                    $digits = '91' . $digits;
+                }
+                if ($digits !== '') {
+                    self::sendViaMetaBusinessApi($digits, $caption, $mediaUrl, $fileName);
+                }
+                Log::info('PersonalWhatsApp daily limit (100) reached; logged out Personal WhatsApp and sent via Meta WhatsApp.', ['actor_user_id' => $actorUserId]);
                 return;
             }
             $digits = preg_replace('/\D+/', '', $rawPhone);
@@ -118,7 +125,14 @@ class PersonalWhatsappService
             $currentCount = (int) (Setting::where('key', $usageKey)->value('value') ?? 0);
             if ($currentCount >= self::DAILY_LIMIT) {
                 self::logoutPersonalOnLimit($actorUserId);
-                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Logged out Personal WhatsApp and switched to WhatsApp Business API.");
+                $digits = preg_replace('/\D+/', '', $rawPhone);
+                if (strlen($digits) === 10) {
+                    $digits = '91' . $digits;
+                }
+                if ($digits !== '') {
+                    self::sendViaMetaBusinessApi($digits, $message);
+                }
+                Log::warning("PersonalWhatsappService: Daily limit of " . self::DAILY_LIMIT . " messages reached. Logged out Personal WhatsApp and sent via Meta WhatsApp.");
                 return;
             }
             Setting::updateOrCreate(['key' => $usageKey], ['value' => (string) ($currentCount + 1)]);
@@ -151,5 +165,35 @@ class PersonalWhatsappService
         } catch (\Throwable $e) {
             Log::warning('PersonalWhatsappService sendText failed: ' . $e->getMessage());
         }
+    }
+
+    protected static function sendViaMetaBusinessApi(string $toDigits, string $text, ?string $mediaUrl = null, ?string $fileName = null): void
+    {
+        $token = Setting::where('key', 'whatsapp_access_token')->value('value');
+        $phoneNumberId = Setting::where('key', 'whatsapp_phone_number_id')->value('value');
+        if (empty($token) || empty($phoneNumberId)) {
+            return;
+        }
+
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'to' => $toDigits,
+        ];
+
+        if (!empty($mediaUrl)) {
+            $payload['type'] = 'document';
+            $payload['document'] = [
+                'link' => $mediaUrl,
+                'caption' => $text,
+                'filename' => $fileName ?: 'document.pdf',
+            ];
+        } else {
+            $payload['type'] = 'text';
+            $payload['text'] = ['body' => $text];
+        }
+
+        Http::withToken($token)
+            ->timeout(15)
+            ->post("https://graph.facebook.com/v19.0/{$phoneNumberId}/messages", $payload);
     }
 }
