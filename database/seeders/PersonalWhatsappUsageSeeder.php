@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Setting;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Cache;
 
 class PersonalWhatsappUsageSeeder extends Seeder
 {
@@ -14,16 +13,10 @@ class PersonalWhatsappUsageSeeder extends Seeder
     public function run(): void
     {
         $date = date('Y-m-d');
-        $expiresAt = now()->endOfDay()->addHour();
-
-        $userIds = User::pluck('id')->all();
-        if (empty($userIds)) {
-            $userIds = [1];
-        }
-
-        foreach ($userIds as $userId) {
-            Cache::put("personal_wa_daily_{$userId}_{$date}", 95, $expiresAt);
-        }
+        Setting::updateOrCreate(
+            ['key' => "personal_wa_daily_{$date}"],
+            ['value' => '95']
+        );
 
         $this->command?->info('Personal WhatsApp daily usage set to 95/100 for today (' . $date . ').');
     }
