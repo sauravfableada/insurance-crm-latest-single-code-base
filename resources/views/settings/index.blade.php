@@ -2221,7 +2221,7 @@
                         @php
                             $googleClientId = \App\Models\Setting::where('key', 'google_client_id')->value('value') ?? '';
                             $googleClientSecret = \App\Models\Setting::where('key', 'google_client_secret')->value('value') ?? '';
-                            $googleConnected = (new \App\Services\GoogleCalendarService())->isConnected();
+                            $googleConnected = (new \App\Services\GoogleCalendarService())->isAuthenticated();
                         @endphp
                         <form action="{{ route('settings.update') }}" method="POST">
                             @csrf
