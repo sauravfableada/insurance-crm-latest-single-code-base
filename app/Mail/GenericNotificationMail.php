@@ -63,7 +63,12 @@ class GenericNotificationMail extends Mailable
         }
 
         $logoPath = (string) (Setting::where('key', 'company_logo_path')->value('value') ?: '');
-        $this->logoUrl = $logoPath !== '' ? url('storage/' . ltrim($logoPath, '/\\')) : null;
+        if ($logoPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoPath)) {
+            $version = \Illuminate\Support\Facades\Storage::disk('public')->lastModified($logoPath);
+            $this->logoUrl = route('profile.company_logo.image') . '?v=' . $version;
+        } else {
+            $this->logoUrl = asset('images/template/crmfavicon.png');
+        }
         $this->crmUrl = rtrim((string) config('app.url'), '/') . '/dashboard';
     }
 

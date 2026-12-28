@@ -26,7 +26,12 @@ class TicketCreatedMail extends Mailable
         $this->ticket = $ticket;
         $this->firmName = (string) (Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Fablead CRM'));
         $logoPath = (string) (Setting::where('key', 'company_logo_path')->value('value') ?: '');
-        $this->logoUrl = $logoPath !== '' ? url('storage/' . ltrim($logoPath, '/\\')) : null;
+        if ($logoPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoPath)) {
+            $version = \Illuminate\Support\Facades\Storage::disk('public')->lastModified($logoPath);
+            $this->logoUrl = route('profile.company_logo.image') . '?v=' . $version;
+        } else {
+            $this->logoUrl = asset('images/template/crmfavicon.png');
+        }
     }
 
     /**
